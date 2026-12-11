@@ -69,14 +69,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
           </button>
 
           <button
-            onClick={() => onNavigate('sudanese-ad-studio')}
-            className="flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-amber-600 via-rose-600 to-[#C8102E] hover:from-amber-500 hover:to-[#A50D25] shadow-xl hover:shadow-2xl hover:shadow-red-600/30 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 ring-2 ring-amber-300/40"
-          >
-            <Radio className="w-4 h-4 sm:w-5 sm:h-5 text-amber-200 animate-pulse" />
-            <span>{language === 'ar' ? '🎙️ صوت إعلاني حماسي (سوداني)' : '🎙️ Sudanese Ad Voice'}</span>
-          </button>
-
-          <button
             onClick={() => onNavigate('video-tour')}
             className="flex items-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-[#C8102E] to-[#99001A] hover:from-[#A50D25] hover:to-[#800015] shadow-lg hover:shadow-xl hover:shadow-[#C8102E]/30 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 ring-2 ring-white/20"
           >

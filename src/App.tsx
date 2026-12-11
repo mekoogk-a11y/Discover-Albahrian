@@ -7,7 +7,6 @@ import { Landmark, City, Museum, FavoriteItem, DailyDiscovery } from './types';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { InvestmentSection } from './components/InvestmentSection';
-import { SudaneseCommercialAudioSection } from './components/SudaneseCommercialAudioSection';
 import { TechArticleTeaserSection } from './components/TechArticleTeaserSection';
 import { DigitalTransformationArticle } from './components/DigitalTransformationArticle';
 import { DailyDiscoverySection } from './components/DailyDiscoverySection';
@@ -310,9 +309,6 @@ function AppContent() {
 
           {/* 4. Investment in Bahrain & Flagship Opportunities (الاستثمار في البحرين وفرص الأعمال) */}
           <InvestmentSection onOpenArticle={handleOpenArticle} />
-
-          {/* 5. Sudanese Commercial Male Voice Studio (صوت إعلاني حماسي بالعامية السودانية) */}
-          <SudaneseCommercialAudioSection />
 
           {/* 5. Daily Discovery (اكتشاف اليوم) */}
           <DailyDiscoverySection

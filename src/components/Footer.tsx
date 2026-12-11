@@ -1,5 +1,5 @@
 import React from 'react';
-import { Phone, Heart, ExternalLink, ShieldCheck, Info } from 'lucide-react';
+import { Phone, Heart, ExternalLink, ShieldCheck, Info, Megaphone, Bot } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface FooterProps {
@@ -7,9 +7,18 @@ interface FooterProps {
   onOpenAdmin: () => void;
   onNavigate: (sectionId: string) => void;
   onOpenArticle?: () => void;
+  onOpenAdvertise?: () => void;
+  onOpenAssistant?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onOpenAbout, onOpenAdmin, onNavigate, onOpenArticle }) => {
+export const Footer: React.FC<FooterProps> = ({
+  onOpenAbout,
+  onOpenAdmin,
+  onNavigate,
+  onOpenArticle,
+  onOpenAdvertise,
+  onOpenAssistant
+}) => {
   const { language, t } = useLanguage();
 
   const whatsappNumber = '00249919980435';
@@ -102,6 +111,31 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAbout, onOpenAdmin, onNavi
                 </li>
               )}
               <li>
+                <button onClick={() => onNavigate('directory')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
+                  {language === 'ar' ? 'الدليل التجاري والشركات' : 'Commercial Directory'}
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('community')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
+                  {language === 'ar' ? 'مجتمع البحرين التفاعلي' : 'Bahrain Community'}
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('hotels')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
+                  {language === 'ar' ? 'الفنادق والمنتجعات' : 'Hotels & Resorts'}
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('restaurants')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
+                  {language === 'ar' ? 'المطاعم والمقاهي' : 'Restaurants & Cafes'}
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('events')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
+                  {language === 'ar' ? 'الفعاليات والمهرجانات' : 'Events & Festivals'}
+                </button>
+              </li>
+              <li>
                 <button onClick={() => onNavigate('landmarks')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
                   {t('landmarks')}
                 </button>
@@ -126,12 +160,33 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAbout, onOpenAdmin, onNavi
 
           <div>
             <h3 className="text-xs font-bold text-stone-900 uppercase tracking-wider mb-3">
-              {language === 'ar' ? 'التراث والخريطة' : 'Heritage & Map'}
+              {language === 'ar' ? 'الخدمات والتراث' : 'Services & Heritage'}
             </h3>
             <ul className="space-y-2">
+              {onOpenAdvertise && (
+                <li>
+                  <button onClick={onOpenAdvertise} className="text-[#C8102E] hover:text-[#A50D25] transition-colors flex items-center gap-1.5 font-bold">
+                    <Megaphone className="w-3.5 h-3.5" />
+                    <span>{language === 'ar' ? 'أعلن معنا (Advertise With Us)' : 'Advertise With Us'}</span>
+                  </button>
+                </li>
+              )}
+              {onOpenAssistant && (
+                <li>
+                  <button onClick={onOpenAssistant} className="text-stone-700 hover:text-[#C8102E] transition-colors flex items-center gap-1.5 font-bold">
+                    <Bot className="w-3.5 h-3.5 text-[#C8102E]" />
+                    <span>{language === 'ar' ? 'المساعد السياحي الذكي' : 'AI Tourist Assistant'}</span>
+                  </button>
+                </li>
+              )}
               <li>
                 <button onClick={() => onNavigate('heritage')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
                   {t('heritage')}
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('guide')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
+                  {language === 'ar' ? 'دليل السفر والأسئلة' : 'Travel Guide & FAQ'}
                 </button>
               </li>
               <li>

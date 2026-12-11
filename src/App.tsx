@@ -1,21 +1,46 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Bot, Megaphone, ExternalLink } from 'lucide-react';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { AppErrorBoundary } from './firebase';
 import { dataService } from './services/dataService';
-import { Landmark, City, Museum, FavoriteItem, DailyDiscovery } from './types';
+import { firestoreService } from './services/firestoreService';
+import {
+  Landmark,
+  City,
+  Museum,
+  Hotel,
+  Restaurant,
+  HospitalityItem,
+  BahrainEvent,
+  FavoriteItem,
+  DailyDiscovery,
+  ItemType,
+  CommercialDirectoryCategory,
+  AdCampaign
+} from './types';
 
 // Components
 import { Header } from './components/Header';
+import { LiveNewsTicker } from './components/LiveNewsTicker';
 import { HeroSection } from './components/HeroSection';
 import { InvestmentSection } from './components/InvestmentSection';
 import { TechArticleTeaserSection } from './components/TechArticleTeaserSection';
 import { DigitalTransformationArticle } from './components/DigitalTransformationArticle';
 import { DailyDiscoverySection } from './components/DailyDiscoverySection';
 import { BahrainVideoFeature } from './components/BahrainVideoFeature';
+import { HotelsSection } from './components/HotelsSection';
+import { RestaurantsSection } from './components/RestaurantsSection';
+import { HospitalitySection } from './components/HospitalitySection';
+import { EventsSection } from './components/EventsSection';
+import { BusinessDirectorySection } from './components/BusinessDirectorySection';
+import { BahrainCommunitySection } from './components/BahrainCommunitySection';
 import { LandmarksSection } from './components/LandmarksSection';
 import { CitiesSection } from './components/CitiesSection';
 import { TimelineSection } from './components/TimelineSection';
 import { HeritageSection } from './components/HeritageSection';
 import { MuseumsSection } from './components/MuseumsSection';
+import { TravelGuideSection } from './components/TravelGuideSection';
 import { MapView } from './components/MapView';
 import { Footer } from './components/Footer';
 
@@ -26,17 +51,28 @@ import { ShareModal } from './components/ShareModal';
 import { DetailModal } from './components/DetailModal';
 import { AboutModal } from './components/AboutModal';
 import { AdminModal } from './components/AdminModal';
+import { SmartTouristAssistantModal } from './components/SmartTouristAssistantModal';
+import { BusinessSubmissionModal } from './components/BusinessSubmissionModal';
+import { AdvertisingModal } from './components/AdvertisingModal';
+import { AuthProfileModal } from './components/AuthProfileModal';
 
 function AppContent() {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
+  const { user, authReady } = useAuth();
 
   // Dynamic Data States
   const [landmarks, setLandmarks] = useState<Landmark[]>(() => dataService.getLandmarks());
   const [cities, setCities] = useState<City[]>(() => dataService.getCities());
   const [museums, setMuseums] = useState<Museum[]>(() => dataService.getMuseums());
+  const [hotels, setHotels] = useState<Hotel[]>(() => dataService.getHotels());
+  const [restaurants, setRestaurants] = useState<Restaurant[]>(() => dataService.getRestaurants());
+  const [hospitalityItems] = useState<HospitalityItem[]>(() => dataService.getHospitalityItems());
+  const [events, setEvents] = useState<BahrainEvent[]>(() => dataService.getEvents());
+  const [faqs] = useState(() => dataService.getTravelGuideFAQs());
   const [timeline] = useState(() => dataService.getTimeline());
   const [heritage] = useState(() => dataService.getHeritage());
   const [dailyDiscovery] = useState<DailyDiscovery>(() => dataService.getDailyDiscovery());
+  const [homepageBannerAds, setHomepageBannerAds] = useState<AdCampaign[]>([]);
 
   // Favorites
   const [favorites, setFavorites] = useState<FavoriteItem[]>(() => dataService.getFavorites());
@@ -83,20 +119,51 @@ function AppContent() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  // Load approved homepage banner ads & track view when signed in
+  useEffect(() => {
+    firestoreService
+      .listApprovedAds()
+      .then((ads) => setHomepageBannerAds(ads.filter((a) => a.placement === 'homepage_banner')))
+      .catch(() => setHomepageBannerAds([]));
+  }, []);
+
+  useEffect(() => {
+    if (authReady && user) {
+      firestoreService.trackEvent('pageViews');
+    }
+  }, [authReady, user]);
+
   // Modals
   const [searchOpen, setSearchOpen] = useState(false);
   const [initialSearchQuery, setInitialSearchQuery] = useState('');
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [advertiseOpen, setAdvertiseOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [businessModalOpen, setBusinessModalOpen] = useState(false);
+  const [businessInitialCat, setBusinessInitialCat] = useState<CommercialDirectoryCategory>('hotel');
 
   // Detail Modal
   const [selectedDetail, setSelectedDetail] = useState<
     | { type: 'landmark'; data: Landmark }
     | { type: 'city'; data: City }
     | { type: 'museum'; data: Museum }
+    | { type: 'hotel'; data: Hotel }
+    | { type: 'restaurant'; data: Restaurant }
+    | { type: 'hospitality'; data: HospitalityItem }
     | null
   >(null);
+
+  // Smooth scroll handler
+  const handleNavigate = useCallback((sectionId: string) => {
+    setActiveSection(sectionId);
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
 
   // SEO & Deep-linking: Parse URL query parameters on initial page mount
   useEffect(() => {
@@ -125,7 +192,7 @@ function AppContent() {
     } catch {
       // Fallback gracefully if running in environment without URLSearchParams
     }
-  }, [landmarks, cities, museums]);
+  }, [landmarks, cities, museums, handleNavigate]);
 
   // Share Modal
   const [shareConfig, setShareConfig] = useState<{
@@ -143,16 +210,14 @@ function AppContent() {
     setLandmarks(dataService.getLandmarks());
     setCities(dataService.getCities());
     setMuseums(dataService.getMuseums());
+    setHotels(dataService.getHotels());
+    setRestaurants(dataService.getRestaurants());
+    setEvents(dataService.getEvents());
+    firestoreService
+      .listApprovedAds()
+      .then((ads) => setHomepageBannerAds(ads.filter((a) => a.placement === 'homepage_banner')))
+      .catch(() => {});
   }, []);
-
-  // Smooth scroll handler
-  const handleNavigate = (sectionId: string) => {
-    setActiveSection(sectionId);
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
 
   // Open Share helper
   const openShare = (title: string, description: string) => {
@@ -173,7 +238,7 @@ function AppContent() {
   const handleToggleFavorite = useCallback(
     (item: {
       id: string;
-      type: 'landmark' | 'city' | 'museum' | 'story';
+      type: ItemType;
       titleAr: string;
       titleEn: string;
       subtitleAr: string;
@@ -249,11 +314,20 @@ function AppContent() {
     } else if (fav.type === 'museum') {
       const m = dataService.getMuseumById(fav.id);
       if (m) setSelectedDetail({ type: 'museum', data: m });
+    } else if (fav.type === 'hotel') {
+      const h = dataService.getHotelById(fav.id);
+      if (h) setSelectedDetail({ type: 'hotel', data: h });
+    } else if (fav.type === 'restaurant') {
+      const r = dataService.getRestaurantById(fav.id);
+      if (r) setSelectedDetail({ type: 'restaurant', data: r });
+    } else if (fav.type === 'souq' || fav.type === 'beach' || fav.type === 'activity') {
+      const hosp = dataService.getHospitalityItemById(fav.id);
+      if (hosp) setSelectedDetail({ type: 'hospitality', data: hosp });
     }
   };
 
   // Detail Modal generic toggle
-  const handleDetailToggleFavorite = (id: string, type: 'landmark' | 'city' | 'museum') => {
+  const handleDetailToggleFavorite = (id: string, type: ItemType) => {
     if (type === 'landmark') {
       const l = landmarks.find((x) => x.id === id);
       if (l) toggleLandmarkFavorite(l);
@@ -263,18 +337,65 @@ function AppContent() {
     } else if (type === 'museum') {
       const m = museums.find((x) => x.id === id);
       if (m) toggleMuseumFavorite(m);
+    } else if (type === 'hotel') {
+      const h = hotels.find((x) => x.id === id);
+      if (h) {
+        handleToggleFavorite({
+          id: h.id,
+          type: 'hotel',
+          titleAr: h.nameAr,
+          titleEn: h.nameEn,
+          subtitleAr: h.areaAr,
+          subtitleEn: h.areaEn,
+          image: h.image
+        });
+      }
+    } else if (type === 'restaurant') {
+      const r = restaurants.find((x) => x.id === id);
+      if (r) {
+        handleToggleFavorite({
+          id: r.id,
+          type: 'restaurant',
+          titleAr: r.nameAr,
+          titleEn: r.nameEn,
+          subtitleAr: r.areaAr,
+          subtitleEn: r.areaEn,
+          image: r.image
+        });
+      }
+    } else {
+      const hosp = hospitalityItems.find((x) => x.id === id);
+      if (hosp) {
+        handleToggleFavorite({
+          id: hosp.id,
+          type: hosp.type,
+          titleAr: hosp.nameAr,
+          titleEn: hosp.nameEn,
+          subtitleAr: hosp.locationAr,
+          subtitleEn: hosp.locationEn,
+          image: hosp.image
+        });
+      }
     }
+  };
+
+  const openSubmitBusiness = (cat: CommercialDirectoryCategory = 'hotel') => {
+    setBusinessInitialCat(cat);
+    setBusinessModalOpen(true);
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-stone-900 selection:bg-[#C8102E] selection:text-white">
       
-      {/* 1. Header with Top Bar Contract */}
+      {/* 1. Header */}
       <Header
         onOpenSearch={() => setSearchOpen(true)}
         onOpenFavorites={() => setFavoritesOpen(true)}
         onOpenAbout={() => setAboutOpen(true)}
         onOpenAdmin={() => setAdminOpen(true)}
+        onOpenAssistant={() => setAssistantOpen(true)}
+        onOpenAuth={() => setAuthOpen(true)}
+        onOpenAdvertise={() => setAdvertiseOpen(true)}
         favoritesCount={favorites.length}
         activeSection={activeSection}
         onNavigate={(sec) => {
@@ -300,17 +421,69 @@ function AppContent() {
       ) : (
         /* Main Content Area */
         <main className="flex-1">
-          
+
+          {/* 1.5 Live News & Sponsored Advertising Ticker */}
+          <LiveNewsTicker
+            onNavigateSection={handleNavigate}
+            onOpenAdvertise={() => setAdvertiseOpen(true)}
+          />
+
           {/* 2. Hero Section */}
           <HeroSection onNavigate={handleNavigate} />
 
-          {/* 3. Special Tech Article Teaser Banner (التحول الرقمي والذكاء الاصطناعي في البحرين) */}
+          {/* Approved Homepage Banner Sponsored Placements (Only rendered when admin-approved banners exist) */}
+          {homepageBannerAds.length > 0 && (
+            <section className="bg-amber-50/70 border-b border-amber-200/80 py-4">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+                {homepageBannerAds.map((ad) => (
+                  <div
+                    key={ad.id}
+                    className="bg-white rounded-2xl border border-amber-300 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+                  >
+                    <div className="space-y-1">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">
+                        <Megaphone className="w-3 h-3" />
+                        <span>{language === 'ar' ? 'إعلان مدفوع' : 'Sponsored'}</span>
+                        <span>· {ad.businessName}</span>
+                      </div>
+                      <h3 className="font-bold text-stone-900 text-sm sm:text-base">
+                        {language === 'ar' ? ad.titleAr : ad.titleEn}
+                      </h3>
+                      <p className="text-xs text-stone-600">
+                        {language === 'ar' ? ad.summaryAr : ad.summaryEn}
+                      </p>
+                    </div>
+                    {ad.targetUrl ? (
+                      <a
+                        href={ad.targetUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
+                      >
+                        <span>{language === 'ar' ? 'زيارة' : 'Visit'}</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    ) : ad.targetSection ? (
+                      <button
+                        onClick={() => handleNavigate(ad.targetSection!)}
+                        className="px-4 py-2 rounded-xl bg-[#C8102E] text-white text-xs font-bold shrink-0"
+                      >
+                        {language === 'ar' ? 'عرض' : 'Explore'}
+                      </button>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 3. Special Tech Article Teaser Banner */}
           <TechArticleTeaserSection onOpenArticle={handleOpenArticle} />
 
-          {/* 4. Investment in Bahrain & Flagship Opportunities (الاستثمار في البحرين وفرص الأعمال) */}
+          {/* 4. Investment in Bahrain & Flagship Opportunities */}
           <InvestmentSection onOpenArticle={handleOpenArticle} />
 
-          {/* 5. Daily Discovery (اكتشاف اليوم) */}
+          {/* 5. Daily Discovery */}
           <DailyDiscoverySection
             discovery={dailyDiscovery}
             onOpenLandmark={(landmarkId) => {
@@ -322,7 +495,7 @@ function AppContent() {
             onToggleFavorite={toggleDailyFavorite}
           />
 
-          {/* 6. Bahrain Cities Video Feature (فيديو استكشاف مدن البحرين بصوت رجالي نقي بدون موسيقى وبدون صور نساء) */}
+          {/* 6. Bahrain Cities Video Feature & Advertising Video Showcase */}
           <BahrainVideoFeature
             onSelectCityByName={(name) => {
               const found = cities.find(
@@ -334,7 +507,62 @@ function AppContent() {
             }}
           />
 
-          {/* 7. Landmarks Section (معالم تستحق الاكتشاف) */}
+          {/* 7. Hotels & Resorts */}
+          <HotelsSection
+            hotels={hotels}
+            onSelectHotel={(h) => setSelectedDetail({ type: 'hotel', data: h })}
+            onOpenAddHotel={() => openSubmitBusiness('hotel')}
+            onShare={openShare}
+            isFavorite={isFavorite}
+            onToggleFavorite={(id, type, titleAr, titleEn, subtitleAr, subtitleEn, image) =>
+              handleToggleFavorite({ id, type, titleAr, titleEn, subtitleAr, subtitleEn, image })
+            }
+          />
+
+          {/* 8. Restaurants & Cafes */}
+          <RestaurantsSection
+            restaurants={restaurants}
+            onSelectRestaurant={(r) => setSelectedDetail({ type: 'restaurant', data: r })}
+            onOpenAddRestaurant={() => openSubmitBusiness('restaurant')}
+            onShare={openShare}
+            isFavorite={isFavorite}
+            onToggleFavorite={(id, type, titleAr, titleEn, subtitleAr, subtitleEn, image) =>
+              handleToggleFavorite({ id, type, titleAr, titleEn, subtitleAr, subtitleEn, image })
+            }
+          />
+
+          {/* 9. Beaches, Souqs & Hospitality Activities */}
+          <HospitalitySection
+            items={hospitalityItems}
+            onSelectItem={(item) => setSelectedDetail({ type: 'hospitality', data: item })}
+            onShare={openShare}
+            isFavorite={isFavorite}
+            onToggleFavorite={(item) =>
+              handleToggleFavorite({
+                id: item.id,
+                type: item.type,
+                titleAr: item.nameAr,
+                titleEn: item.nameEn,
+                subtitleAr: item.locationAr,
+                subtitleEn: item.locationEn,
+                image: item.image
+              })
+            }
+          />
+
+          {/* 10. Events & Festivals */}
+          <EventsSection events={events} onShare={openShare} />
+
+          {/* 11. Commercial Business Directory (6 Categories + Verified Listings + Advertise CTA) */}
+          <BusinessDirectorySection
+            onOpenSubmitBusiness={(cat) => openSubmitBusiness(cat || 'hotel')}
+            onOpenAdvertise={() => setAdvertiseOpen(true)}
+          />
+
+          {/* 12. Bahrain Community Social Network */}
+          <BahrainCommunitySection onOpenAuthModal={() => setAuthOpen(true)} />
+
+          {/* 13. Landmarks Section */}
           <LandmarksSection
             landmarks={landmarks}
             onSelectLandmark={(l) => setSelectedDetail({ type: 'landmark', data: l })}
@@ -343,7 +571,7 @@ function AppContent() {
             onToggleFavorite={toggleLandmarkFavorite}
           />
 
-          {/* 8. Cities & Regions (مناطق ومدن البحرين) */}
+          {/* 14. Cities & Regions */}
           <CitiesSection
             cities={cities}
             onSelectCity={(c) => setSelectedDetail({ type: 'city', data: c })}
@@ -351,13 +579,13 @@ function AppContent() {
             onToggleFavorite={toggleCityFavorite}
           />
 
-          {/* 9. History Timeline (البحرين عبر الزمن) */}
+          {/* 15. History Timeline */}
           <TimelineSection events={timeline} />
 
-          {/* 10. Heritage Section (تراث البحرين) */}
+          {/* 16. Heritage Section */}
           <HeritageSection heritage={heritage} />
 
-          {/* 11. Museums Section (متاحف البحرين) */}
+          {/* 17. Museums Section */}
           <MuseumsSection
             museums={museums}
             onSelectMuseum={(m) => setSelectedDetail({ type: 'museum', data: m })}
@@ -366,7 +594,10 @@ function AppContent() {
             onToggleFavorite={toggleMuseumFavorite}
           />
 
-          {/* 12. Interactive Map View (اكتشف البحرين على الخريطة) */}
+          {/* 18. Travel Guide & Verified FAQ */}
+          <TravelGuideSection faqs={faqs} />
+
+          {/* 19. Interactive Map View */}
           <MapView
             landmarks={landmarks}
             cities={cities}
@@ -379,10 +610,12 @@ function AppContent() {
         </main>
       )}
 
-      {/* Footer with Dedicated Credits & Tech References */}
+      {/* Footer */}
       <Footer
         onOpenAbout={() => setAboutOpen(true)}
         onOpenAdmin={() => setAdminOpen(true)}
+        onOpenAdvertise={() => setAdvertiseOpen(true)}
+        onOpenAssistant={() => setAssistantOpen(true)}
         onNavigate={(sec) => {
           if (currentView === 'article') {
             handleBackToHome();
@@ -394,9 +627,20 @@ function AppContent() {
         onOpenArticle={handleOpenArticle}
       />
 
+      {/* Floating Gemini AI Assistant Launcher */}
+      <button
+        onClick={() => setAssistantOpen(true)}
+        className="fixed bottom-5 left-5 z-30 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-stone-900 hover:bg-[#C8102E] text-white shadow-xl border border-white/15 transition-all transform hover:-translate-y-0.5"
+        aria-label={language === 'ar' ? 'فتح المساعد السياحي الذكي' : 'Open AI Tourist Assistant'}
+      >
+        <Bot className="w-5 h-5 text-amber-300" />
+        <span className="text-xs font-bold hidden sm:inline">
+          {language === 'ar' ? 'المساعد السياحي الذكي' : 'Bahrain AI Guide'}
+        </span>
+      </button>
+
       {/* --- Modals & Overlays --- */}
 
-      {/* Search Modal */}
       <SearchModal
         isOpen={searchOpen}
         initialQuery={initialSearchQuery}
@@ -409,7 +653,6 @@ function AppContent() {
         onSelectMuseum={(m) => setSelectedDetail({ type: 'museum', data: m })}
       />
 
-      {/* Favorites Modal */}
       <FavoritesModal
         isOpen={favoritesOpen}
         onClose={() => setFavoritesOpen(false)}
@@ -421,7 +664,6 @@ function AppContent() {
         onSelectItem={handleSelectFromFavorites}
       />
 
-      {/* Share Modal */}
       <ShareModal
         isOpen={shareConfig.isOpen}
         onClose={() => setShareConfig((prev) => ({ ...prev, isOpen: false }))}
@@ -429,7 +671,6 @@ function AppContent() {
         description={shareConfig.description}
       />
 
-      {/* Item Detail Modal */}
       <DetailModal
         item={selectedDetail}
         onClose={() => setSelectedDetail(null)}
@@ -438,13 +679,48 @@ function AppContent() {
         onShare={openShare}
       />
 
-      {/* About Application Modal */}
       <AboutModal
         isOpen={aboutOpen}
         onClose={() => setAboutOpen(false)}
       />
 
-      {/* Admin Dashboard Preview Modal */}
+      <SmartTouristAssistantModal
+        isOpen={assistantOpen}
+        onClose={() => setAssistantOpen(false)}
+        onSelectHotel={(h) => setSelectedDetail({ type: 'hotel', data: h })}
+        onSelectLandmark={(l) => setSelectedDetail({ type: 'landmark', data: l })}
+        onSelectRestaurant={(r) => setSelectedDetail({ type: 'restaurant', data: r })}
+        onNavigateSection={(sec) => {
+          if (sec === 'digital-transformation-bahrain') {
+            handleOpenArticle();
+          } else {
+            if (currentView === 'article') {
+              handleBackToHome();
+              setTimeout(() => handleNavigate(sec), 150);
+            } else {
+              handleNavigate(sec);
+            }
+          }
+        }}
+      />
+
+      <BusinessSubmissionModal
+        isOpen={businessModalOpen}
+        onClose={() => setBusinessModalOpen(false)}
+        initialCategory={businessInitialCat}
+        onSubmitted={handleDataRefresh}
+      />
+
+      <AdvertisingModal
+        isOpen={advertiseOpen}
+        onClose={() => setAdvertiseOpen(false)}
+      />
+
+      <AuthProfileModal
+        isOpen={authOpen}
+        onClose={() => setAuthOpen(false)}
+      />
+
       <AdminModal
         isOpen={adminOpen}
         onClose={() => setAdminOpen(false)}
@@ -457,8 +733,13 @@ function AppContent() {
 
 export default function App() {
   return (
-    <LanguageProvider>
-      <AppContent />
-    </LanguageProvider>
+    <AppErrorBoundary>
+      <LanguageProvider>
+        <AuthProvider>
+          <AppContent />
+        </AuthProvider>
+      </LanguageProvider>
+    </AppErrorBoundary>
   );
 }
+

@@ -1,0 +1,347 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized platform administrator document keyed by Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Public social profile for Bahrain Community members (strictly zero PII)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "handle": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-z0-9_]+$" },
+        "bio": { "type": "string", "maxLength": 280 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "city": { "type": "string", "maxLength": 60 },
+        "showCity": { "type": "boolean" },
+        "allowFollows": { "type": "boolean" },
+        "isSuspended": { "type": "boolean" },
+        "followersCount": { "type": "integer" },
+        "followingCount": { "type": "integer" },
+        "postsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "handle", "isSuspended", "followersCount", "followingCount", "postsCount", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated private PII and user preferences",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "preferredLanguage": { "type": "string", "enum": ["ar", "en"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "preferredLanguage", "updatedAt"]
+    },
+    "UserBlock": {
+      "title": "UserBlock",
+      "description": "User block edge",
+      "type": "object",
+      "properties": {
+        "blockedUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockedUid", "createdAt"]
+    },
+    "FollowEdge": {
+      "title": "FollowEdge",
+      "description": "Follow relationship edge",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Bahrain Community post",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorHandle": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "authorPhotoURL": { "type": "string", "maxLength": 500 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "enum": ["experience", "photo", "question", "tip", "event"] },
+        "locationTag": { "type": "string", "maxLength": 80 },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["published", "pending", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorHandle", "content", "category", "likesCount", "commentsCount", "status", "createdAt", "updatedAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Like document for a community post",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Comment on a community post",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorPhotoURL": { "type": "string", "maxLength": 500 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "status": { "type": "string", "enum": ["published", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "content", "status", "createdAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "Abuse, spam, or privacy report submitted by a user",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["post", "comment", "user"] },
+        "targetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetAuthorId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "enum": ["spam", "privacy_doxxing", "harassment", "misinformation", "other"] },
+        "details": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "dismissed", "action_taken"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "NewsSource": {
+      "title": "NewsSource",
+      "description": "Verified RSS/API news feed source managed by admin",
+      "type": "object",
+      "properties": {
+        "nameAr": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "url": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "enum": ["news", "tourism", "offers", "events"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameAr", "nameEn", "url", "category", "isActive", "createdAt", "updatedAt"]
+    },
+    "NewsItem": {
+      "title": "NewsItem",
+      "description": "Verified news, tourism update, offer, or event displayed after admin approval",
+      "type": "object",
+      "properties": {
+        "titleAr": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "titleEn": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "summaryAr": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "summaryEn": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "category": { "type": "string", "enum": ["news", "tourism", "offers", "events"] },
+        "sourceName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "sourceUrl": { "type": "string", "maxLength": 600 },
+        "publishedDate": { "type": "string", "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "published", "rejected"] },
+        "showInTicker": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleAr", "titleEn", "summaryAr", "summaryEn", "category", "sourceName", "sourceUrl", "publishedDate", "status", "showInTicker", "createdBy", "createdAt", "updatedAt"]
+    },
+    "AdCampaign": {
+      "title": "AdCampaign",
+      "description": "Public commercial advertisement / sponsorship metadata (PII isolated)",
+      "type": "object",
+      "properties": {
+        "advertiserUid": { "type": "string", "maxLength": 128 },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "placement": { "type": "string", "enum": ["ticker_sponsored", "homepage_banner", "directory_featured", "section_sponsor"] },
+        "titleAr": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "titleEn": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "summaryAr": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "summaryEn": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "targetUrl": { "type": "string", "maxLength": 500 },
+        "targetSection": { "type": "string", "maxLength": 80 },
+        "isSponsored": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "paused"] },
+        "clicksCount": { "type": "integer" },
+        "impressionsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["advertiserUid", "businessName", "placement", "titleAr", "titleEn", "summaryAr", "summaryEn", "isSponsored", "status", "clicksCount", "impressionsCount", "createdAt", "updatedAt"]
+    },
+    "AdCampaignPrivateContact": {
+      "title": "AdCampaignPrivateContact",
+      "description": "Private advertiser contact information",
+      "type": "object",
+      "properties": {
+        "advertiserUid": { "type": "string", "maxLength": 128 },
+        "contactName": { "type": "string", "maxLength": 100 },
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["advertiserUid", "contactName", "contactEmail", "contactPhone", "createdAt"]
+    },
+    "DirectoryListing": {
+      "title": "DirectoryListing",
+      "description": "Verified published commercial directory listing",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "enum": ["hotel", "restaurant", "tourism_company", "car_rental", "mall", "tourist_service"] },
+        "nameAr": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "cityAr": { "type": "string", "maxLength": 80 },
+        "cityEn": { "type": "string", "maxLength": 80 },
+        "areaAr": { "type": "string", "maxLength": 100 },
+        "areaEn": { "type": "string", "maxLength": 100 },
+        "descriptionAr": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "descriptionEn": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "verifiedPhone": { "type": "string", "maxLength": 40 },
+        "verifiedEmail": { "type": "string", "maxLength": 160 },
+        "websiteUrl": { "type": "string", "maxLength": 400 },
+        "instagramUrl": { "type": "string", "maxLength": 400 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "isFeatured": { "type": "boolean" },
+        "isVerified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["published", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "category", "nameAr", "nameEn", "cityAr", "cityEn", "descriptionAr", "descriptionEn", "isFeatured", "isVerified", "status", "createdAt", "updatedAt"]
+    },
+    "DirectorySubmission": {
+      "title": "DirectorySubmission",
+      "description": "Business directory submission waiting for admin verification",
+      "type": "object",
+      "properties": {
+        "submitterUid": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "enum": ["hotel", "restaurant", "tourism_company", "car_rental", "mall", "tourist_service"] },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "contactPerson": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 80 },
+        "area": { "type": "string", "maxLength": 100 },
+        "address": { "type": "string", "maxLength": 240 },
+        "websiteUrl": { "type": "string", "maxLength": 400 },
+        "instagramUrl": { "type": "string", "maxLength": 400 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "services": { "type": "string", "maxLength": 400 },
+        "workingHours": { "type": "string", "maxLength": 120 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "agreedTerms": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNotes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["submitterUid", "category", "businessName", "contactPerson", "phone", "email", "city", "description", "agreedTerms", "status", "createdAt", "updatedAt"]
+    },
+    "AnalyticsDaily": {
+      "title": "AnalyticsDaily",
+      "description": "Daily engagement counters",
+      "type": "object",
+      "properties": {
+        "dateId": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "pageViews": { "type": "integer" },
+        "tickerClicks": { "type": "integer" },
+        "aiQueries": { "type": "integer" },
+        "communityActions": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dateId", "pageViews", "tickerClicks", "aiQueries", "communityActions", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Platform administrator accounts"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Public community profiles"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated private user PII and preferences"
+    },
+    "/users/{userId}/blocks/{targetUid}": {
+      "schema": { "$ref": "#/entities/UserBlock" },
+      "description": "Blocked users list per user"
+    },
+    "/users/{userId}/following/{targetUid}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Following edges"
+    },
+    "/users/{userId}/followers/{followerUid}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Followers edges"
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Bahrain Community posts"
+    },
+    "/posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Post likes"
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Post comments"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ModerationReport" },
+      "description": "Moderation reports"
+    },
+    "/news_sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/NewsSource" },
+      "description": "Verified RSS/API news sources"
+    },
+    "/news_items/{newsId}": {
+      "schema": { "$ref": "#/entities/NewsItem" },
+      "description": "Admin-verified news, tourism updates, offers, and events"
+    },
+    "/ad_campaigns/{adId}": {
+      "schema": { "$ref": "#/entities/AdCampaign" },
+      "description": "Public commercial ad campaigns"
+    },
+    "/ad_campaigns/{adId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/AdCampaignPrivateContact" },
+      "description": "Private advertiser contact records"
+    },
+    "/directory_listings/{listingId}": {
+      "schema": { "$ref": "#/entities/DirectoryListing" },
+      "description": "Admin-approved verified business directory listings"
+    },
+    "/directory_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/DirectorySubmission" },
+      "description": "Pending business directory applications"
+    },
+    "/analytics_daily/{dateId}": {
+      "schema": { "$ref": "#/entities/AnalyticsDaily" },
+      "description": "Daily aggregate platform analytics"
+    }
+  }
+}

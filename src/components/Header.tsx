@@ -1,6 +1,17 @@
 import React, { useState } from 'react';
-import { Search, Heart, Globe, Menu, X, ShieldCheck } from 'lucide-react';
+import {
+  Search,
+  Heart,
+  Globe,
+  Menu,
+  X,
+  ShieldCheck,
+  Bot,
+  User as UserIcon,
+  Megaphone
+} from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
@@ -8,6 +19,9 @@ interface HeaderProps {
   onOpenFavorites: () => void;
   onOpenAbout: () => void;
   onOpenAdmin: () => void;
+  onOpenAssistant: () => void;
+  onOpenAuth: () => void;
+  onOpenAdvertise: () => void;
   favoritesCount: number;
   activeSection: string;
   onNavigate: (sectionId: string) => void;
@@ -20,6 +34,9 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenFavorites,
   onOpenAbout,
   onOpenAdmin,
+  onOpenAssistant,
+  onOpenAuth,
+  onOpenAdvertise,
   favoritesCount,
   activeSection,
   onNavigate,
@@ -27,17 +44,26 @@ export const Header: React.FC<HeaderProps> = ({
   isArticleActive = false
 }) => {
   const { language, toggleLanguage, t } = useLanguage();
+  const { user, profile, isAdmin } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navLinks = [
-    { id: 'investment', label: language === 'ar' ? '💼 الاستثمار في البحرين' : '💼 Invest in Bahrain' },
-    { id: 'digital-transformation-bahrain', label: language === 'ar' ? 'التحول الرقمي' : 'Digital Transformation' },
-    { id: 'video-tour', label: language === 'ar' ? 'فيديو المدن' : 'Cities Video' },
+  // Strict single-row 6 concise primary desktop links
+  const desktopNavLinks = [
     { id: 'landmarks', label: t('landmarks') },
+    { id: 'hotels', label: language === 'ar' ? 'الفنادق' : 'Hotels' },
+    { id: 'directory', label: language === 'ar' ? 'الدليل التجاري' : 'Directory' },
+    { id: 'community', label: language === 'ar' ? 'المجتمع' : 'Community' },
+    { id: 'investment', label: language === 'ar' ? 'الاستثمار' : 'Invest' },
+    { id: 'digital-transformation-bahrain', label: language === 'ar' ? 'التحول الرقمي' : 'Digital AI' }
+  ];
+
+  const mobileNavLinks = [
+    ...desktopNavLinks,
+    { id: 'restaurants', label: language === 'ar' ? 'المطاعم' : 'Dining' },
+    { id: 'events', label: language === 'ar' ? 'الفعاليات' : 'Events' },
     { id: 'cities', label: t('cities') },
-    { id: 'history', label: t('history') },
-    { id: 'heritage', label: t('heritage') },
     { id: 'museums', label: t('museums') },
+    { id: 'heritage', label: t('heritage') },
     { id: 'map', label: t('map') }
   ];
 
@@ -52,22 +78,22 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 transition-shadow duration-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
         
-        {/* Zone 1: Single text element Brand Zone */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 1: Brand Identity */}
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             onClick={() => handleNavClick('hero')}
-            className="flex items-center gap-2.5 text-right font-display text-lg sm:text-xl font-bold tracking-tight text-stone-900 hover:text-[#C8102E] transition-colors"
+            className="flex items-center gap-2 text-right font-display text-base sm:text-lg font-bold tracking-tight text-stone-900 hover:text-[#C8102E] transition-colors"
           >
-            <span className="text-xl sm:text-2xl" aria-hidden="true">🇧🇭</span>
+            <span className="text-xl" aria-hidden="true">🇧🇭</span>
             <span className="whitespace-nowrap">{t('appTitle')}</span>
           </button>
         </div>
 
-        {/* Zone 2: 4-6 clean text navigation links */}
-        <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-stone-600">
-          {navLinks.map((link) => {
+        {/* Zone 2: Single-row concise desktop links */}
+        <nav className="hidden lg:flex items-center gap-5 text-sm font-medium text-stone-600">
+          {desktopNavLinks.map((link) => {
             const isActive =
               link.id === 'digital-transformation-bahrain'
                 ? isArticleActive
@@ -78,21 +104,31 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => handleNavClick(link.id)}
                 className={`relative py-1 transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'text-blue-700 font-bold'
+                    ? 'text-[#C8102E] font-bold'
                     : 'hover:text-stone-900'
                 }`}
               >
                 {link.label}
                 {isActive && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-full" />
+                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#C8102E] rounded-full" />
                 )}
               </button>
             );
           })}
         </nav>
 
-        {/* Zone 3: Primary Actions (Search, Favorites, Lang, Install, Menu) */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Zone 3: Actions */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {/* AI Assistant */}
+          <button
+            onClick={onOpenAssistant}
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold text-white bg-stone-900 hover:bg-[#C8102E] rounded-lg transition-colors whitespace-nowrap"
+            title={language === 'ar' ? 'المساعد السياحي الذكي' : 'AI Tourist Assistant'}
+          >
+            <Bot className="w-3.5 h-3.5 text-amber-300" />
+            <span>{language === 'ar' ? 'المساعد الذكي' : 'AI Guide'}</span>
+          </button>
+
           {/* Quick Search */}
           <button
             onClick={onOpenSearch}
@@ -100,7 +136,7 @@ export const Header: React.FC<HeaderProps> = ({
             title={t('searchPlaceholder')}
             aria-label="Search"
           >
-            <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+            <Search className="w-4 h-4" />
           </button>
 
           {/* Favorites */}
@@ -110,7 +146,7 @@ export const Header: React.FC<HeaderProps> = ({
             title={t('favorites')}
             aria-label="Favorites"
           >
-            <Heart className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+            <Heart className="w-4 h-4" />
             {favoritesCount > 0 && (
               <span className="absolute top-1 right-1 flex items-center justify-center w-4 h-4 text-[10px] font-bold text-white bg-[#C8102E] rounded-full ring-2 ring-white">
                 {favoritesCount}
@@ -118,20 +154,51 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </button>
 
-          {/* PWA Install Button */}
-          <div className="hidden sm:block">
-            <PWAInstallButton />
-          </div>
-
           {/* Language Switch */}
           <button
             onClick={toggleLanguage}
-            className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-stone-700 hover:text-[#C8102E] hover:bg-stone-100 border border-stone-200 rounded-lg transition-colors"
+            className="flex items-center gap-1 px-2 py-1.5 text-xs font-semibold text-stone-700 hover:text-[#C8102E] hover:bg-stone-100 border border-stone-200 rounded-lg transition-colors"
             title={language === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
           >
             <Globe className="w-3.5 h-3.5 text-stone-500" />
             <span>{language === 'ar' ? 'EN' : 'عربي'}</span>
           </button>
+
+          {/* Auth / Profile */}
+          <button
+            onClick={onOpenAuth}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-800 transition-colors whitespace-nowrap"
+            title={user ? (profile?.displayName || user.email || '') : (language === 'ar' ? 'تسجيل الدخول' : 'Sign In')}
+          >
+            {profile?.photoURL ? (
+              <img
+                src={profile.photoURL}
+                alt={profile.displayName}
+                className="w-4 h-4 rounded-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <UserIcon className="w-3.5 h-3.5 text-[#C8102E]" />
+            )}
+            <span className="hidden sm:inline max-w-[90px] truncate">
+              {user
+                ? profile?.displayName || (language === 'ar' ? 'حسابي' : 'Profile')
+                : language === 'ar'
+                ? 'دخول'
+                : 'Sign In'}
+            </span>
+          </button>
+
+          {/* Admin Shortcut if authorized */}
+          {isAdmin && (
+            <button
+              onClick={onOpenAdmin}
+              className="hidden md:inline-flex items-center gap-1 px-2 py-1.5 text-xs font-bold rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+              title={t('adminDashboard')}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+            </button>
+          )}
 
           {/* Mobile Menu Toggle */}
           <button
@@ -146,9 +213,9 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-stone-200 bg-white px-4 pt-3 pb-6 space-y-2 shadow-lg animate-fade-in">
+        <div className="lg:hidden border-t border-stone-200 bg-white px-4 pt-3 pb-6 space-y-3 shadow-lg animate-fade-in">
           <nav aria-label="التنقل الرئيسي للهاتف" className="grid grid-cols-2 gap-2 pb-3 border-b border-stone-100">
-            {navLinks.map((link) => (
+            {mobileNavLinks.map((link) => (
               <button
                 key={link.id}
                 onClick={() => handleNavClick(link.id)}
@@ -163,7 +230,27 @@ export const Header: React.FC<HeaderProps> = ({
             ))}
           </nav>
 
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button
+              onClick={() => {
+                onOpenAssistant();
+                setMobileMenuOpen(false);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-bold"
+            >
+              <Bot className="w-3.5 h-3.5 text-amber-300" />
+              <span>{language === 'ar' ? 'المساعد السياحي' : 'AI Guide'}</span>
+            </button>
+            <button
+              onClick={() => {
+                onOpenAdvertise();
+                setMobileMenuOpen(false);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FDF2F4] text-[#C8102E] text-xs font-bold"
+            >
+              <Megaphone className="w-3.5 h-3.5" />
+              <span>{language === 'ar' ? 'أعلن معنا' : 'Advertise'}</span>
+            </button>
             <button
               onClick={() => {
                 onOpenAbout();
@@ -183,9 +270,7 @@ export const Header: React.FC<HeaderProps> = ({
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>{t('adminDashboard')}</span>
             </button>
-            <div className="sm:hidden">
-              <PWAInstallButton />
-            </div>
+            <PWAInstallButton />
           </div>
         </div>
       )}

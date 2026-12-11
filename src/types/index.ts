@@ -372,3 +372,198 @@ export interface InvestorInquiry {
   createdAt: number;
 }
 
+// ---------------------------------------------------------------------------
+// Discover Bahrain Live Domain Models (Synchronized with firebase-blueprint.json)
+// ---------------------------------------------------------------------------
+
+export type LiveNewsCategory = 'news' | 'tourism' | 'offers' | 'events';
+export type AdPlacement =
+  | 'ticker_sponsored'
+  | 'homepage_banner'
+  | 'directory_featured'
+  | 'section_sponsor';
+
+export interface NewsSource {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  url: string;
+  category: LiveNewsCategory;
+  isActive: boolean;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface NewsItem {
+  id: string;
+  titleAr: string;
+  titleEn: string;
+  summaryAr: string;
+  summaryEn: string;
+  category: LiveNewsCategory;
+  sourceName: string;
+  sourceUrl: string;
+  publishedDate: string;
+  imageUrl?: string;
+  status: 'pending' | 'published' | 'rejected';
+  showInTicker: boolean;
+  createdBy: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface AdCampaign {
+  id: string;
+  advertiserUid: string;
+  businessName: string;
+  placement: AdPlacement;
+  titleAr: string;
+  titleEn: string;
+  summaryAr: string;
+  summaryEn: string;
+  targetUrl?: string;
+  targetSection?: string;
+  isSponsored: boolean;
+  status: 'pending' | 'approved' | 'rejected' | 'paused';
+  clicksCount: number;
+  impressionsCount: number;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface AdCampaignPrivateContact {
+  advertiserUid: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  notes?: string;
+  createdAt?: unknown;
+}
+
+export type CommercialDirectoryCategory =
+  | 'hotel'
+  | 'restaurant'
+  | 'tourism_company'
+  | 'car_rental'
+  | 'mall'
+  | 'tourist_service';
+
+export interface DirectoryListing {
+  id: string;
+  ownerUid: string;
+  category: CommercialDirectoryCategory;
+  nameAr: string;
+  nameEn: string;
+  cityAr: string;
+  cityEn: string;
+  areaAr?: string;
+  areaEn?: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  verifiedPhone?: string;
+  verifiedEmail?: string;
+  websiteUrl?: string;
+  instagramUrl?: string;
+  imageUrl?: string;
+  isFeatured: boolean;
+  isVerified: boolean;
+  status: 'published' | 'archived';
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface DirectorySubmissionRecord {
+  id: string;
+  submitterUid: string;
+  category: CommercialDirectoryCategory;
+  businessName: string;
+  contactPerson: string;
+  phone: string;
+  whatsapp?: string;
+  email: string;
+  city: string;
+  area?: string;
+  address?: string;
+  websiteUrl?: string;
+  instagramUrl?: string;
+  description: string;
+  services?: string;
+  workingHours?: string;
+  imageUrl?: string;
+  agreedTerms: boolean;
+  status: 'pending' | 'approved' | 'rejected';
+  adminNotes?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface UserPublicProfile {
+  uid: string;
+  displayName: string;
+  handle: string;
+  bio?: string;
+  photoURL?: string;
+  city?: string;
+  showCity?: boolean;
+  allowFollows?: boolean;
+  isSuspended: boolean;
+  followersCount: number;
+  followingCount: number;
+  postsCount: number;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export type CommunityPostCategory = 'experience' | 'photo' | 'question' | 'tip' | 'event';
+
+export interface CommunityPost {
+  id: string;
+  authorId: string;
+  authorName: string;
+  authorHandle: string;
+  authorPhotoURL?: string;
+  content: string;
+  imageUrl?: string;
+  category: CommunityPostCategory;
+  locationTag?: string;
+  likesCount: number;
+  commentsCount: number;
+  status: 'published' | 'pending' | 'removed';
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface PostComment {
+  id: string;
+  postId: string;
+  authorId: string;
+  authorName: string;
+  authorPhotoURL?: string;
+  content: string;
+  status: 'published' | 'removed';
+  createdAt?: unknown;
+}
+
+export interface ModerationReport {
+  id: string;
+  reporterId: string;
+  targetType: 'post' | 'comment' | 'user';
+  targetId: string;
+  targetAuthorId?: string;
+  reason: 'spam' | 'privacy_doxxing' | 'harassment' | 'misinformation' | 'other';
+  details?: string;
+  status: 'pending' | 'reviewed' | 'dismissed' | 'action_taken';
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface AnalyticsDailyRecord {
+  dateId: string;
+  pageViews: number;
+  tickerClicks: number;
+  aiQueries: number;
+  communityActions: number;
+  updatedAt?: unknown;
+}
+
+

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Landmark, City, Museum } from '../types';
+import { Landmark, City, Museum, Hotel, Restaurant, HospitalityItem, ItemType } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import {
   X,
@@ -14,19 +14,26 @@ import {
   Calendar,
   Layers,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Phone,
+  MessageCircle,
+  Star,
+  CheckCircle2
 } from 'lucide-react';
 
 type DetailItem =
   | { type: 'landmark'; data: Landmark }
   | { type: 'city'; data: City }
-  | { type: 'museum'; data: Museum };
+  | { type: 'museum'; data: Museum }
+  | { type: 'hotel'; data: Hotel }
+  | { type: 'restaurant'; data: Restaurant }
+  | { type: 'hospitality'; data: HospitalityItem };
 
 interface DetailModalProps {
   item: DetailItem | null;
   onClose: () => void;
   isFavorite: (id: string) => boolean;
-  onToggleFavorite: (id: string, type: 'landmark' | 'city' | 'museum') => void;
+  onToggleFavorite: (id: string, type: ItemType) => void;
   onShare: (title: string, text: string) => void;
   onSelectNearby?: (landmarkId: string) => void;
 }
@@ -69,13 +76,30 @@ export const DetailModal: React.FC<DetailModalProps> = ({
       newTitle = `${language === 'ar' ? `متحف ${m.nameAr}` : `${m.nameEn}`} | ${language === 'ar' ? 'متاحف البحرين' : 'Bahrain Museums'} - اكتشف البحرين`;
       newDesc = language === 'ar' ? m.descriptionAr : m.descriptionEn;
       urlParam = `?museum=${encodeURIComponent(m.id)}`;
+    } else if (item.type === 'hotel') {
+      const h = item.data;
+      newTitle = `${language === 'ar' ? h.nameAr : h.nameEn} | ${language === 'ar' ? 'فنادق البحرين' : 'Bahrain Hotels'} - اكتشف البحرين`;
+      newDesc = language === 'ar' ? h.descriptionAr : h.descriptionEn;
+      urlParam = window.location.pathname;
+    } else if (item.type === 'restaurant') {
+      const r = item.data;
+      newTitle = `${language === 'ar' ? r.nameAr : r.nameEn} | ${language === 'ar' ? 'مطاعم البحرين' : 'Bahrain Restaurants'} - اكتشف البحرين`;
+      newDesc = language === 'ar' ? r.descriptionAr : r.descriptionEn;
+      urlParam = window.location.pathname;
+    } else if (item.type === 'hospitality') {
+      const hosp = item.data;
+      newTitle = `${language === 'ar' ? hosp.nameAr : hosp.nameEn} | ${language === 'ar' ? 'اكتشف البحرين' : 'Discover Bahrain'}`;
+      newDesc = language === 'ar' ? hosp.descriptionAr : hosp.descriptionEn;
+      urlParam = window.location.pathname;
     }
 
     document.title = newTitle;
     if (metaDesc && newDesc) {
       metaDesc.setAttribute('content', newDesc);
     }
-    window.history.replaceState(null, '', urlParam);
+    if (urlParam && urlParam.startsWith('?')) {
+      window.history.replaceState(null, '', urlParam);
+    }
 
     return () => {
       document.title = 'اكتشف البحرين | Discover Bahrain';
@@ -499,121 +523,384 @@ export const DetailModal: React.FC<DetailModalProps> = ({
     );
   }
 
-  // Handle Museum View
-  const m = item.data;
-  const name = language === 'ar' ? m.nameAr : m.nameEn;
-  const desc = language === 'ar' ? m.descriptionAr : m.descriptionEn;
-  const hours = language === 'ar' ? m.hoursAr : m.hoursEn;
-  const admission = language === 'ar' ? m.admissionAr : m.admissionEn;
+  if (item.type === 'museum') {
+    // Handle Museum View
+    const m = item.data;
+    const name = language === 'ar' ? m.nameAr : m.nameEn;
+    const desc = language === 'ar' ? m.descriptionAr : m.descriptionEn;
+    const hours = language === 'ar' ? m.hoursAr : m.hoursEn;
+    const admission = language === 'ar' ? m.admissionAr : m.admissionEn;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto animate-fade-in">
-      <div className="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden my-4 sm:my-8 flex flex-col max-h-[90vh]">
-        
-        {/* Breadcrumb Trail Navigation */}
-        <nav aria-label="مسار التصفح" className="px-5 py-2.5 bg-stone-50 border-b border-stone-200/80 shrink-0 text-xs">
-          <ol className="flex items-center gap-1.5 text-stone-500 overflow-x-auto whitespace-nowrap scrollbar-none font-medium">
-            <li>
-              <button onClick={onClose} className="hover:text-[#C8102E] transition-colors">
-                {language === 'ar' ? 'الرئيسية' : 'Home'}
-              </button>
-            </li>
-            <ChevronLeft className="w-3.5 h-3.5 text-stone-400 rtl:rotate-0 ltr:rotate-180 shrink-0" aria-hidden="true" />
-            <li>
-              <button onClick={onClose} className="hover:text-[#C8102E] transition-colors">
-                {language === 'ar' ? 'متاحف البحرين' : 'Museums'}
-              </button>
-            </li>
-            <ChevronLeft className="w-3.5 h-3.5 text-stone-400 rtl:rotate-0 ltr:rotate-180 shrink-0" aria-hidden="true" />
-            <li className="font-bold text-[#C8102E] truncate" aria-current="page">
-              {name}
-            </li>
-          </ol>
-        </nav>
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto animate-fade-in">
+        <div className="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden my-4 sm:my-8 flex flex-col max-h-[90vh]">
+          
+          {/* Breadcrumb Trail Navigation */}
+          <nav aria-label="مسار التصفح" className="px-5 py-2.5 bg-stone-50 border-b border-stone-200/80 shrink-0 text-xs">
+            <ol className="flex items-center gap-1.5 text-stone-500 overflow-x-auto whitespace-nowrap scrollbar-none font-medium">
+              <li>
+                <button onClick={onClose} className="hover:text-[#C8102E] transition-colors">
+                  {language === 'ar' ? 'الرئيسية' : 'Home'}
+                </button>
+              </li>
+              <ChevronLeft className="w-3.5 h-3.5 text-stone-400 rtl:rotate-0 ltr:rotate-180 shrink-0" aria-hidden="true" />
+              <li>
+                <button onClick={onClose} className="hover:text-[#C8102E] transition-colors">
+                  {language === 'ar' ? 'متاحف البحرين' : 'Museums'}
+                </button>
+              </li>
+              <ChevronLeft className="w-3.5 h-3.5 text-stone-400 rtl:rotate-0 ltr:rotate-180 shrink-0" aria-hidden="true" />
+              <li className="font-bold text-[#C8102E] truncate" aria-current="page">
+                {name}
+              </li>
+            </ol>
+          </nav>
 
-        {/* Structured Data for Museum */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'Museum',
-              name: m.nameAr,
-              alternateName: m.nameEn,
-              description: m.descriptionAr,
-              image: m.image,
-              address: {
-                '@type': 'PostalAddress',
-                addressLocality: m.cityNameAr,
-                addressCountry: 'BH'
-              }
-            })
-          }}
-        />
-
-        <div className="relative aspect-16/9 bg-stone-900 shrink-0">
-          <img
-            src={m.image}
-            alt={language === 'ar' ? `متحف ${m.nameAr} في ${m.cityNameAr} - مملكة البحرين` : `${m.nameEn} in ${m.cityNameEn}, Bahrain`}
-            className="w-full h-full object-cover"
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
+          {/* Structured Data for Museum */}
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'Museum',
+                name: m.nameAr,
+                alternateName: m.nameEn,
+                description: m.descriptionAr,
+                image: m.image,
+                address: {
+                  '@type': 'PostalAddress',
+                  addressLocality: m.cityNameAr,
+                  addressCountry: 'BH'
+                }
+              })
+            }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-black/30" />
-          <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-            <button onClick={onClose} className="p-2 rounded-full bg-white/80 hover:bg-white text-stone-800 shadow-md">
-              <X className="w-5 h-5" />
-            </button>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => onToggleFavorite(m.id, 'museum')}
-                className={`p-2.5 rounded-full shadow-md ${isFav ? 'bg-white text-[#C8102E]' : 'bg-black/50 text-white'}`}
-              >
-                <Heart className={`w-4 h-4 ${isFav ? 'fill-[#C8102E]' : ''}`} />
+
+          <div className="relative aspect-16/9 bg-stone-900 shrink-0">
+            <img
+              src={m.image}
+              alt={language === 'ar' ? `متحف ${m.nameAr} في ${m.cityNameAr} - مملكة البحرين` : `${m.nameEn} in ${m.cityNameEn}, Bahrain`}
+              className="w-full h-full object-cover"
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-black/30" />
+            <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+              <button onClick={onClose} className="p-2 rounded-full bg-white/80 hover:bg-white text-stone-800 shadow-md">
+                <X className="w-5 h-5" />
               </button>
-              <button onClick={() => onShare(name, desc)} className="p-2.5 rounded-full bg-black/50 text-white">
-                <Share2 className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => onToggleFavorite(m.id, 'museum')}
+                  className={`p-2.5 rounded-full shadow-md ${isFav ? 'bg-white text-[#C8102E]' : 'bg-black/50 text-white'}`}
+                >
+                  <Heart className={`w-4 h-4 ${isFav ? 'fill-[#C8102E]' : ''}`} />
+                </button>
+                <button onClick={() => onShare(name, desc)} className="p-2.5 rounded-full bg-black/50 text-white">
+                  <Share2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="absolute bottom-4 right-4 left-4 text-white">
+              <span className="text-xs font-semibold text-stone-300">{language === 'ar' ? m.cityNameAr : m.cityNameEn}</span>
+              <h2 className="text-2xl sm:text-3xl font-bold font-display">{name}</h2>
             </div>
           </div>
-          <div className="absolute bottom-4 right-4 left-4 text-white">
-            <span className="text-xs font-semibold text-stone-300">{language === 'ar' ? m.cityNameAr : m.cityNameEn}</span>
-            <h2 className="text-2xl sm:text-3xl font-bold font-display">{name}</h2>
+
+          <div className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1 divide-y divide-stone-100">
+            <div className="space-y-2">
+              <h3 className="text-xs font-bold text-[#C8102E] uppercase tracking-wider">{t('overview')}</h3>
+              <p className="text-base text-stone-700 leading-relaxed font-sans">{desc}</p>
+            </div>
+
+            <div className="pt-5 space-y-3">
+              <h3 className="text-xs font-bold text-[#C8102E] uppercase tracking-wider">ساعات العمل والزيارة</h3>
+              <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-2 text-xs">
+                <div className="flex items-center gap-2 text-stone-800">
+                  <Clock className="w-4 h-4 text-[#C8102E]" />
+                  <span className="font-bold">{t('workingHours')}:</span>
+                  <span>{hours}</span>
+                </div>
+                <div className="flex items-center gap-2 text-stone-800">
+                  <Building2 className="w-4 h-4 text-[#C8102E]" />
+                  <span className="font-bold">{t('admission')}:</span>
+                  <span>{admission}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-5 space-y-2">
+              <h3 className="text-xs font-bold text-stone-400 uppercase tracking-wider">{t('source')}</h3>
+              <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between text-xs">
+                <span>{language === 'ar' ? m.source.nameAr : m.source.nameEn}</span>
+                <a href={m.officialUrl} target="_blank" rel="noopener noreferrer" className="text-[#C8102E] font-medium flex items-center gap-1">
+                  <span>{t('officialWebsite')}</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 bg-stone-50 border-t border-stone-100 flex justify-end">
+            <button onClick={onClose} className="px-5 py-2 text-xs font-bold text-white bg-stone-900 rounded-xl">
+              {t('close')}
+            </button>
+          </div>
+
+        </div>
+      </div>
+    );
+  }
+
+  if (item.type === 'hotel') {
+    const h = item.data;
+    const name = language === 'ar' ? h.nameAr : h.nameEn;
+    const area = language === 'ar' ? h.areaAr : h.areaEn;
+    const desc = language === 'ar' ? h.descriptionAr : h.descriptionEn;
+    const features = language === 'ar' ? h.featuresAr : h.featuresEn;
+
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto animate-fade-in">
+        <div className="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden my-4 sm:my-8 flex flex-col max-h-[90vh]">
+          <div className="relative aspect-16/9 bg-stone-900 shrink-0">
+            <img src={h.image} alt={name} className="w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-black/30" />
+            <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+              <button onClick={onClose} className="p-2 rounded-full bg-white/85 hover:bg-white text-stone-800 shadow-md">
+                <X className="w-5 h-5" />
+              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => onToggleFavorite(h.id, 'hotel')}
+                  className={`p-2.5 rounded-full shadow-md ${isFav ? 'bg-white text-[#C8102E]' : 'bg-black/50 text-white'}`}
+                >
+                  <Heart className={`w-4 h-4 ${isFav ? 'fill-[#C8102E]' : ''}`} />
+                </button>
+                <button onClick={() => onShare(name, desc)} className="p-2.5 rounded-full bg-black/50 text-white">
+                  <Share2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="absolute bottom-4 right-4 left-4 text-white">
+              <div className="flex items-center gap-2 text-xs text-amber-300 font-bold mb-1">
+                <Star className="w-3.5 h-3.5 fill-amber-400" />
+                <span>{h.rating} ({h.stars}★)</span>
+                <span>·</span>
+                <span className="text-stone-200">{area}</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold font-display">{name}</h2>
+            </div>
+          </div>
+
+          <div className="p-6 sm:p-8 overflow-y-auto space-y-5 flex-1">
+            <p className="text-base text-stone-700 leading-relaxed">{desc}</p>
+            <div className="flex flex-wrap gap-2">
+              {features.map((feat, idx) => (
+                <span key={idx} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-stone-50 border border-stone-200 text-xs font-semibold text-stone-700">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  {feat}
+                </span>
+              ))}
+            </div>
+            <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-stone-800 font-semibold">
+                  <MapPin className="w-4 h-4 text-[#C8102E]" />
+                  <span>{language === 'ar' ? h.locationAr : h.locationEn}</span>
+                </div>
+                {h.phone && (
+                  <div className="flex items-center gap-2 text-stone-600 font-mono" dir="ltr">
+                    <Phone className="w-3.5 h-3.5 text-stone-400" />
+                    <span>{h.phone}</span>
+                  </div>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                {h.websiteUrl && (
+                  <a
+                    href={h.websiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3.5 py-2 rounded-xl bg-[#C8102E] text-white font-bold inline-flex items-center gap-1.5"
+                  >
+                    <span>{t('officialWebsite')}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${h.coordinates[0]},${h.coordinates[1]}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3.5 py-2 rounded-xl bg-white border border-stone-200 text-stone-800 font-bold inline-flex items-center gap-1.5"
+                >
+                  <span>Google Maps</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 bg-stone-50 border-t border-stone-100 flex justify-end">
+            <button onClick={onClose} className="px-5 py-2 text-xs font-bold text-white bg-stone-900 rounded-xl">
+              {t('close')}
+            </button>
           </div>
         </div>
+      </div>
+    );
+  }
 
-        <div className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1 divide-y divide-stone-100">
-          <div className="space-y-2">
-            <h3 className="text-xs font-bold text-[#C8102E] uppercase tracking-wider">{t('overview')}</h3>
-            <p className="text-base text-stone-700 leading-relaxed font-sans">{desc}</p>
+  if (item.type === 'restaurant') {
+    const r = item.data;
+    const name = language === 'ar' ? r.nameAr : r.nameEn;
+    const area = language === 'ar' ? r.areaAr : r.areaEn;
+    const desc = language === 'ar' ? r.descriptionAr : r.descriptionEn;
+    const hours = language === 'ar' ? r.workingHoursAr : r.workingHoursEn;
+
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto animate-fade-in">
+        <div className="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden my-4 sm:my-8 flex flex-col max-h-[90vh]">
+          <div className="relative aspect-16/9 bg-stone-900 shrink-0">
+            <img src={r.image} alt={name} className="w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-black/30" />
+            <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+              <button onClick={onClose} className="p-2 rounded-full bg-white/85 hover:bg-white text-stone-800 shadow-md">
+                <X className="w-5 h-5" />
+              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => onToggleFavorite(r.id, 'restaurant')}
+                  className={`p-2.5 rounded-full shadow-md ${isFav ? 'bg-white text-[#C8102E]' : 'bg-black/50 text-white'}`}
+                >
+                  <Heart className={`w-4 h-4 ${isFav ? 'fill-[#C8102E]' : ''}`} />
+                </button>
+                <button onClick={() => onShare(name, desc)} className="p-2.5 rounded-full bg-black/50 text-white">
+                  <Share2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="absolute bottom-4 right-4 left-4 text-white">
+              <span className="text-xs font-semibold text-stone-200">{area} · {language === 'ar' ? r.cuisineLabelAr : r.cuisineLabelEn}</span>
+              <h2 className="text-2xl sm:text-3xl font-bold font-display">{name}</h2>
+            </div>
           </div>
 
-          <div className="pt-5 space-y-3">
-            <h3 className="text-xs font-bold text-[#C8102E] uppercase tracking-wider">ساعات العمل والزيارة</h3>
-            <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-2 text-xs">
+          <div className="p-6 sm:p-8 overflow-y-auto space-y-5 flex-1">
+            <p className="text-base text-stone-700 leading-relaxed">{desc}</p>
+            <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2 text-xs">
               <div className="flex items-center gap-2 text-stone-800">
                 <Clock className="w-4 h-4 text-[#C8102E]" />
                 <span className="font-bold">{t('workingHours')}:</span>
                 <span>{hours}</span>
               </div>
               <div className="flex items-center gap-2 text-stone-800">
-                <Building2 className="w-4 h-4 text-[#C8102E]" />
-                <span className="font-bold">{t('admission')}:</span>
-                <span>{admission}</span>
+                <MapPin className="w-4 h-4 text-[#C8102E]" />
+                <span>{language === 'ar' ? r.locationAr : r.locationEn}</span>
               </div>
+              {r.phone && (
+                <div className="flex items-center gap-2 text-stone-700 font-mono" dir="ltr">
+                  <Phone className="w-3.5 h-3.5 text-stone-400" />
+                  <span>{r.phone}</span>
+                </div>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {r.whatsapp && (
+                <a
+                  href={`https://wa.me/${r.whatsapp.replace(/[^0-9]/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>WhatsApp</span>
+                </a>
+              )}
+              {r.websiteUrl && (
+                <a
+                  href={r.websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-xl bg-[#C8102E] text-white text-xs font-bold inline-flex items-center gap-1.5"
+                >
+                  <span>{t('officialWebsite')}</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${r.coordinates[0]},${r.coordinates[1]}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-xl bg-stone-100 text-stone-800 text-xs font-bold inline-flex items-center gap-1.5"
+              >
+                <span>Google Maps</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
 
-          <div className="pt-5 space-y-2">
-            <h3 className="text-xs font-bold text-stone-400 uppercase tracking-wider">{t('source')}</h3>
-            <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between text-xs">
-              <span>{language === 'ar' ? m.source.nameAr : m.source.nameEn}</span>
-              <a href={m.officialUrl} target="_blank" rel="noopener noreferrer" className="text-[#C8102E] font-medium flex items-center gap-1">
-                <span>{t('officialWebsite')}</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
+          <div className="p-4 bg-stone-50 border-t border-stone-100 flex justify-end">
+            <button onClick={onClose} className="px-5 py-2 text-xs font-bold text-white bg-stone-900 rounded-xl">
+              {t('close')}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Handle Hospitality item (souq / beach / activity / hotel / restaurant)
+  const hosp = item.data;
+  const hName = language === 'ar' ? hosp.nameAr : hosp.nameEn;
+  const hDesc = language === 'ar' ? hosp.descriptionAr : hosp.descriptionEn;
+  const hFeatures = language === 'ar' ? hosp.featuresAr : hosp.featuresEn;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto animate-fade-in">
+      <div className="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden my-4 sm:my-8 flex flex-col max-h-[90vh]">
+        <div className="relative aspect-16/9 bg-stone-900 shrink-0">
+          <img src={hosp.image} alt={hName} className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-black/30" />
+          <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+            <button onClick={onClose} className="p-2 rounded-full bg-white/85 hover:bg-white text-stone-800 shadow-md">
+              <X className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => onToggleFavorite(hosp.id, hosp.type)}
+                className={`p-2.5 rounded-full shadow-md ${isFav ? 'bg-white text-[#C8102E]' : 'bg-black/50 text-white'}`}
+              >
+                <Heart className={`w-4 h-4 ${isFav ? 'fill-[#C8102E]' : ''}`} />
+              </button>
+              <button onClick={() => onShare(hName, hDesc)} className="p-2.5 rounded-full bg-black/50 text-white">
+                <Share2 className="w-4 h-4" />
+              </button>
             </div>
+          </div>
+          <div className="absolute bottom-4 right-4 left-4 text-white">
+            <span className="text-xs font-semibold text-stone-200">
+              {language === 'ar' ? hosp.categoryLabelAr : hosp.categoryLabelEn} · {language === 'ar' ? hosp.locationAr : hosp.locationEn}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold font-display">{hName}</h2>
+          </div>
+        </div>
+
+        <div className="p-6 sm:p-8 overflow-y-auto space-y-5 flex-1">
+          <p className="text-base text-stone-700 leading-relaxed">{hDesc}</p>
+          <div className="flex flex-wrap gap-2">
+            {hFeatures.map((f, idx) => (
+              <span key={idx} className="px-3 py-1 bg-stone-100 rounded-xl text-xs font-medium text-stone-700">
+                {f}
+              </span>
+            ))}
+          </div>
+          <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between text-xs">
+            <span>{language === 'ar' ? hosp.source.nameAr : hosp.source.nameEn}</span>
+            <a href={hosp.officialUrl || hosp.source.url} target="_blank" rel="noopener noreferrer" className="text-[#C8102E] font-bold flex items-center gap-1">
+              <span>{t('officialWebsite')}</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
           </div>
         </div>
 
@@ -622,7 +909,6 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             {t('close')}
           </button>
         </div>
-
       </div>
     </div>
   );

@@ -23,7 +23,15 @@ import {
   ExternalLink,
   Ban,
   CheckCircle2,
-  Globe
+  Globe,
+  BadgeCheck,
+  CalendarDays,
+  DollarSign,
+  Users,
+  Activity,
+  Sliders,
+  UserPlus,
+  Crown
 } from 'lucide-react';
 import { dataService } from '../services/dataService';
 import { firestoreService } from '../services/firestoreService';
@@ -32,13 +40,20 @@ import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import {
   AdCampaign,
+  AdminRole,
+  AdminUserRecord,
   AnalyticsDailyRecord,
+  BusinessSubscription,
   ContentStatus,
   DirectorySubmissionRecord,
+  EventSubmission,
   LiveNewsCategory,
   ModerationReport,
   NewsItem,
   NewsSource,
+  PlatformSettings,
+  RevenueRecord,
+  SocialGroup,
   UserPublicProfile
 } from '../types';
 
@@ -69,10 +84,48 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
   const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
   const [newsSources, setNewsSources] = useState<NewsSource[]>([]);
   const [adCampaigns, setAdCampaigns] = useState<AdCampaign[]>([]);
+  const [subscriptions, setSubscriptions] = useState<BusinessSubscription[]>([]);
+  const [revenueRecords, setRevenueRecords] = useState<RevenueRecord[]>([]);
   const [submissions, setSubmissions] = useState<DirectorySubmissionRecord[]>([]);
+  const [eventSubmissions, setEventSubmissions] = useState<EventSubmission[]>([]);
   const [reports, setReports] = useState<ModerationReport[]>([]);
   const [users, setUsers] = useState<UserPublicProfile[]>([]);
+  const [socialGroups, setSocialGroups] = useState<SocialGroup[]>([]);
+  const [admins, setAdmins] = useState<AdminUserRecord[]>([]);
   const [analytics, setAnalytics] = useState<AnalyticsDailyRecord[]>([]);
+
+  // Live API Health & Global Platform Settings
+  const [healthStatus, setHealthStatus] = useState<{
+    ok: boolean;
+    geminiConfigured: boolean;
+    model: string;
+    checkedAt: string;
+  } | null>(null);
+  const [checkingHealth, setCheckingHealth] = useState(false);
+
+  const [settingsForm, setSettingsForm] = useState<Omit<PlatformSettings, 'updatedBy' | 'updatedAt'>>({
+    defaultLanguage: 'ar',
+    announcementAr: '',
+    announcementEn: '',
+    enableMarketplace: true,
+    enableJobs: true,
+    enableProperties: true,
+    enableSocial: true
+  });
+  const [savingSettings, setSavingSettings] = useState(false);
+
+  // Revenue Form
+  const [revSourceType, setRevSourceType] = useState<'advertising' | 'subscription' | 'featured_listing' | 'partnership'>('advertising');
+  const [revBusinessName, setRevBusinessName] = useState('');
+  const [revAmountBhd, setRevAmountBhd] = useState('');
+  const [revNotes, setRevNotes] = useState('');
+  const [addingRevenue, setAddingRevenue] = useState(false);
+
+  // Add Admin Form
+  const [newAdminUid, setNewAdminUid] = useState('');
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+  const [newAdminRole, setNewAdminRole] = useState<AdminRole>('moderator');
+  const [addingAdmin, setAddingAdmin] = useState(false);
 
   // Gemini RSS Sync & AI Draft Summarizer
   const [syncingRss, setSyncingRss] = useState(false);
@@ -102,26 +155,71 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
     setTimeout(() => setFeedbackMsg(null), 4500);
   };
 
+  const checkApiHealth = useCallback(async () => {
+    setCheckingHealth(true);
+    try {
+      const res = await fetch('/api/health');
+      const data = await res.json();
+      setHealthStatus({
+        ok: Boolean(res.ok && (data?.ok || data?.status === 'ok')),
+        geminiConfigured: Boolean(data?.geminiConfigured),
+        model: data?.model || 'gemini-4-hydrogen',
+        checkedAt: new Date().toLocaleTimeString()
+      });
+    } catch {
+      setHealthStatus({
+        ok: false,
+        geminiConfigured: false,
+        model: 'unavailable',
+        checkedAt: new Date().toLocaleTimeString()
+      });
+    } finally {
+      setCheckingHealth(false);
+    }
+  }, []);
+
   const loadAdminData = useCallback(async () => {
     if (!isAdmin) return;
     setLoadingData(true);
     try {
-      const [n, s, a, d, r, u, an] = await Promise.all([
+      const [n, s, a, sub, rev, d, ev, r, u, grp, adm, an, cfg] = await Promise.all([
         firestoreService.listAllNewsAdmin(),
         firestoreService.listNewsSourcesAdmin(),
         firestoreService.listAllAdsAdmin(),
+        firestoreService.listAllSubscriptionsAdmin(),
+        firestoreService.listRevenueRecordsAdmin(),
         firestoreService.listDirectorySubmissionsAdmin(),
+        firestoreService.listAllEventSubmissionsAdmin(),
         firestoreService.listReportsAdmin(),
         firestoreService.listAllUsersAdmin(),
-        firestoreService.listAnalyticsDaily()
+        firestoreService.listSocialGroups(),
+        firestoreService.listAdminsAdmin(),
+        firestoreService.listAnalyticsDaily(),
+        firestoreService.getGlobalPlatformSettings()
       ]);
       setNewsItems(n);
       setNewsSources(s);
       setAdCampaigns(a);
+      setSubscriptions(sub);
+      setRevenueRecords(rev);
       setSubmissions(d);
+      setEventSubmissions(ev);
       setReports(r);
       setUsers(u);
+      setSocialGroups(grp);
+      setAdmins(adm);
       setAnalytics(an);
+      if (cfg) {
+        setSettingsForm({
+          defaultLanguage: cfg.defaultLanguage || 'ar',
+          announcementAr: cfg.announcementAr || '',
+          announcementEn: cfg.announcementEn || '',
+          enableMarketplace: cfg.enableMarketplace !== false,
+          enableJobs: cfg.enableJobs !== false,
+          enableProperties: cfg.enableProperties !== false,
+          enableSocial: cfg.enableSocial !== false
+        });
+      }
     } catch (err) {
       notify(
         'err',
@@ -135,8 +233,9 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
   useEffect(() => {
     if (isOpen && isAdmin) {
       loadAdminData();
+      checkApiHealth();
     }
-  }, [isOpen, isAdmin, loadAdminData]);
+  }, [isOpen, isAdmin, loadAdminData, checkApiHealth]);
 
   if (!isOpen) return null;
 
@@ -340,6 +439,60 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
     }
   };
 
+  const handleAddRevenue = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!revBusinessName.trim() || Number(revAmountBhd) <= 0) return;
+    setAddingRevenue(true);
+    try {
+      await firestoreService.addRevenueRecordAdmin({
+        sourceType: revSourceType,
+        businessName: revBusinessName.trim(),
+        amountBhd: Number(revAmountBhd),
+        notes: revNotes.trim() || undefined
+      });
+      setRevBusinessName('');
+      setRevAmountBhd('');
+      setRevNotes('');
+      await loadAdminData();
+      notify('ok', language === 'ar' ? 'تم تسجيل المعاملة المالية الموثقة.' : 'Revenue record logged.');
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to record revenue');
+    } finally {
+      setAddingRevenue(false);
+    }
+  };
+
+  const handleAddAdminRole = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newAdminUid.trim() || !newAdminEmail.trim()) return;
+    setAddingAdmin(true);
+    try {
+      await firestoreService.addAdminRoleAdmin(newAdminUid.trim(), newAdminEmail.trim(), newAdminRole);
+      setNewAdminUid('');
+      setNewAdminEmail('');
+      await loadAdminData();
+      notify('ok', language === 'ar' ? 'تمت إضافة صلاحية المشرف بنجاح.' : 'Admin role granted.');
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to add admin');
+    } finally {
+      setAddingAdmin(false);
+    }
+  };
+
+  const handleSaveGlobalSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingSettings(true);
+    try {
+      await firestoreService.saveGlobalPlatformSettingsAdmin(settingsForm);
+      onDataUpdated();
+      notify('ok', language === 'ar' ? 'تم حفظ إعدادات المنصة العامة.' : 'Global platform settings saved.');
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to save platform settings');
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
   const handleExportJsonBackup = async () => {
     try {
       const backup = await firestoreService.exportAdminBackupJson();
@@ -362,22 +515,24 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
   const totalTickerClicks = analytics.reduce((acc, row) => acc + (row.tickerClicks || 0), 0);
   const totalAiQueries = analytics.reduce((acc, row) => acc + (row.aiQueries || 0), 0);
   const totalCommunityActions = analytics.reduce((acc, row) => acc + (row.communityActions || 0), 0);
+  const totalRevenueBhd = revenueRecords.reduce((acc, r) => acc + (Number(r.amountBhd) || 0), 0);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto animate-fade-in">
-      <div className="w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden my-4 flex flex-col max-h-[90vh]">
-        
+      <div className="w-full max-w-6xl bg-white dark:bg-[#0D2142] rounded-3xl shadow-2xl border border-stone-200 dark:border-white/10 overflow-hidden my-4 flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="p-5 border-b border-stone-100 flex items-center justify-between bg-stone-900 text-white shrink-0">
+        <div className="p-5 border-b border-stone-100 dark:border-white/10 flex items-center justify-between bg-[#0B1D3A] text-white shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-white/10">
-              <ShieldCheck className="w-5 h-5 text-emerald-400" />
+            <div className="p-2 rounded-xl bg-[#D4AF37]/20 border border-[#D4AF37]/40">
+              <ShieldCheck className="w-5 h-5 text-[#D4AF37]" />
             </div>
             <div>
               <h3 className="text-lg font-bold font-display">
-                {language === 'ar' ? 'لوحة الإدارة المحمية — اكتشف البحرين لايف' : 'Protected Admin Dashboard — Discover Bahrain Live'}
+                {language === 'ar'
+                  ? 'لوحة الإدارة العالمية — اكتشف البحرين'
+                  : 'Global Admin Console — Discover Bahrain'}
               </h3>
-              <p className="text-xs text-stone-300">
+              <p className="text-xs text-slate-300">
                 {user?.email || (language === 'ar' ? 'التحقق من الصلاحيات مطلوب' : 'Administrator authentication required')}
               </p>
             </div>
@@ -393,7 +548,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-full text-stone-300 hover:text-white hover:bg-white/10"
+              className="p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-white/10"
               aria-label="Close"
             >
               <X className="w-5 h-5" />
@@ -404,13 +559,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
         {/* Auth & Role Gate */}
         {!user ? (
           <div className="p-10 text-center space-y-4">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-stone-100 flex items-center justify-center">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-stone-100 dark:bg-[#13294B] flex items-center justify-center">
               <Lock className="w-7 h-7 text-[#C8102E]" />
             </div>
-            <h4 className="text-xl font-bold text-stone-900">
+            <h4 className="text-xl font-bold text-stone-900 dark:text-white">
               {language === 'ar' ? 'تسجيل دخول المشرف مطلوب' : 'Administrator Sign-In Required'}
             </h4>
-            <p className="text-sm text-stone-600 max-w-md mx-auto">
+            <p className="text-sm text-stone-600 dark:text-slate-300 max-w-md mx-auto">
               {language === 'ar'
                 ? 'هذه اللوحة محمية بقواعد أمان Firestore ومخصصة لمشرفي المنصة المعتمدين فقط.'
                 : 'This console is protected by Firestore security rules and restricted to verified platform administrators.'}
@@ -431,20 +586,20 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
           </div>
         ) : !isAdmin ? (
           <div className="p-10 text-center space-y-4">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 flex items-center justify-center">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-950/50 flex items-center justify-center">
               <AlertCircle className="w-7 h-7 text-rose-600" />
             </div>
-            <h4 className="text-xl font-bold text-stone-900">
+            <h4 className="text-xl font-bold text-stone-900 dark:text-white">
               {language === 'ar' ? 'غير مصرح بالوصول الإداري' : 'Access Denied — Not an Administrator'}
             </h4>
-            <p className="text-sm text-stone-600 max-w-md mx-auto">
+            <p className="text-sm text-stone-600 dark:text-slate-300 max-w-md mx-auto">
               {language === 'ar'
                 ? `الحساب الحالي (${user.email}) ليس لديه صلاحيات مشرف في قاعدة البيانات.`
                 : `Your current account (${user.email}) does not hold administrator privileges.`}
             </p>
             <button
               onClick={onClose}
-              className="px-5 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-bold"
+              className="px-5 py-2.5 rounded-xl bg-[#0B1D3A] text-white text-sm font-bold"
             >
               {t('close')}
             </button>
@@ -452,15 +607,50 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
         ) : (
           <>
             {/* Navigation Tabs */}
-            <div className="px-4 py-2.5 bg-stone-100 border-b border-stone-200 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
+            <div className="px-4 py-2.5 bg-stone-100 dark:bg-[#071327] border-b border-stone-200 dark:border-white/10 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
               {[
-                { id: 'news', labelAr: `الأخبار والشريط (${newsItems.length})`, labelEn: `News & Ticker (${newsItems.length})`, icon: <Newspaper className="w-3.5 h-3.5" /> },
-                { id: 'sources', labelAr: `المصادر (${newsSources.length})`, labelEn: `Sources (${newsSources.length})`, icon: <Rss className="w-3.5 h-3.5" /> },
-                { id: 'ads', labelAr: `الإعلانات (${adCampaigns.length})`, labelEn: `Ads (${adCampaigns.length})`, icon: <Megaphone className="w-3.5 h-3.5" /> },
-                { id: 'directory', labelAr: `الدليل التجاري (${submissions.length})`, labelEn: `Directory (${submissions.length})`, icon: <Building2 className="w-3.5 h-3.5" /> },
-                { id: 'moderation', labelAr: `المجتمع والبلاغات (${reports.length})`, labelEn: `Moderation (${reports.length})`, icon: <Flag className="w-3.5 h-3.5" /> },
-                { id: 'analytics', labelAr: 'الإحصائيات والنسخ الاحتياطي', labelEn: 'Analytics & Backup', icon: <BarChart3 className="w-3.5 h-3.5" /> },
-                { id: 'places', labelAr: 'المعالم والمتاحف', labelEn: 'Landmarks & Museums', icon: <LandmarkIcon className="w-3.5 h-3.5" /> }
+                {
+                  id: 'news',
+                  labelAr: `الأخبار (${newsItems.length})`,
+                  labelEn: `News (${newsItems.length})`,
+                  icon: <Newspaper className="w-3.5 h-3.5" />
+                },
+                {
+                  id: 'sources',
+                  labelAr: `المصادر (${newsSources.length})`,
+                  labelEn: `Sources (${newsSources.length})`,
+                  icon: <Rss className="w-3.5 h-3.5" />
+                },
+                {
+                  id: 'ads',
+                  labelAr: `الإعلانات والاشتراكات (${adCampaigns.length + subscriptions.length})`,
+                  labelEn: `Ads & Revenue (${adCampaigns.length + subscriptions.length})`,
+                  icon: <Megaphone className="w-3.5 h-3.5" />
+                },
+                {
+                  id: 'directory',
+                  labelAr: `الاعتمادات والفعاليات (${submissions.length + eventSubmissions.length})`,
+                  labelEn: `Approvals (${submissions.length + eventSubmissions.length})`,
+                  icon: <Building2 className="w-3.5 h-3.5" />
+                },
+                {
+                  id: 'moderation',
+                  labelAr: `المجتمع والصلاحيات (${reports.length})`,
+                  labelEn: `Social & Roles (${reports.length})`,
+                  icon: <Flag className="w-3.5 h-3.5" />
+                },
+                {
+                  id: 'analytics',
+                  labelAr: 'الإحصائيات والإعدادات',
+                  labelEn: 'Analytics & Settings',
+                  icon: <BarChart3 className="w-3.5 h-3.5" />
+                },
+                {
+                  id: 'places',
+                  labelAr: 'المعالم والمتاحف',
+                  labelEn: 'Landmarks & Museums',
+                  icon: <LandmarkIcon className="w-3.5 h-3.5" />
+                }
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -468,7 +658,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl whitespace-nowrap transition-colors ${
                     activeTab === tab.id
                       ? 'bg-[#C8102E] text-white shadow-xs'
-                      : 'bg-white text-stone-700 hover:bg-stone-200'
+                      : 'bg-white dark:bg-[#13294B] text-stone-700 dark:text-slate-200 hover:bg-stone-200 dark:hover:bg-[#1A3561]'
                   }`}
                 >
                   {tab.icon}
@@ -478,7 +668,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
             </div>
 
             {/* Main Scroll Body */}
-            <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5">
+            <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5 text-stone-900 dark:text-slate-100">
               {feedbackMsg && (
                 <div
                   className={`p-3 rounded-xl border text-xs font-bold flex items-center gap-2 ${
@@ -497,7 +687,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
               )}
 
               {loadingData && (
-                <div className="text-xs text-stone-500 flex items-center gap-2">
+                <div className="text-xs text-stone-500 dark:text-slate-300 flex items-center gap-2">
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                   <span>{language === 'ar' ? 'جاري تحديث بيانات الإدارة...' : 'Refreshing admin data...'}</span>
                 </div>
@@ -506,28 +696,28 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
               {/* TAB 1: LIVE NEWS & GEMINI SYNC */}
               {activeTab === 'news' && (
                 <div className="space-y-6">
-                  <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 flex flex-wrap items-center justify-between gap-3">
+                  <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#13294B] border border-stone-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h4 className="text-sm font-bold text-stone-900">
+                      <h4 className="text-sm font-bold">
                         {language === 'ar'
                           ? 'جلب وتلخيص الأخبار عبر Gemini من مصادر RSS الموثوقة'
                           : 'Fetch & Summarize Verified RSS Feeds with Gemini AI'}
                       </h4>
-                      <p className="text-xs text-stone-500">
+                      <p className="text-xs text-stone-500 dark:text-slate-300">
                         {language === 'ar'
-                          ? 'تحفظ الأخبار الجديدة كمسودات (Pending) وتمر عبر موافقتك قبل الظهور في الشريط المباشر.'
+                          ? 'تحفظ الأخبار الجديدة كمسودات (Pending) وتمر عبر موافقتك قبل الظهور في الشريط المباشر وبوابة الأخبار.'
                           : 'New RSS stories are saved as Pending drafts and require your approval before publishing.'}
                       </p>
                     </div>
                     <button
                       onClick={handleSyncRssWithGemini}
                       disabled={syncingRss}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 hover:bg-[#C8102E] text-white text-xs font-bold disabled:opacity-60"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B1D3A] hover:bg-[#C8102E] text-white text-xs font-bold disabled:opacity-60"
                     >
                       {syncingRss ? (
                         <RefreshCw className="w-4 h-4 animate-spin" />
                       ) : (
-                        <Sparkles className="w-4 h-4 text-amber-300" />
+                        <Sparkles className="w-4 h-4 text-[#D4AF37]" />
                       )}
                       <span>
                         {syncingRss
@@ -542,8 +732,8 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                   </div>
 
                   {/* Manual Verified Summarizer */}
-                  <form onSubmit={handleSummarizeManualNews} className="p-4 rounded-2xl border border-stone-200 bg-white space-y-3">
-                    <h5 className="text-xs font-bold text-stone-900 uppercase">
+                  <form onSubmit={handleSummarizeManualNews} className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] space-y-3">
+                    <h5 className="text-xs font-bold uppercase">
                       {language === 'ar' ? 'إضافة وصياغة خبر موثق يدوياً بالذكاء الاصطناعي' : 'Summarize & Translate Verified Source Manually'}
                     </h5>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -552,7 +742,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                         value={manualSourceName}
                         onChange={(e) => setManualSourceName(e.target.value)}
                         placeholder={language === 'ar' ? 'اسم الجهة أو المصدر' : 'Source Name (e.g. BTEA)'}
-                        className="p-2 text-xs rounded-xl border border-stone-200"
+                        className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
                       />
                       <input
                         type="url"
@@ -561,14 +751,14 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                         onChange={(e) => setManualSourceUrl(e.target.value)}
                         placeholder="https://..."
                         dir="ltr"
-                        className="p-2 text-xs rounded-xl border border-stone-200"
+                        className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
                       />
                       <input
                         type="date"
                         value={manualPublishedDate}
                         onChange={(e) => setManualPublishedDate(e.target.value)}
                         dir="ltr"
-                        className="p-2 text-xs rounded-xl border border-stone-200"
+                        className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
                       />
                     </div>
                     <textarea
@@ -577,7 +767,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       value={manualRawText}
                       onChange={(e) => setManualRawText(e.target.value)}
                       placeholder={language === 'ar' ? 'الصق نص البيان الرسمي أو الخبر هنا...' : 'Paste verified source text here...'}
-                      className="w-full p-2.5 text-xs rounded-xl border border-stone-200"
+                      className="w-full p-2.5 text-xs rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
                     />
                     <button
                       type="submit"
@@ -605,7 +795,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       </p>
                     ) : (
                       newsItems.map((item) => (
-                        <div key={item.id} className="p-4 rounded-2xl border border-stone-200 bg-white space-y-2">
+                        <div key={item.id} className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] space-y-2">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span
                               className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
@@ -618,21 +808,21 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                             >
                               {item.status.toUpperCase()} · {item.category}
                             </span>
-                            <div className="flex items-center gap-2 text-[11px] text-stone-500">
+                            <div className="flex items-center gap-2 text-[11px] text-stone-500 dark:text-slate-300">
                               <span>{item.sourceName}</span>
                               <span>·</span>
                               <span dir="ltr">{item.publishedDate}</span>
                               {item.sourceUrl && (
-                                <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 inline-flex items-center gap-0.5">
+                                <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500 inline-flex items-center gap-0.5">
                                   <ExternalLink className="w-3 h-3" />
                                 </a>
                               )}
                             </div>
                           </div>
-                          <h5 className="font-bold text-sm text-stone-900">
+                          <h5 className="font-bold text-sm">
                             {language === 'ar' ? item.titleAr : item.titleEn}
                           </h5>
-                          <p className="text-xs text-stone-600">
+                          <p className="text-xs text-stone-600 dark:text-slate-300">
                             {language === 'ar' ? item.summaryAr : item.summaryEn}
                           </p>
                           <div className="pt-2 flex flex-wrap items-center gap-2">
@@ -655,7 +845,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 });
                                 await loadAdminData();
                               }}
-                              className="px-3 py-1 rounded-lg bg-stone-100 text-stone-800 text-xs font-bold inline-flex items-center gap-1"
+                              className="px-3 py-1 rounded-lg bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-white text-xs font-bold inline-flex items-center gap-1"
                             >
                               {item.showInTicker ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                               <span>{item.showInTicker ? (language === 'ar' ? 'ظاهر بالشريط' : 'In Ticker') : (language === 'ar' ? 'مخفي من الشريط' : 'Hidden')}</span>
@@ -694,26 +884,26 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
               {activeTab === 'sources' && (
                 <div className="space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-xs text-stone-600">
+                    <p className="text-xs text-stone-600 dark:text-slate-300">
                       {language === 'ar'
                         ? 'إدارة روابط RSS المعتمدة لجلب الأخبار الحقيقية فقط (HTTPS).'
                         : 'Manage verified HTTPS RSS feeds used for news aggregation.'}
                     </p>
                     <button
                       onClick={handleSeedDefaultSources}
-                      className="px-3.5 py-2 rounded-xl bg-stone-900 text-white text-xs font-bold"
+                      className="px-3.5 py-2 rounded-xl bg-[#0B1D3A] text-white text-xs font-bold"
                     >
                       {language === 'ar' ? '+ تفعيل المصادر الافتراضية الموثوقة' : '+ Seed Verified Default Feeds'}
                     </button>
                   </div>
 
-                  <form onSubmit={handleAddSource} className="p-4 rounded-2xl border border-stone-200 bg-stone-50 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                  <form onSubmit={handleAddSource} className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#13294B] grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                     <input
                       type="text"
                       value={newSrcNameAr}
                       onChange={(e) => setNewSrcNameAr(e.target.value)}
                       placeholder={language === 'ar' ? 'الاسم بالعربية' : 'Arabic Name'}
-                      className="p-2 text-xs rounded-xl border border-stone-200 bg-white"
+                      className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
                     />
                     <input
                       type="text"
@@ -721,7 +911,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       value={newSrcNameEn}
                       onChange={(e) => setNewSrcNameEn(e.target.value)}
                       placeholder={language === 'ar' ? 'الاسم بالإنجليزية' : 'English Name'}
-                      className="p-2 text-xs rounded-xl border border-stone-200 bg-white"
+                      className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
                     />
                     <input
                       type="url"
@@ -730,13 +920,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       onChange={(e) => setNewSrcUrl(e.target.value)}
                       placeholder="https://example.com/rss.xml"
                       dir="ltr"
-                      className="p-2 text-xs rounded-xl border border-stone-200 bg-white"
+                      className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
                     />
                     <div className="flex gap-2">
                       <select
                         value={newSrcCat}
                         onChange={(e) => setNewSrcCat(e.target.value as LiveNewsCategory)}
-                        className="flex-1 p-2 text-xs rounded-xl border border-stone-200 bg-white"
+                        className="flex-1 p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
                       >
                         <option value="news">News</option>
                         <option value="tourism">Tourism</option>
@@ -749,14 +939,14 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                     </div>
                   </form>
 
-                  <div className="divide-y divide-stone-100 border border-stone-200 rounded-2xl overflow-hidden">
+                  <div className="divide-y divide-stone-100 dark:divide-white/10 border border-stone-200 dark:border-white/10 rounded-2xl overflow-hidden">
                     {newsSources.map((src) => (
-                      <div key={src.id} className="p-4 bg-white flex flex-wrap items-center justify-between gap-3">
+                      <div key={src.id} className="p-4 bg-white dark:bg-[#13294B] flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <h5 className="font-bold text-sm text-stone-900">
+                          <h5 className="font-bold text-sm">
                             {language === 'ar' ? src.nameAr : src.nameEn}
                           </h5>
-                          <p className="text-xs text-stone-500 font-mono truncate max-w-md" dir="ltr">
+                          <p className="text-xs text-stone-500 dark:text-slate-300 font-mono truncate max-w-md" dir="ltr">
                             {src.url}
                           </p>
                         </div>
@@ -788,188 +978,414 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                 </div>
               )}
 
-              {/* TAB 3: PAID ADS APPROVAL */}
+              {/* TAB 3: PAID ADS, COMMERCIAL SUBSCRIPTIONS & REVENUE LEDGER */}
               {activeTab === 'ads' && (
-                <div className="space-y-4">
-                  <p className="text-xs text-stone-500">
-                    {language === 'ar'
-                      ? 'اعتماد الإعلانات المدفوعة (تحمل شارة Sponsored / إعلان مدفوع تلقائياً عند النشر).'
-                      : 'Approve or pause advertising requests (automatically labeled Sponsored when approved).'}
-                  </p>
-                  {adCampaigns.length === 0 ? (
-                    <p className="text-xs text-stone-500 text-center py-6">
-                      {language === 'ar' ? 'لا توجد طلبات إعلانات حالياً.' : 'No advertising campaigns submitted yet.'}
-                    </p>
-                  ) : (
-                    adCampaigns.map((ad) => (
-                      <div key={ad.id} className="p-4 rounded-2xl border border-stone-200 bg-white space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-stone-500">
-                            {ad.businessName} · {ad.placement}
-                          </span>
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                              ad.status === 'approved'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : ad.status === 'rejected'
-                                ? 'bg-rose-100 text-rose-800'
-                                : 'bg-amber-100 text-amber-800'
-                            }`}
-                          >
-                            {ad.status.toUpperCase()}
-                          </span>
+                <div className="space-y-6">
+                  {/* Revenue Ledger Summary & Add Entry */}
+                  <div className="p-5 rounded-2xl bg-gradient-to-br from-[#0B1D3A] to-[#13294B] text-white space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D4AF37]">
+                          <DollarSign className="w-4 h-4" />
+                          <span>{language === 'ar' ? 'سجل الإيرادات الفعلية الموثقة' : 'Verified Commercial Revenue Ledger'}</span>
                         </div>
-                        <h5 className="font-bold text-sm text-stone-900">
-                          {language === 'ar' ? ad.titleAr : ad.titleEn}
-                        </h5>
-                        <p className="text-xs text-stone-600">
-                          {language === 'ar' ? ad.summaryAr : ad.summaryEn}
+                        <p className="text-2xl font-black mt-1 tabular-nums" dir="ltr">
+                          {totalRevenueBhd.toFixed(2)} BHD
                         </p>
-                        <div className="pt-2 flex flex-wrap items-center gap-2">
-                          <button
-                            onClick={async () => {
-                              await firestoreService.updateAdStatusAdmin(ad.id, 'approved');
-                              await loadAdminData();
-                              onDataUpdated();
-                            }}
-                            className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold"
-                          >
-                            {language === 'ar' ? 'اعتماد وتشغيل' : 'Approve & Activate'}
-                          </button>
-                          <button
-                            onClick={async () => {
-                              await firestoreService.updateAdStatusAdmin(ad.id, 'paused');
-                              await loadAdminData();
-                              onDataUpdated();
-                            }}
-                            className="px-3 py-1 rounded-lg bg-stone-100 text-stone-700 text-xs font-bold"
-                          >
-                            {language === 'ar' ? 'إيقاف مؤقت' : 'Pause'}
-                          </button>
-                          <button
-                            onClick={async () => {
-                              await firestoreService.updateAdStatusAdmin(ad.id, 'rejected');
-                              await loadAdminData();
-                            }}
-                            className="px-3 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold"
-                          >
-                            {language === 'ar' ? 'رفض' : 'Reject'}
-                          </button>
-                          <button
-                            onClick={async () => {
-                              await firestoreService.deleteAdAdmin(ad.id);
-                              await loadAdminData();
-                            }}
-                            className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
                       </div>
-                    ))
-                  )}
-                </div>
-              )}
+                      <span className="text-xs text-slate-300">
+                        {revenueRecords.length} {language === 'ar' ? 'معاملة مسجلة' : 'recorded entries'}
+                      </span>
+                    </div>
 
-              {/* TAB 4: COMMERCIAL DIRECTORY APPROVALS */}
-              {activeTab === 'directory' && (
-                <div className="space-y-4">
-                  <p className="text-xs text-stone-500">
-                    {language === 'ar'
-                      ? 'جميع المنشآت الجديدة تنتظر موافقة الإدارة هنا قبل النشر في الدليل التجاري العام.'
-                      : 'All newly submitted businesses stay pending until approved by an administrator.'}
-                  </p>
-                  {submissions.length === 0 ? (
-                    <p className="text-xs text-stone-500 text-center py-6">
-                      {language === 'ar' ? 'لا توجد طلبات منشآت جديدة.' : 'No business directory submissions found.'}
-                    </p>
-                  ) : (
-                    submissions.map((sub) => (
-                      <div key={sub.id} className="p-4 rounded-2xl border border-stone-200 bg-white space-y-2">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <h5 className="font-bold text-sm text-stone-900">{sub.businessName}</h5>
-                            <span className="text-xs text-stone-500">
-                              {sub.category} · {sub.city} {sub.area ? `(${sub.area})` : ''} · {sub.contactPerson}
+                    <form onSubmit={handleAddRevenue} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-2 border-t border-white/10">
+                      <select
+                        value={revSourceType}
+                        onChange={(e) => setRevSourceType(e.target.value as typeof revSourceType)}
+                        className="p-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white"
+                      >
+                        <option value="advertising" className="text-stone-900">Advertising</option>
+                        <option value="subscription" className="text-stone-900">Subscription</option>
+                        <option value="featured_listing" className="text-stone-900">Featured Listing</option>
+                        <option value="partnership" className="text-stone-900">Partnership</option>
+                      </select>
+                      <input
+                        type="text"
+                        required
+                        value={revBusinessName}
+                        onChange={(e) => setRevBusinessName(e.target.value)}
+                        placeholder={language === 'ar' ? 'اسم الشركة' : 'Business Name'}
+                        className="p-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder:text-slate-300"
+                      />
+                      <input
+                        type="number"
+                        required
+                        min={1}
+                        step="0.5"
+                        value={revAmountBhd}
+                        onChange={(e) => setRevAmountBhd(e.target.value)}
+                        placeholder={language === 'ar' ? 'المبلغ (د.ب)' : 'Amount (BHD)'}
+                        dir="ltr"
+                        className="p-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder:text-slate-300"
+                      />
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={revNotes}
+                          onChange={(e) => setRevNotes(e.target.value)}
+                          placeholder={language === 'ar' ? 'رقم المرجع / ملاحظة' : 'Invoice / Notes'}
+                          className="flex-1 p-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder:text-slate-300"
+                        />
+                        <button
+                          type="submit"
+                          disabled={addingRevenue}
+                          className="px-3 py-2 rounded-xl bg-[#D4AF37] text-[#0B1D3A] text-xs font-bold shrink-0"
+                        >
+                          {language === 'ar' ? 'تسجيل' : 'Log'}
+                        </button>
+                      </div>
+                    </form>
+
+                    {revenueRecords.length > 0 && (
+                      <div className="max-h-36 overflow-y-auto divide-y divide-white/10 text-xs">
+                        {revenueRecords.map((rec) => (
+                          <div key={rec.id} className="py-1.5 flex items-center justify-between gap-2">
+                            <span>
+                              <strong>{rec.businessName}</strong> · {rec.sourceType} {rec.notes ? `(${rec.notes})` : ''}
+                            </span>
+                            <span className="font-bold text-[#D4AF37] tabular-nums" dir="ltr">
+                              {Number(rec.amountBhd).toFixed(2)} BHD
                             </span>
                           </div>
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                              sub.status === 'approved'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : sub.status === 'rejected'
-                                ? 'bg-rose-100 text-rose-800'
-                                : 'bg-amber-100 text-amber-800'
-                            }`}
-                          >
-                            {sub.status.toUpperCase()}
-                          </span>
-                        </div>
-                        <p className="text-xs text-stone-600">{sub.description}</p>
-                        <div className="text-[11px] text-stone-500 flex flex-wrap gap-3" dir="ltr">
-                          <span>📞 {sub.phone}</span>
-                          <span>✉️ {sub.email}</span>
-                        </div>
-                        {sub.status === 'pending' && (
-                          <div className="pt-2 flex flex-wrap gap-2">
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Business Subscriptions */}
+                  <div className="space-y-3">
+                    <h4 className="text-sm font-bold flex items-center gap-2">
+                      <Crown className="w-4 h-4 text-[#C9A227]" />
+                      <span>
+                        {language === 'ar'
+                          ? `اشتراكات الأعمال (${subscriptions.length})`
+                          : `Commercial Subscriptions (${subscriptions.length})`}
+                      </span>
+                    </h4>
+                    {subscriptions.length === 0 ? (
+                      <p className="text-xs text-stone-500">
+                        {language === 'ar' ? 'لا توجد طلبات اشتراك تجارية حالياً.' : 'No commercial subscription requests yet.'}
+                      </p>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {subscriptions.map((sub) => (
+                          <div key={sub.id} className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <h5 className="font-bold text-sm">{sub.businessName}</h5>
+                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#0B1D3A] text-[#D4AF37]">
+                                  {sub.planTier.toUpperCase()} · {sub.billingCycle}
+                                </span>
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                                    sub.status === 'active'
+                                      ? 'bg-emerald-100 text-emerald-800'
+                                      : sub.status === 'cancelled'
+                                      ? 'bg-rose-100 text-rose-800'
+                                      : 'bg-amber-100 text-amber-800'
+                                  }`}
+                                >
+                                  {sub.status.toUpperCase()}
+                                </span>
+                              </div>
+                              <p className="text-xs text-stone-500 dark:text-slate-300 mt-1 tabular-nums" dir="ltr">
+                                {sub.amountBhd} BHD
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <button
+                                onClick={async () => {
+                                  await firestoreService.updateSubscriptionStatusAdmin(sub.id, 'active');
+                                  await loadAdminData();
+                                }}
+                                className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+                              >
+                                {language === 'ar' ? 'تفعيل' : 'Activate'}
+                              </button>
+                              <button
+                                onClick={async () => {
+                                  await firestoreService.updateSubscriptionStatusAdmin(sub.id, 'cancelled');
+                                  await loadAdminData();
+                                }}
+                                className="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold"
+                              >
+                                {language === 'ar' ? 'إلغاء' : 'Cancel'}
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Sponsored Ads */}
+                  <div className="space-y-3">
+                    <h4 className="text-sm font-bold">
+                      {language === 'ar' ? `حملات الإعلانات (${adCampaigns.length})` : `Ad Campaigns (${adCampaigns.length})`}
+                    </h4>
+                    {adCampaigns.length === 0 ? (
+                      <p className="text-xs text-stone-500 text-center py-4">
+                        {language === 'ar' ? 'لا توجد طلبات إعلانات حالياً.' : 'No advertising campaigns submitted yet.'}
+                      </p>
+                    ) : (
+                      adCampaigns.map((ad) => (
+                        <div key={ad.id} className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-stone-500 dark:text-slate-300">
+                              {ad.businessName} · {ad.placement}
+                            </span>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                                ad.status === 'approved'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : ad.status === 'rejected'
+                                  ? 'bg-rose-100 text-rose-800'
+                                  : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {ad.status.toUpperCase()}
+                            </span>
+                          </div>
+                          <h5 className="font-bold text-sm">
+                            {language === 'ar' ? ad.titleAr : ad.titleEn}
+                          </h5>
+                          <p className="text-xs text-stone-600 dark:text-slate-300">
+                            {language === 'ar' ? ad.summaryAr : ad.summaryEn}
+                          </p>
+                          <div className="pt-2 flex flex-wrap items-center gap-2">
                             <button
                               onClick={async () => {
-                                await firestoreService.approveSubmissionAdmin(sub, false);
+                                await firestoreService.updateAdStatusAdmin(ad.id, 'approved');
                                 await loadAdminData();
-                                notify('ok', language === 'ar' ? 'تم اعتماد ونشر المنشأة في الدليل.' : 'Business approved & published.');
+                                onDataUpdated();
                               }}
                               className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold"
                             >
-                              {language === 'ar' ? 'موافقة ونشر' : 'Approve & Publish'}
+                              {language === 'ar' ? 'اعتماد وتشغيل' : 'Approve & Activate'}
                             </button>
                             <button
                               onClick={async () => {
-                                await firestoreService.approveSubmissionAdmin(sub, true);
+                                await firestoreService.updateAdStatusAdmin(ad.id, 'paused');
                                 await loadAdminData();
-                                notify('ok', language === 'ar' ? 'تم نشر المنشأة كمنشأة مميزة.' : 'Approved as Featured.');
+                                onDataUpdated();
                               }}
-                              className="px-3 py-1 rounded-lg bg-amber-500 text-white text-xs font-bold"
+                              className="px-3 py-1 rounded-lg bg-stone-100 text-stone-700 text-xs font-bold"
                             >
-                              {language === 'ar' ? 'نشر كمميزة' : 'Approve Featured'}
+                              {language === 'ar' ? 'إيقاف مؤقت' : 'Pause'}
                             </button>
                             <button
                               onClick={async () => {
-                                await firestoreService.rejectSubmissionAdmin(sub.id, 'Incomplete verification details');
+                                await firestoreService.updateAdStatusAdmin(ad.id, 'rejected');
                                 await loadAdminData();
                               }}
-                              className="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold"
+                              className="px-3 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold"
                             >
                               {language === 'ar' ? 'رفض' : 'Reject'}
                             </button>
+                            <button
+                              onClick={async () => {
+                                await firestoreService.deleteAdAdmin(ad.id);
+                                await loadAdminData();
+                              }}
+                              className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
                           </div>
-                        )}
-                      </div>
-                    ))
-                  )}
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </div>
               )}
 
-              {/* TAB 5: COMMUNITY MODERATION & USERS */}
+              {/* TAB 4: COMMERCIAL DIRECTORY & EVENT PROPOSALS APPROVALS */}
+              {activeTab === 'directory' && (
+                <div className="space-y-6">
+                  {/* Directory Queue */}
+                  <div className="space-y-3">
+                    <h4 className="text-sm font-bold flex items-center gap-2">
+                      <Building2 className="w-4 h-4 text-[#C8102E]" />
+                      <span>
+                        {language === 'ar'
+                          ? `طلبات الدليل التجاري (${submissions.length})`
+                          : `Commercial Directory Submissions (${submissions.length})`}
+                      </span>
+                    </h4>
+                    {submissions.length === 0 ? (
+                      <p className="text-xs text-stone-500 text-center py-4">
+                        {language === 'ar' ? 'لا توجد طلبات منشآت جديدة.' : 'No business directory submissions found.'}
+                      </p>
+                    ) : (
+                      submissions.map((sub) => (
+                        <div key={sub.id} className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <h5 className="font-bold text-sm">{sub.businessName}</h5>
+                              <span className="text-xs text-stone-500 dark:text-slate-300">
+                                {sub.category} · {sub.city} {sub.area ? `(${sub.area})` : ''} · {sub.contactPerson}
+                              </span>
+                            </div>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                                sub.status === 'approved'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : sub.status === 'rejected'
+                                  ? 'bg-rose-100 text-rose-800'
+                                  : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {sub.status.toUpperCase()}
+                            </span>
+                          </div>
+                          <p className="text-xs text-stone-600 dark:text-slate-300">{sub.description}</p>
+                          <div className="text-[11px] text-stone-500 dark:text-slate-300 flex flex-wrap gap-3" dir="ltr">
+                            <span>📞 {sub.phone}</span>
+                            <span>✉️ {sub.email}</span>
+                          </div>
+                          {sub.status === 'pending' && (
+                            <div className="pt-2 flex flex-wrap gap-2">
+                              <button
+                                onClick={async () => {
+                                  await firestoreService.approveSubmissionAdmin(sub, false);
+                                  await loadAdminData();
+                                  notify('ok', language === 'ar' ? 'تم اعتماد ونشر المنشأة في الدليل.' : 'Business approved & published.');
+                                }}
+                                className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+                              >
+                                {language === 'ar' ? 'موافقة ونشر' : 'Approve & Publish'}
+                              </button>
+                              <button
+                                onClick={async () => {
+                                  await firestoreService.approveSubmissionAdmin(sub, true);
+                                  await loadAdminData();
+                                  notify('ok', language === 'ar' ? 'تم نشر المنشأة كمنشأة مميزة.' : 'Approved as Featured.');
+                                }}
+                                className="px-3 py-1 rounded-lg bg-amber-500 text-white text-xs font-bold"
+                              >
+                                {language === 'ar' ? 'نشر كمميزة' : 'Approve Featured'}
+                              </button>
+                              <button
+                                onClick={async () => {
+                                  await firestoreService.rejectSubmissionAdmin(sub.id, 'Incomplete verification details');
+                                  await loadAdminData();
+                                }}
+                                className="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold"
+                              >
+                                {language === 'ar' ? 'رفض' : 'Reject'}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  {/* Event Submissions Queue */}
+                  <div className="space-y-3 pt-4 border-t border-stone-200 dark:border-white/10">
+                    <h4 className="text-sm font-bold flex items-center gap-2">
+                      <CalendarDays className="w-4 h-4 text-[#C9A227]" />
+                      <span>
+                        {language === 'ar'
+                          ? `مقترحات الفعاليات والمهرجانات (${eventSubmissions.length})`
+                          : `Organizer Event Proposals (${eventSubmissions.length})`}
+                      </span>
+                    </h4>
+                    {eventSubmissions.length === 0 ? (
+                      <p className="text-xs text-stone-500 text-center py-4">
+                        {language === 'ar' ? 'لا توجد مقترحات فعاليات حالياً.' : 'No organizer event proposals submitted yet.'}
+                      </p>
+                    ) : (
+                      eventSubmissions.map((ev) => (
+                        <div key={ev.id} className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <h5 className="font-bold text-sm">
+                                {language === 'ar' ? ev.titleAr : ev.titleEn}
+                              </h5>
+                              <span className="text-xs text-stone-500 dark:text-slate-300">
+                                {ev.organizerName} · {ev.dateISO} · {language === 'ar' ? ev.venueAr : ev.venueEn}
+                              </span>
+                            </div>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                                ev.status === 'approved'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : ev.status === 'rejected'
+                                  ? 'bg-rose-100 text-rose-800'
+                                  : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {ev.status.toUpperCase()}
+                            </span>
+                          </div>
+                          <p className="text-xs text-stone-600 dark:text-slate-300">
+                            {language === 'ar' ? ev.descriptionAr : ev.descriptionEn}
+                          </p>
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            {ev.status !== 'approved' && (
+                              <button
+                                onClick={async () => {
+                                  await firestoreService.moderateEventSubmissionAdmin(ev.id, 'approved');
+                                  await loadAdminData();
+                                  onDataUpdated();
+                                }}
+                                className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+                              >
+                                {language === 'ar' ? 'اعتماد ونشر' : 'Approve Event'}
+                              </button>
+                            )}
+                            {ev.status !== 'rejected' && (
+                              <button
+                                onClick={async () => {
+                                  await firestoreService.moderateEventSubmissionAdmin(ev.id, 'rejected');
+                                  await loadAdminData();
+                                }}
+                                className="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold"
+                              >
+                                {language === 'ar' ? 'رفض' : 'Reject'}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 5: COMMUNITY MODERATION, VERIFIED ACCOUNTS, GROUPS & ADMIN ROLES */}
               {activeTab === 'moderation' && (
                 <div className="space-y-6">
+                  {/* Reports */}
                   <div className="space-y-3">
-                    <h4 className="text-sm font-bold text-stone-900">
+                    <h4 className="text-sm font-bold">
                       {language === 'ar' ? `بلاغات المجتمع (${reports.length})` : `Community Reports (${reports.length})`}
                     </h4>
                     {reports.length === 0 ? (
                       <p className="text-xs text-stone-500">{language === 'ar' ? 'لا توجد بلاغات مفتوحة.' : 'No reports submitted.'}</p>
                     ) : (
                       reports.map((rep) => (
-                        <div key={rep.id} className="p-4 rounded-2xl border border-stone-200 bg-white space-y-2">
+                        <div key={rep.id} className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] space-y-2">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-rose-700">
+                            <span className="font-bold text-rose-600">
                               {rep.targetType.toUpperCase()} · {rep.reason}
                             </span>
-                            <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 font-bold">
+                            <span className="px-2 py-0.5 rounded-full bg-stone-100 dark:bg-white/10 font-bold">
                               {rep.status}
                             </span>
                           </div>
-                          {rep.details && <p className="text-xs text-stone-600">{rep.details}</p>}
+                          {rep.details && <p className="text-xs text-stone-600 dark:text-slate-300">{rep.details}</p>}
                           <div className="flex flex-wrap gap-2 pt-1">
                             {rep.targetType === 'post' && (
                               <button
@@ -988,7 +1404,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 await firestoreService.updateReportStatusAdmin(rep.id, 'dismissed');
                                 await loadAdminData();
                               }}
-                              className="px-3 py-1 rounded-lg bg-stone-100 text-stone-700 text-xs font-bold"
+                              className="px-3 py-1 rounded-lg bg-stone-100 dark:bg-white/10 text-xs font-bold"
                             >
                               {language === 'ar' ? 'تجاهل البلاغ' : 'Dismiss'}
                             </button>
@@ -998,77 +1414,328 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                     )}
                   </div>
 
+                  {/* Verified Badges & Accounts */}
                   <div className="space-y-3">
-                    <h4 className="text-sm font-bold text-stone-900">
-                      {language === 'ar' ? `حسابات الأعضاء (${users.length})` : `Community Members (${users.length})`}
+                    <h4 className="text-sm font-bold flex items-center gap-2">
+                      <Users className="w-4 h-4 text-[#C9A227]" />
+                      <span>
+                        {language === 'ar' ? `حسابات الأعضاء والتوثيق (${users.length})` : `Members & Verification (${users.length})`}
+                      </span>
                     </h4>
-                    <div className="divide-y divide-stone-100 border border-stone-200 rounded-2xl overflow-hidden">
+                    <div className="divide-y divide-stone-100 dark:divide-white/10 border border-stone-200 dark:border-white/10 rounded-2xl overflow-hidden">
                       {users.map((u) => (
-                        <div key={u.uid} className="p-3.5 bg-white flex items-center justify-between gap-3 text-xs">
+                        <div key={u.uid} className="p-3.5 bg-white dark:bg-[#13294B] flex flex-wrap items-center justify-between gap-3 text-xs">
                           <div>
-                            <span className="font-bold text-stone-900 block">{u.displayName}</span>
-                            <span className="text-stone-500">@{u.handle} · {u.postsCount} posts</span>
-                          </div>
-                          <button
-                            onClick={async () => {
-                              await firestoreService.setUserSuspensionAdmin(u.uid, !u.isSuspended);
-                              await loadAdminData();
-                            }}
-                            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-bold ${
-                              u.isSuspended
-                                ? 'bg-emerald-50 text-emerald-700'
-                                : 'bg-rose-50 text-rose-700'
-                            }`}
-                          >
-                            {u.isSuspended ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Ban className="w-3.5 h-3.5" />}
-                            <span>
-                              {u.isSuspended
-                                ? language === 'ar'
-                                  ? 'إلغاء الإيقاف'
-                                  : 'Unsuspend'
-                                : language === 'ar'
-                                ? 'إيقاف الحساب'
-                                : 'Suspend'}
+                            <div className="flex items-center gap-1.5 font-bold">
+                              <span>{u.displayName}</span>
+                              {u.isVerified && <BadgeCheck className="w-4 h-4 text-[#D4AF37]" />}
+                              {u.accountType && (
+                                <span className="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-white/10 text-[10px]">
+                                  {u.accountType}
+                                </span>
+                              )}
+                            </div>
+                            <span className="text-stone-500 dark:text-slate-300" dir="ltr">
+                              @{u.handle} · UID: {u.uid.slice(0, 10)}... · {u.postsCount} posts
                             </span>
-                          </button>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              onClick={async () => {
+                                await firestoreService.setUserVerifiedAdmin(u.uid, !u.isVerified);
+                                await loadAdminData();
+                              }}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-bold ${
+                                u.isVerified ? 'bg-amber-100 text-amber-900' : 'bg-stone-100 text-stone-700'
+                              }`}
+                            >
+                              <BadgeCheck className="w-3.5 h-3.5" />
+                              <span>{u.isVerified ? (language === 'ar' ? 'موثق' : 'Verified') : (language === 'ar' ? 'توثيق' : 'Verify')}</span>
+                            </button>
+                            <button
+                              onClick={async () => {
+                                await firestoreService.setUserVerifiedAdmin(
+                                  u.uid,
+                                  true,
+                                  u.accountType === 'official' ? 'personal' : 'official'
+                                );
+                                await loadAdminData();
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg bg-[#0B1D3A] text-white font-bold"
+                            >
+                              {u.accountType === 'official'
+                                ? language === 'ar'
+                                  ? 'إلغاء رسمي'
+                                  : 'Unset Official'
+                                : language === 'ar'
+                                ? 'حساب رسمي'
+                                : 'Make Official'}
+                            </button>
+                            <button
+                              onClick={async () => {
+                                await firestoreService.setUserSuspensionAdmin(u.uid, !u.isSuspended);
+                                await loadAdminData();
+                              }}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-bold ${
+                                u.isSuspended
+                                  ? 'bg-emerald-50 text-emerald-700'
+                                  : 'bg-rose-50 text-rose-700'
+                              }`}
+                            >
+                              {u.isSuspended ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Ban className="w-3.5 h-3.5" />}
+                              <span>
+                                {u.isSuspended
+                                  ? language === 'ar'
+                                    ? 'إلغاء الإيقاف'
+                                    : 'Unsuspend'
+                                  : language === 'ar'
+                                  ? 'إيقاف'
+                                  : 'Suspend'}
+                              </span>
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
                   </div>
+
+                  {/* Social Groups & Business Pages Verification */}
+                  {socialGroups.length > 0 && (
+                    <div className="space-y-3">
+                      <h4 className="text-sm font-bold">
+                        {language === 'ar'
+                          ? `توثيق المجموعات وصفحات الأعمال (${socialGroups.length})`
+                          : `Verify Social Groups & Business Pages (${socialGroups.length})`}
+                      </h4>
+                      <div className="divide-y divide-stone-100 dark:divide-white/10 border border-stone-200 dark:border-white/10 rounded-2xl overflow-hidden">
+                        {socialGroups.map((grp) => (
+                          <div key={grp.id} className="p-3 bg-white dark:bg-[#13294B] flex items-center justify-between gap-2 text-xs">
+                            <div>
+                              <span className="font-bold">
+                                {language === 'ar' ? grp.nameAr : grp.nameEn}
+                              </span>
+                              <span className="ms-2 text-stone-500 dark:text-slate-300">
+                                ({grp.groupType}) · {grp.membersCount}
+                              </span>
+                            </div>
+                            <button
+                              onClick={async () => {
+                                await firestoreService.setGroupVerifiedAdmin(grp.id, !grp.isVerified);
+                                await loadAdminData();
+                              }}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold ${
+                                grp.isVerified ? 'bg-amber-100 text-amber-900' : 'bg-stone-100 text-stone-700'
+                              }`}
+                            >
+                              <BadgeCheck className="w-3.5 h-3.5" />
+                              <span>{grp.isVerified ? (language === 'ar' ? 'صفحة موثقة' : 'Verified Page') : (language === 'ar' ? 'توثيق' : 'Verify')}</span>
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Admin Team & Role Assignments */}
+                  <div className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#13294B] space-y-3">
+                    <h4 className="text-sm font-bold flex items-center gap-2">
+                      <UserPlus className="w-4 h-4 text-[#C8102E]" />
+                      <span>{language === 'ar' ? 'فريق الإدارة والصلاحيات' : 'Platform Admin Team & Roles'}</span>
+                    </h4>
+                    <form onSubmit={handleAddAdminRole} className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                      <input
+                        type="text"
+                        required
+                        value={newAdminUid}
+                        onChange={(e) => setNewAdminUid(e.target.value)}
+                        placeholder="Firebase User UID"
+                        dir="ltr"
+                        className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
+                      />
+                      <input
+                        type="email"
+                        required
+                        value={newAdminEmail}
+                        onChange={(e) => setNewAdminEmail(e.target.value)}
+                        placeholder="admin@email.com"
+                        dir="ltr"
+                        className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
+                      />
+                      <select
+                        value={newAdminRole}
+                        onChange={(e) => setNewAdminRole(e.target.value as AdminRole)}
+                        className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
+                      >
+                        <option value="moderator">Moderator</option>
+                        <option value="editor">Editor</option>
+                        <option value="super_admin">Super Admin</option>
+                      </select>
+                      <button
+                        type="submit"
+                        disabled={addingAdmin}
+                        className="px-3 py-2 rounded-xl bg-[#0B1D3A] text-white text-xs font-bold"
+                      >
+                        {language === 'ar' ? 'إضافة مشرف' : 'Assign Role'}
+                      </button>
+                    </form>
+                    {admins.length > 0 && (
+                      <div className="divide-y divide-stone-200 dark:divide-white/10 text-xs">
+                        {admins.map((adm) => (
+                          <div key={adm.uid} className="py-2 flex items-center justify-between gap-2">
+                            <span dir="ltr">
+                              <strong>{adm.email}</strong> ({adm.role || 'super_admin'}) · {adm.uid}
+                            </span>
+                            {adm.uid !== user?.uid && (
+                              <button
+                                onClick={async () => {
+                                  await firestoreService.removeAdminRoleAdmin(adm.uid);
+                                  await loadAdminData();
+                                }}
+                                className="text-rose-600 font-bold hover:underline"
+                              >
+                                {language === 'ar' ? 'إزالة' : 'Remove'}
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
 
-              {/* TAB 6: ANALYTICS & BACKUP EXPORT */}
+              {/* TAB 6: ANALYTICS, API HEALTH, PLATFORM SETTINGS & BACKUP */}
               {activeTab === 'analytics' && (
-                <div className="space-y-5">
+                <div className="space-y-6">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                      <span className="text-xs text-stone-500 block">{language === 'ar' ? 'مشاهدات الصفحة' : 'Page Views'}</span>
-                      <span className="text-2xl font-black text-stone-900">{totalViews}</span>
+                    <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#13294B] border border-stone-200 dark:border-white/10">
+                      <span className="text-xs text-stone-500 dark:text-slate-300 block">{language === 'ar' ? 'مشاهدات الصفحة' : 'Page Views'}</span>
+                      <span className="text-2xl font-black tabular-nums">{totalViews}</span>
                     </div>
-                    <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                      <span className="text-xs text-stone-500 block">{language === 'ar' ? 'نقرات الشريط' : 'Ticker Clicks'}</span>
-                      <span className="text-2xl font-black text-stone-900">{totalTickerClicks}</span>
+                    <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#13294B] border border-stone-200 dark:border-white/10">
+                      <span className="text-xs text-stone-500 dark:text-slate-300 block">{language === 'ar' ? 'نقرات الشريط' : 'Ticker Clicks'}</span>
+                      <span className="text-2xl font-black tabular-nums">{totalTickerClicks}</span>
                     </div>
-                    <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                      <span className="text-xs text-stone-500 block">{language === 'ar' ? 'استفسارات Gemini' : 'AI Queries'}</span>
-                      <span className="text-2xl font-black text-stone-900">{totalAiQueries}</span>
+                    <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#13294B] border border-stone-200 dark:border-white/10">
+                      <span className="text-xs text-stone-500 dark:text-slate-300 block">{language === 'ar' ? 'استفسارات Gemini' : 'AI Queries'}</span>
+                      <span className="text-2xl font-black tabular-nums">{totalAiQueries}</span>
                     </div>
-                    <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-                      <span className="text-xs text-stone-500 block">{language === 'ar' ? 'تفاعلات المجتمع' : 'Community Actions'}</span>
-                      <span className="text-2xl font-black text-stone-900">{totalCommunityActions}</span>
+                    <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#13294B] border border-stone-200 dark:border-white/10">
+                      <span className="text-xs text-stone-500 dark:text-slate-300 block">{language === 'ar' ? 'تفاعلات المجتمع' : 'Community Actions'}</span>
+                      <span className="text-2xl font-black tabular-nums">{totalCommunityActions}</span>
                     </div>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-stone-900 text-white flex flex-wrap items-center justify-between gap-4">
+                  {/* Live API & Gemini Health */}
+                  <div className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <Activity className={`w-5 h-5 ${healthStatus?.ok ? 'text-emerald-500' : 'text-amber-500'}`} />
+                      <div>
+                        <h5 className="font-bold text-sm">
+                          {language === 'ar' ? 'حالة الخادم ومفتاح Gemini API المباشر' : 'Server & Live Gemini API Health'}
+                        </h5>
+                        <p className="text-xs text-stone-500 dark:text-slate-300" dir="ltr">
+                          {healthStatus
+                            ? `Endpoint: ${healthStatus.ok ? 'ONLINE' : 'OFFLINE'} · Gemini Key: ${
+                                healthStatus.geminiConfigured ? 'CONFIGURED' : 'MISSING'
+                              } · Model: ${healthStatus.model} · Checked ${healthStatus.checkedAt}`
+                            : 'Checking /api/health...'}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={checkApiHealth}
+                      disabled={checkingHealth}
+                      className="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-white/10 text-xs font-bold inline-flex items-center gap-1.5"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${checkingHealth ? 'animate-spin' : ''}`} />
+                      <span>{language === 'ar' ? 'فحص الآن' : 'Refresh Health'}</span>
+                    </button>
+                  </div>
+
+                  {/* Global Platform Settings & Feature Toggles */}
+                  <form onSubmit={handleSaveGlobalSettings} className="p-5 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] space-y-4">
+                    <div className="flex items-center gap-2 font-bold text-sm">
+                      <Sliders className="w-4 h-4 text-[#C9A227]" />
+                      <span>{language === 'ar' ? 'إعدادات المنصة وإدارة الوحدات' : 'Global Platform Settings & Modules'}</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'إعلان علوي عام بالعربية (اختياري)' : 'Global Announcement AR (optional)'}
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={240}
+                          value={settingsForm.announcementAr || ''}
+                          onChange={(e) => setSettingsForm({ ...settingsForm, announcementAr: e.target.value })}
+                          placeholder={language === 'ar' ? 'اتركه فارغاً لإخفاء الشريط...' : 'Leave empty to hide...'}
+                          className="w-full p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'إعلان علوي عام بالإنجليزية (اختياري)' : 'Global Announcement EN (optional)'}
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={240}
+                          dir="ltr"
+                          value={settingsForm.announcementEn || ''}
+                          onChange={(e) => setSettingsForm({ ...settingsForm, announcementEn: e.target.value })}
+                          placeholder="Optional platform-wide banner..."
+                          className="w-full p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                      {[
+                        { key: 'enableSocial', labelAr: 'تفعيل الشبكة الاجتماعية', labelEn: 'Enable Social' },
+                        { key: 'enableMarketplace', labelAr: 'تفعيل سوق البحرين', labelEn: 'Enable Marketplace' },
+                        { key: 'enableJobs', labelAr: 'تفعيل بوابة الوظائف', labelEn: 'Enable Jobs' },
+                        { key: 'enableProperties', labelAr: 'تفعيل بوابة العقارات', labelEn: 'Enable Properties' }
+                      ].map((item) => (
+                        <label
+                          key={item.key}
+                          className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50 dark:bg-[#0B1D3A] border border-stone-200 dark:border-white/10 cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={Boolean(settingsForm[item.key as keyof typeof settingsForm])}
+                            onChange={(e) =>
+                              setSettingsForm((prev) => ({ ...prev, [item.key]: e.target.checked }))
+                            }
+                            className="accent-[#C8102E]"
+                          />
+                          <span className="font-semibold">{language === 'ar' ? item.labelAr : item.labelEn}</span>
+                        </label>
+                      ))}
+                    </div>
+
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={savingSettings}
+                        className="px-4 py-2 rounded-xl bg-[#0B1D3A] hover:bg-[#C8102E] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+                      >
+                        <Save className="w-3.5 h-3.5" />
+                        <span>{language === 'ar' ? 'حفظ الإعدادات' : 'Save Platform Settings'}</span>
+                      </button>
+                    </div>
+                  </form>
+
+                  {/* Full JSON Backup */}
+                  <div className="p-5 rounded-2xl bg-[#0B1D3A] text-white flex flex-wrap items-center justify-between gap-4">
                     <div>
                       <h5 className="font-bold text-sm">
                         {language === 'ar' ? 'النسخ الاحتياطي الكامل لقاعدة البيانات (JSON Backup)' : 'Export Full Firestore Backup (JSON)'}
                       </h5>
-                      <p className="text-xs text-stone-300">
+                      <p className="text-xs text-slate-300">
                         {language === 'ar'
-                          ? 'تصدير جميع الأخبار والمصادر والإعلانات والدليل والمجتمع والبلاغات والإحصائيات.'
-                          : 'Downloads complete snapshot of news, sources, ads, directory, community, reports, and analytics.'}
+                          ? 'تصدير جميع الأخبار والمصادر والإعلانات والدليل والسوق والوظائف والعقارات والمجتمع والفعاليات والإيرادات.'
+                          : 'Downloads complete snapshot of all 14 platform collections.'}
                       </p>
                     </div>
                     <button
@@ -1086,19 +1753,19 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
               {activeTab === 'places' && (
                 <div className="space-y-6">
                   <div>
-                    <h4 className="text-sm font-bold text-stone-900 mb-3">
+                    <h4 className="text-sm font-bold mb-3">
                       {language === 'ar' ? `ساعات عمل المتاحف (${museums.length})` : `Museums Working Hours (${museums.length})`}
                     </h4>
-                    <div className="divide-y divide-stone-100 border border-stone-200 rounded-2xl overflow-hidden">
+                    <div className="divide-y divide-stone-100 dark:divide-white/10 border border-stone-200 dark:border-white/10 rounded-2xl overflow-hidden">
                       {museums.map((m) => {
                         const isEditing = editingMuseumId === m.id;
                         return (
-                          <div key={m.id} className="p-3.5 bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                          <div key={m.id} className="p-3.5 bg-white dark:bg-[#13294B] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                             <div className="flex items-center gap-3">
                               <img src={m.image} alt={m.nameAr} className="w-10 h-10 rounded-lg object-cover" />
                               <div>
-                                <h5 className="text-xs font-bold text-stone-900">{language === 'ar' ? m.nameAr : m.nameEn}</h5>
-                                <span className="text-[11px] text-stone-500">{language === 'ar' ? m.cityNameAr : m.cityNameEn}</span>
+                                <h5 className="text-xs font-bold">{language === 'ar' ? m.nameAr : m.nameEn}</h5>
+                                <span className="text-[11px] text-stone-500 dark:text-slate-300">{language === 'ar' ? m.cityNameAr : m.cityNameEn}</span>
                               </div>
                             </div>
                             {isEditing ? (
@@ -1107,13 +1774,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                   type="text"
                                   value={editHoursAr}
                                   onChange={(e) => setEditHoursAr(e.target.value)}
-                                  className="text-xs p-1.5 rounded-lg border border-stone-300"
+                                  className="text-xs p-1.5 rounded-lg border border-stone-300 dark:bg-[#0B1D3A]"
                                 />
                                 <input
                                   type="text"
                                   value={editHoursEn}
                                   onChange={(e) => setEditHoursEn(e.target.value)}
-                                  className="text-xs p-1.5 rounded-lg border border-stone-300"
+                                  className="text-xs p-1.5 rounded-lg border border-stone-300 dark:bg-[#0B1D3A]"
                                 />
                                 <button
                                   onClick={() => {
@@ -1129,7 +1796,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 </button>
                               </div>
                             ) : (
-                              <div className="flex items-center gap-2 text-xs text-stone-600">
+                              <div className="flex items-center gap-2 text-xs text-stone-600 dark:text-slate-300">
                                 <span>{language === 'ar' ? m.hoursAr : m.hoursEn}</span>
                                 <button
                                   onClick={() => {
@@ -1137,7 +1804,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                     setEditHoursAr(m.hoursAr);
                                     setEditHoursEn(m.hoursEn);
                                   }}
-                                  className="p-1.5 text-stone-400 hover:text-stone-800 rounded-lg"
+                                  className="p-1.5 text-stone-400 hover:text-stone-800 dark:hover:text-white rounded-lg"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1150,17 +1817,17 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                   </div>
 
                   <div>
-                    <h4 className="text-sm font-bold text-stone-900 mb-3">
+                    <h4 className="text-sm font-bold mb-3">
                       {language === 'ar' ? `حالة نشر المعالم (${landmarks.length})` : `Landmarks Status (${landmarks.length})`}
                     </h4>
-                    <div className="divide-y divide-stone-100 border border-stone-200 rounded-2xl overflow-hidden">
+                    <div className="divide-y divide-stone-100 dark:divide-white/10 border border-stone-200 dark:border-white/10 rounded-2xl overflow-hidden">
                       {landmarks.map((l) => (
-                        <div key={l.id} className="p-3.5 bg-white flex items-center justify-between gap-3">
+                        <div key={l.id} className="p-3.5 bg-white dark:bg-[#13294B] flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
                             <img src={l.image} alt={l.nameAr} className="w-10 h-10 rounded-lg object-cover" />
                             <div>
-                              <h5 className="text-xs font-bold text-stone-900">{language === 'ar' ? l.nameAr : l.nameEn}</h5>
-                              <span className="text-[11px] text-stone-500">{language === 'ar' ? l.cityNameAr : l.cityNameEn}</span>
+                              <h5 className="text-xs font-bold">{language === 'ar' ? l.nameAr : l.nameEn}</h5>
+                              <span className="text-[11px] text-stone-500 dark:text-slate-300">{language === 'ar' ? l.cityNameAr : l.cityNameEn}</span>
                             </div>
                           </div>
                           <button
@@ -1170,7 +1837,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                               dataService.updateLandmarkStatus(l.id, nextStatus);
                               onDataUpdated();
                             }}
-                            className="px-3 py-1 rounded-lg bg-stone-100 text-xs font-bold text-stone-700"
+                            className="px-3 py-1 rounded-lg bg-stone-100 dark:bg-white/10 text-xs font-bold"
                           >
                             {l.status}
                           </button>
@@ -1185,10 +1852,10 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
         )}
 
         {/* Footer */}
-        <div className="p-4 bg-stone-50 border-t border-stone-100 flex justify-end shrink-0">
+        <div className="p-4 bg-stone-50 dark:bg-[#071327] border-t border-stone-100 dark:border-white/10 flex justify-end shrink-0">
           <button
             onClick={onClose}
-            className="px-5 py-2 text-xs font-bold text-white bg-stone-900 rounded-xl"
+            className="px-5 py-2 text-xs font-bold text-white bg-[#0B1D3A] rounded-xl"
           >
             {t('close')}
           </button>

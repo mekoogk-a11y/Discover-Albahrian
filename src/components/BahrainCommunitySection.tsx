@@ -6,6 +6,7 @@ import {
   Search,
   Send,
   Image as ImageIcon,
+  Video as VideoIcon,
   MapPin,
   Flag,
   Ban,
@@ -14,7 +15,17 @@ import {
   UserCheck,
   ShieldAlert,
   X,
-  RefreshCw
+  RefreshCw,
+  Bookmark,
+  Share2,
+  Bell,
+  MessageCircle,
+  Hash,
+  Sparkles,
+  CheckCircle2,
+  Building2,
+  Plus,
+  Lock
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -22,25 +33,58 @@ import { firestoreService, extractTimestampMs } from '../services/firestoreServi
 import {
   CommunityPost,
   CommunityPostCategory,
+  CommunityStory,
   PostComment,
+  SocialGroup,
+  UserNotification,
   UserPublicProfile
 } from '../types';
 import { AuthProfileModal } from './AuthProfileModal';
+import { SocialInboxPanel } from './SocialInboxPanel';
 
 interface BahrainCommunitySectionProps {
   onOpenAuthModal: () => void;
+  onShare?: (title: string, description: string) => void;
+}
+
+function getSafeYouTubeEmbed(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:') return null;
+    if (u.hostname.includes('youtu.be')) {
+      const id = u.pathname.replace('/', '').slice(0, 20);
+      return /^[a-zA-Z0-9_-]{6,20}$/.test(id)
+        ? `https://www.youtube-nocookie.com/embed/${id}`
+        : null;
+    }
+    if (u.hostname.includes('youtube.com')) {
+      const id = u.searchParams.get('v') || '';
+      return /^[a-zA-Z0-9_-]{6,20}$/.test(id)
+        ? `https://www.youtube-nocookie.com/embed/${id}`
+        : null;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = ({
-  onOpenAuthModal
+  onOpenAuthModal,
+  onShare
 }) => {
   const { language } = useLanguage();
   const { user, profile, authReady } = useAuth();
 
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [members, setMembers] = useState<UserPublicProfile[]>([]);
+  const [stories, setStories] = useState<CommunityStory[]>([]);
+  const [groups, setGroups] = useState<SocialGroup[]>([]);
+  const [joinedGroupMap, setJoinedGroupMap] = useState<Record<string, boolean>>({});
   const [followingIds, setFollowingIds] = useState<string[]>([]);
   const [blockedIds, setBlockedIds] = useState<string[]>([]);
+  const [savedPostIds, setSavedPostIds] = useState<string[]>([]);
+  const [notifications, setNotifications] = useState<UserNotification[]>([]);
   const [likedPostIds, setLikedPostIds] = useState<Record<string, boolean>>({});
   const [commentsMap, setCommentsMap] = useState<Record<string, PostComment[]>>({});
   const [openCommentsPostId, setOpenCommentsPostId] = useState<string | null>(null);
@@ -50,13 +94,36 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
   const [postContent, setPostContent] = useState('');
   const [postCategory, setPostCategory] = useState<CommunityPostCategory>('experience');
   const [postImageUrl, setPostImageUrl] = useState('');
+  const [postVideoUrl, setPostVideoUrl] = useState('');
   const [postLocation, setPostLocation] = useState('');
   const [composerError, setComposerError] = useState<string | null>(null);
   const [submittingPost, setSubmittingPost] = useState(false);
 
+  // Story Modal State
+  const [storyComposerOpen, setStoryComposerOpen] = useState(false);
+  const [storyCaption, setStoryCaption] = useState('');
+  const [storyImageUrl, setStoryImageUrl] = useState('');
+  const [storyTheme, setStoryTheme] = useState<'navy' | 'red' | 'gold'>('navy');
+  const [viewingStory, setViewingStory] = useState<CommunityStory | null>(null);
+
+  // Group Modal State
+  const [groupModalOpen, setGroupModalOpen] = useState(false);
+  const [groupType, setGroupType] = useState<'community' | 'business_page'>('community');
+  const [groupNameAr, setGroupNameAr] = useState('');
+  const [groupNameEn, setGroupNameEn] = useState('');
+  const [groupDescAr, setGroupDescAr] = useState('');
+  const [groupDescEn, setGroupDescEn] = useState('');
+  const [groupCat, setGroupCat] = useState('Tourism');
+  const [groupCity, setGroupCity] = useState('Manama');
+  const [groupWeb, setGroupWeb] = useState('');
+
   // Filters & Views
-  const [activeView, setActiveView] = useState<'feed' | 'members'>('feed');
+  const [activeView, setActiveView] = useState<
+    'feed' | 'saved' | 'groups' | 'messages' | 'notifications' | 'members'
+  >('feed');
+  const [dmRecipient, setDmRecipient] = useState<UserPublicProfile | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeHashtag, setActiveHashtag] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<'all' | CommunityPostCategory>('all');
   const [loading, setLoading] = useState(false);
 
@@ -73,35 +140,61 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
   const [reportDetails, setReportDetails] = useState('');
   const [reportStatusMsg, setReportStatusMsg] = useState<string | null>(null);
 
+  const loadNotifications = async () => {
+    if (!user) {
+      setNotifications([]);
+      return;
+    }
+    const list = await firestoreService.listMyNotifications().catch(() => []);
+    setNotifications(list);
+  };
+
   const loadCommunityData = async () => {
     setLoading(true);
     try {
-      const [fetchedPosts, fetchedMembers] = await Promise.all([
+      const [fetchedPosts, fetchedMembers, fetchedStories, fetchedGroups] = await Promise.all([
         firestoreService.listCommunityPosts().catch(() => [] as CommunityPost[]),
-        firestoreService.listCommunityMembers().catch(() => [] as UserPublicProfile[])
+        firestoreService.listCommunityMembers().catch(() => [] as UserPublicProfile[]),
+        firestoreService.listStories().catch(() => [] as CommunityStory[]),
+        firestoreService.listSocialGroups().catch(() => [] as SocialGroup[])
       ]);
       setPosts(fetchedPosts);
       setMembers(fetchedMembers);
+      setStories(fetchedStories);
+      setGroups(fetchedGroups);
 
       if (user) {
-        const [fIds, bIds] = await Promise.all([
+        const [fIds, bIds, sIds, notifs] = await Promise.all([
           firestoreService.listMyFollowingIds().catch(() => []),
-          firestoreService.listMyBlockedIds().catch(() => [])
+          firestoreService.listMyBlockedIds().catch(() => []),
+          firestoreService.listSavedPostIds().catch(() => []),
+          firestoreService.listMyNotifications().catch(() => [])
         ]);
         setFollowingIds(fIds);
         setBlockedIds(bIds);
+        setSavedPostIds(sIds);
+        setNotifications(notifs);
 
-        // Check liked status for visible posts
         const likeChecks = await Promise.all(
           fetchedPosts.slice(0, 20).map(async (p) => [p.id, await firestoreService.hasLikedPost(p.id)] as const)
         );
         const likeMap: Record<string, boolean> = {};
         for (const [id, liked] of likeChecks) likeMap[id] = liked;
         setLikedPostIds(likeMap);
+
+        const groupChecks = await Promise.all(
+          fetchedGroups.slice(0, 20).map(async (g) => [g.id, await firestoreService.hasJoinedGroup(g.id)] as const)
+        );
+        const gMap: Record<string, boolean> = {};
+        for (const [id, joined] of groupChecks) gMap[id] = joined;
+        setJoinedGroupMap(gMap);
       } else {
         setFollowingIds([]);
         setBlockedIds([]);
+        setSavedPostIds([]);
+        setNotifications([]);
         setLikedPostIds({});
+        setJoinedGroupMap({});
       }
     } finally {
       setLoading(false);
@@ -115,11 +208,31 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authReady, user?.uid]);
 
+  // Extract trending hashtags strictly from real published posts
+  const trendingHashtags = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const post of posts) {
+      const matches = post.content.match(/#[\p{L}\p{N}_]{2,30}/gu);
+      if (matches) {
+        for (const tag of matches) {
+          counts.set(tag, (counts.get(tag) || 0) + 1);
+        }
+      }
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8);
+  }, [posts]);
+
   const visiblePosts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return posts.filter((post) => {
       if (blockedIds.includes(post.authorId)) return false;
-      if (categoryFilter !== 'all' && post.category !== categoryFilter) return false;
+      if (activeView === 'saved' && !savedPostIds.includes(post.id)) return false;
+      if (activeView === 'feed' && categoryFilter !== 'all' && post.category !== categoryFilter) {
+        return false;
+      }
+      if (activeHashtag && !post.content.includes(activeHashtag)) return false;
       if (q) {
         const matchText =
           post.content.toLowerCase().includes(q) ||
@@ -130,7 +243,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
       }
       return true;
     });
-  }, [posts, blockedIds, categoryFilter, searchQuery]);
+  }, [posts, blockedIds, activeView, savedPostIds, categoryFilter, activeHashtag, searchQuery]);
 
   const filteredMembers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -144,6 +257,11 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
       );
     });
   }, [members, blockedIds, searchQuery]);
+
+  const unreadNotifsCount = useMemo(
+    () => notifications.filter((n) => !n.isRead).length,
+    [notifications]
+  );
 
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -160,10 +278,12 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
         content: postContent,
         category: postCategory,
         imageUrl: postImageUrl,
+        videoUrl: postVideoUrl,
         locationTag: postLocation
       });
       setPostContent('');
       setPostImageUrl('');
+      setPostVideoUrl('');
       setPostLocation('');
       await loadCommunityData();
     } catch (err) {
@@ -173,20 +293,94 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
     }
   };
 
-  const handleToggleLike = async (postId: string) => {
+  const handleCreateStory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !profile) {
+      onOpenAuthModal();
+      return;
+    }
+    if (!storyCaption.trim()) return;
+    setComposerError(null);
+    try {
+      await firestoreService.createStory({
+        profile,
+        caption: storyCaption,
+        imageUrl: storyImageUrl,
+        accentTheme: storyTheme
+      });
+      setStoryCaption('');
+      setStoryImageUrl('');
+      setStoryComposerOpen(false);
+      await loadCommunityData();
+    } catch (err) {
+      setComposerError(err instanceof Error ? err.message : 'Unable to publish story');
+    }
+  };
+
+  const handleCreateGroup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !profile) {
+      onOpenAuthModal();
+      return;
+    }
+    setComposerError(null);
+    try {
+      await firestoreService.createSocialGroup({
+        profile,
+        groupType,
+        nameAr: groupNameAr,
+        nameEn: groupNameEn,
+        descriptionAr: groupDescAr,
+        descriptionEn: groupDescEn,
+        category: groupCat,
+        city: groupCity,
+        websiteUrl: groupWeb
+      });
+      setGroupNameAr('');
+      setGroupNameEn('');
+      setGroupDescAr('');
+      setGroupDescEn('');
+      setGroupWeb('');
+      setGroupModalOpen(false);
+      await loadCommunityData();
+    } catch (err) {
+      setComposerError(err instanceof Error ? err.message : 'Unable to create group');
+    }
+  };
+
+  const handleToggleLike = async (post: CommunityPost) => {
     if (!user) {
       onOpenAuthModal();
       return;
     }
-    const prev = Boolean(likedPostIds[postId]);
-    setLikedPostIds((m) => ({ ...m, [postId]: !prev }));
+    const prev = Boolean(likedPostIds[post.id]);
+    setLikedPostIds((m) => ({ ...m, [post.id]: !prev }));
     setPosts((arr) =>
       arr.map((p) =>
-        p.id === postId ? { ...p, likesCount: Math.max(0, p.likesCount + (prev ? -1 : 1)) } : p
+        p.id === post.id ? { ...p, likesCount: Math.max(0, p.likesCount + (prev ? -1 : 1)) } : p
       )
     );
     try {
-      await firestoreService.togglePostLike(postId, prev);
+      await firestoreService.togglePostLike(post.id, prev, {
+        authorId: post.authorId,
+        actorName: profile?.displayName || 'Member'
+      });
+    } catch {
+      await loadCommunityData();
+    }
+  };
+
+  const handleToggleSavePost = async (post: CommunityPost) => {
+    if (!user) {
+      onOpenAuthModal();
+      return;
+    }
+    const currentlySaved = savedPostIds.includes(post.id);
+    setSavedPostIds((prev) =>
+      currentlySaved ? prev.filter((id) => id !== post.id) : [...prev, post.id]
+    );
+    try {
+      await firestoreService.toggleSavePost(post.id, post.authorId, currentlySaved);
     } catch {
       await loadCommunityData();
     }
@@ -202,19 +396,19 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
     setCommentsMap((m) => ({ ...m, [postId]: list }));
   };
 
-  const handleAddComment = async (postId: string) => {
+  const handleAddComment = async (post: CommunityPost) => {
     if (!user || !profile) {
       onOpenAuthModal();
       return;
     }
     if (!commentInput.trim()) return;
     try {
-      await firestoreService.addPostComment(postId, profile, commentInput);
+      await firestoreService.addPostComment(post.id, profile, commentInput, post.authorId);
       setCommentInput('');
-      const list = await firestoreService.listPostComments(postId);
-      setCommentsMap((m) => ({ ...m, [postId]: list }));
+      const list = await firestoreService.listPostComments(post.id);
+      setCommentsMap((m) => ({ ...m, [post.id]: list }));
       setPosts((arr) =>
-        arr.map((p) => (p.id === postId ? { ...p, commentsCount: p.commentsCount + 1 } : p))
+        arr.map((p) => (p.id === post.id ? { ...p, commentsCount: p.commentsCount + 1 } : p))
       );
     } catch (err) {
       setComposerError(err instanceof Error ? err.message : 'Comment error');
@@ -227,7 +421,11 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
       return;
     }
     const isCurrently = followingIds.includes(targetUid);
-    await firestoreService.toggleFollowUser(targetUid, isCurrently);
+    await firestoreService.toggleFollowUser(
+      targetUid,
+      isCurrently,
+      profile?.displayName || 'Member'
+    );
     setFollowingIds((prev) =>
       isCurrently ? prev.filter((id) => id !== targetUid) : [...prev, targetUid]
     );
@@ -284,32 +482,41 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
     });
   };
 
+  const storyGradient = (theme: CommunityStory['accentTheme']) => {
+    if (theme === 'red') return 'from-[#C8102E] to-[#7D061A]';
+    if (theme === 'gold') return 'from-[#C9A227] to-[#7B5D0E]';
+    return 'from-[#0B1D3A] to-[#1A3B70]';
+  };
+
   return (
-    <section id="community" className="py-16 bg-[#FAF8F5] border-b border-stone-200/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <section
+      id="community"
+      className="py-16 bg-[#FAF8F5] dark:bg-[#071327] border-b border-stone-200/80 dark:border-slate-800 transition-colors"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
         {/* Section Heading */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C8102E] mb-2">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#E6C567] mb-2">
               <Users className="w-4 h-4" />
-              <span>{language === 'ar' ? 'مجتمع البحرين التفاعلي' : 'Bahrain Community Network'}</span>
+              <span>{language === 'ar' ? 'شبكة مجتمع البحرين' : 'Bahrain Social Network'}</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-bold font-display text-stone-900 tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold font-display text-[#0B1D3A] dark:text-white tracking-tight">
               {language === 'ar'
-                ? 'شارك تجربتك وتواصل مع محبي البحرين'
-                : 'Share Experiences & Connect Across Bahrain'}
+                ? 'تواصل مع مجتمع البحرين، القصص والمجموعات'
+                : 'Bahrain Social · Stories, Groups & Direct Chat'}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-stone-600 max-w-2xl">
+            <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 max-w-2xl">
               {language === 'ar'
-                ? 'مساحة مجتمعية خاضعة للإشراف لتبادل الصور والترشيحات والنصائح السياحية. يُمنع نشر أي بيانات اتصال شخصية للآخرين.'
-                : 'A moderated community space to exchange verified recommendations, photos, and questions. Sharing others’ private contact details is strictly prohibited.'}
+                ? 'شارك المنشورات والصور والفيديوهات والقصص اليومية، وانضم للمجموعات وصفحات الأعمال وتواصل عبر الرسائل الخاصة الآمنة.'
+                : 'Share posts, photos, videos, and 24-hour stories, join groups and verified business pages, and connect via participant-locked private messages.'}
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
             <button
               onClick={onOpenAuthModal}
-              className="px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-[#C8102E] text-white text-xs sm:text-sm font-bold transition-colors"
+              className="px-4 py-2.5 rounded-xl bg-[#0B1D3A] dark:bg-[#142F5C] hover:bg-[#C8102E] text-white text-xs sm:text-sm font-bold transition-colors"
             >
               {user
                 ? language === 'ar'
@@ -317,11 +524,11 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                   : `My Profile (${profile?.displayName || 'Member'})`
                 : language === 'ar'
                   ? 'تسجيل الدخول / حساب جديد'
-                  : 'Sign In / Join Community'}
+                  : 'Sign In / Join'}
             </button>
             <button
               onClick={loadCommunityData}
-              className="p-2.5 rounded-xl bg-white border border-stone-200 text-stone-600 hover:text-stone-900"
+              className="p-2.5 rounded-xl bg-white dark:bg-[#0D1E3A] border border-stone-200 dark:border-slate-700 text-stone-600 dark:text-slate-200 hover:text-[#0B1D3A]"
               aria-label="Refresh Community"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -329,8 +536,48 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
           </div>
         </div>
 
-        {/* Search + View Switcher */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-stone-200/80 shadow-xs">
+        {/* 24-Hour Bahrain Stories Strip */}
+        <div className="bg-white dark:bg-[#0D1E3A] rounded-3xl p-4 border border-stone-200/80 dark:border-slate-800 shadow-xs space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-[#0B1D3A] dark:text-[#E6C567] flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#C8102E] dark:text-[#E6C567]" />
+              <span>{language === 'ar' ? 'قصص اليوم في البحرين (24 ساعة)' : '24h Bahrain Stories'}</span>
+            </span>
+            <button
+              onClick={() => (user ? setStoryComposerOpen(true) : onOpenAuthModal())}
+              className="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-[#FDF2F4] dark:bg-slate-800 text-[#C8102E] dark:text-[#E6C567] text-xs font-bold hover:opacity-90"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>{language === 'ar' ? 'أضف قصة' : 'Add Story'}</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-3 overflow-x-auto pb-1 scrollbar-none">
+            {stories.length === 0 ? (
+              <p className="text-xs text-stone-500 dark:text-slate-400 py-2">
+                {language === 'ar'
+                  ? 'لا توجد قصص منشورة حالياً. كن أول من يشارك لحظة من البحرين!'
+                  : 'No active 24h stories right now. Be the first to share a Bahrain moment!'}
+              </p>
+            ) : (
+              stories.map((st) => (
+                <button
+                  key={st.id}
+                  onClick={() => setViewingStory(st)}
+                  className={`shrink-0 w-36 h-24 rounded-2xl p-3 text-start text-white bg-gradient-to-br ${storyGradient(
+                    st.accentTheme
+                  )} flex flex-col justify-between shadow-sm hover:scale-[1.02] transition-transform`}
+                >
+                  <div className="text-[11px] font-bold truncate opacity-95">{st.authorName}</div>
+                  <div className="text-[11px] line-clamp-2 opacity-90">{st.caption}</div>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Navigation Tabs & Search */}
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-white dark:bg-[#0D1E3A] p-3.5 rounded-2xl border border-stone-200/80 dark:border-slate-800 shadow-xs">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-stone-400 absolute top-1/2 -translate-y-1/2 start-3.5" />
             <input
@@ -339,42 +586,50 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={
                 language === 'ar'
-                  ? 'ابحث في المنشورات أو الأعضاء أو المواقع...'
-                  : 'Search posts, members, or Bahrain locations...'
+                  ? 'ابحث في المنشورات أو #الوسوم أو الأعضاء أو المجموعات...'
+                  : 'Search posts, #hashtags, members, or groups...'
               }
-              className="w-full ps-10 pe-4 py-2 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#C8102E]"
+              className="w-full ps-10 pe-4 py-2 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#C8102E]"
             />
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setActiveView('feed')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-                activeView === 'feed'
-                  ? 'bg-[#C8102E] text-white'
-                  : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-              }`}
-            >
-              {language === 'ar' ? 'آخر المنشورات' : 'Latest Feed'} ({posts.length})
-            </button>
-            <button
-              onClick={() => setActiveView('members')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-                activeView === 'members'
-                  ? 'bg-[#C8102E] text-white'
-                  : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-              }`}
-            >
-              {language === 'ar' ? 'الأعضاء' : 'Members'} ({members.length})
-            </button>
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+            {[
+              { id: 'feed', label: `${language === 'ar' ? 'المنشورات' : 'Feed'} (${posts.length})` },
+              { id: 'saved', label: `${language === 'ar' ? 'المحفوظة' : 'Saved'} (${savedPostIds.length})`, icon: Bookmark },
+              { id: 'groups', label: `${language === 'ar' ? 'المجموعات' : 'Groups'} (${groups.length})`, icon: Building2 },
+              { id: 'messages', label: language === 'ar' ? 'الرسائل' : 'Messages', icon: MessageCircle },
+              {
+                id: 'notifications',
+                label: `${language === 'ar' ? 'التنبيهات' : 'Alerts'}${unreadNotifsCount > 0 ? ` (${unreadNotifsCount})` : ''}`,
+                icon: Bell
+              },
+              { id: 'members', label: `${language === 'ar' ? 'الأعضاء' : 'Members'} (${members.length})` }
+            ].map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveView(tab.id as typeof activeView)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
+                    activeView === tab.id
+                      ? 'bg-[#C8102E] text-white'
+                      : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200 hover:bg-stone-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {Icon && <Icon className="w-3.5 h-3.5" />}
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left/Top Column: Composer & Guidelines */}
+          {/* Left Column: Composer & Real Trending Hashtags */}
           <div className="lg:col-span-4 space-y-5">
-            <div className="bg-white rounded-3xl p-6 border border-stone-200 shadow-xs space-y-4">
-              <h3 className="font-bold text-base text-stone-900">
+            <div className="bg-white dark:bg-[#0D1E3A] rounded-3xl p-6 border border-stone-200 dark:border-slate-800 shadow-xs space-y-4">
+              <h3 className="font-bold text-base text-[#0B1D3A] dark:text-white">
                 {language === 'ar' ? 'إنشاء منشور جديد' : 'Create a Community Post'}
               </h3>
 
@@ -400,17 +655,17 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                   onChange={(e) => setPostContent(e.target.value)}
                   placeholder={
                     language === 'ar'
-                      ? 'شارك انطباعك عن معلم في البحرين، مطعم مميز، أو سؤال للزوار...'
-                      : 'Share your favorite spot in Bahrain, travel tip, or question...'
+                      ? 'شارك تجربتك في البحرين واستخدم #الوسوم للتصنيف...'
+                      : 'Share your Bahrain moment — add #hashtags like #Manama or #Bahrain...'
                   }
-                  className="w-full p-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#C8102E]"
+                  className="w-full p-3.5 rounded-2xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#C8102E]"
                 />
 
                 <div className="grid grid-cols-2 gap-2">
                   <select
                     value={postCategory}
                     onChange={(e) => setPostCategory(e.target.value as CommunityPostCategory)}
-                    className="px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs font-medium"
+                    className="px-3 py-2 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs font-medium text-stone-800 dark:text-slate-100"
                   >
                     <option value="experience">{language === 'ar' ? 'تجربة' : 'Experience'}</option>
                     <option value="photo">{language === 'ar' ? 'صورة' : 'Photo'}</option>
@@ -427,7 +682,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                       value={postLocation}
                       onChange={(e) => setPostLocation(e.target.value)}
                       placeholder={language === 'ar' ? 'المكان (اختياري)' : 'Location (opt)'}
-                      className="w-full ps-8 pe-2.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs"
+                      className="w-full ps-8 pe-2.5 py-2 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs text-stone-900 dark:text-white"
                     />
                   </div>
                 </div>
@@ -439,18 +694,35 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                     maxLength={500}
                     value={postImageUrl}
                     onChange={(e) => setPostImageUrl(e.target.value)}
-                    placeholder={language === 'ar' ? 'رابط صورة عامة HTTPS (اختياري)' : 'Optional HTTPS image URL'}
-                    className="w-full ps-9 pe-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs"
+                    placeholder={language === 'ar' ? 'رابط صورة HTTPS (اختياري)' : 'Optional HTTPS image URL'}
+                    className="w-full ps-9 pe-3 py-2 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs text-stone-900 dark:text-white"
                     dir="ltr"
                   />
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] text-amber-900 flex items-start gap-2">
-                  <ShieldAlert className="w-4 h-4 shrink-0 text-amber-700 mt-0.5" />
+                <div className="relative">
+                  <VideoIcon className="w-3.5 h-3.5 text-stone-400 absolute top-1/2 -translate-y-1/2 start-3" />
+                  <input
+                    type="url"
+                    maxLength={500}
+                    value={postVideoUrl}
+                    onChange={(e) => setPostVideoUrl(e.target.value)}
+                    placeholder={
+                      language === 'ar'
+                        ? 'رابط فيديو YouTube أو MP4 (اختياري)'
+                        : 'Optional YouTube or HTTPS MP4 video URL'
+                    }
+                    className="w-full ps-9 pe-3 py-2 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs text-stone-900 dark:text-white"
+                    dir="ltr"
+                  />
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-[11px] text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                  <ShieldAlert className="w-4 h-4 shrink-0 text-amber-700 dark:text-amber-400 mt-0.5" />
                   <span>
                     {language === 'ar'
-                      ? 'قواعد المجتمع: يمنع نشر أرقام الهواتف أو البريد الشخصي أو الإعلانات غير المصرح بها.'
-                      : 'Community Rules: Do not post personal phone numbers, emails, or unauthorized ads.'}
+                      ? 'قواعد المجتمع: يمنع نشر أرقام الهواتف أو البريد الشخصي في المنشورات العامة.'
+                      : 'Community Rules: Sharing personal phone numbers or emails in public posts is prohibited.'}
                   </span>
                 </div>
 
@@ -474,55 +746,203 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                 </button>
               </form>
             </div>
-          </div>
 
-          {/* Right Column: Feed or Member Search */}
-          <div className="lg:col-span-8 space-y-5">
-            {activeView === 'feed' ? (
-              <>
-                {/* Category Filter */}
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-                  {categories.map((c) => (
+            {/* Dynamic Real Trending Hashtags (Only rendered when real hashtags exist in posts) */}
+            {trendingHashtags.length > 0 && (
+              <div className="bg-white dark:bg-[#0D1E3A] rounded-3xl p-5 border border-stone-200 dark:border-slate-800 shadow-xs space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-bold text-xs uppercase tracking-wider text-[#0B1D3A] dark:text-[#E6C567] flex items-center gap-1.5">
+                    <Hash className="w-3.5 h-3.5 text-[#C8102E] dark:text-[#E6C567]" />
+                    <span>{language === 'ar' ? 'الوسوم النشطة الآن' : 'Trending Hashtags'}</span>
+                  </h4>
+                  {activeHashtag && (
                     <button
-                      key={c.id}
-                      onClick={() => setCategoryFilter(c.id)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
-                        categoryFilter === c.id
-                          ? 'bg-stone-900 text-white'
-                          : 'bg-white border border-stone-200 text-stone-700 hover:bg-stone-100'
+                      onClick={() => setActiveHashtag(null)}
+                      className="text-[11px] font-bold text-[#C8102E] hover:underline"
+                    >
+                      {language === 'ar' ? 'إلغاء' : 'Clear'}
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {trendingHashtags.map(([tag, count]) => (
+                    <button
+                      key={tag}
+                      onClick={() => {
+                        setActiveView('feed');
+                        setActiveHashtag((prev) => (prev === tag ? null : tag));
+                      }}
+                      className={`px-3 py-1 rounded-xl text-xs font-bold transition-colors ${
+                        activeHashtag === tag
+                          ? 'bg-[#C8102E] text-white'
+                          : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200 hover:bg-stone-200'
                       }`}
                     >
-                      {language === 'ar' ? c.labelAr : c.labelEn}
+                      {tag} · {count}
                     </button>
                   ))}
                 </div>
+              </div>
+            )}
+          </div>
+
+          {/* Right Column: Views */}
+          <div className="lg:col-span-8 space-y-5">
+            {activeView === 'messages' || activeView === 'notifications' ? (
+              <SocialInboxPanel
+                mode={activeView}
+                members={members}
+                initialRecipient={dmRecipient}
+                notifications={notifications}
+                onRefreshNotifications={loadNotifications}
+                onOpenAuthModal={onOpenAuthModal}
+              />
+            ) : activeView === 'groups' ? (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between bg-white dark:bg-[#0D1E3A] p-4 rounded-2xl border border-stone-200 dark:border-slate-800">
+                  <div>
+                    <h3 className="font-bold text-sm text-[#0B1D3A] dark:text-white">
+                      {language === 'ar'
+                        ? 'المجموعات وصفحات الأعمال الرسمية'
+                        : 'Bahrain Groups & Business Pages'}
+                    </h3>
+                    <p className="text-xs text-stone-500 dark:text-slate-400">
+                      {language === 'ar'
+                        ? 'مجتمعات اهتمام وصفحات أنشطة تجارية موثقة'
+                        : 'Interest communities and official commercial pages'}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => (user ? setGroupModalOpen(true) : onOpenAuthModal())}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B1D3A] dark:bg-[#C8102E] text-white text-xs font-bold"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{language === 'ar' ? 'إنشاء مجموعة / صفحة' : 'Create Group / Page'}</span>
+                  </button>
+                </div>
+
+                {groups.length === 0 ? (
+                  <div className="bg-white dark:bg-[#0D1E3A] rounded-3xl p-8 text-center border border-stone-200 dark:border-slate-800 text-sm text-stone-500 dark:text-slate-400">
+                    {language === 'ar'
+                      ? 'لا توجد مجموعات أو صفحات أعمال بعد. أنشئ أول مجموعة لمجتمع البحرين!'
+                      : 'No groups or business pages yet. Create the first one!'}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {groups.map((grp) => {
+                      const isJoined = Boolean(joinedGroupMap[grp.id]);
+                      return (
+                        <div
+                          key={grp.id}
+                          className="bg-white dark:bg-[#0D1E3A] rounded-2xl p-5 border border-stone-200 dark:border-slate-800 space-y-3 flex flex-col justify-between"
+                        >
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="px-2.5 py-0.5 rounded-lg bg-[#0B1D3A]/10 dark:bg-slate-800 text-[#0B1D3A] dark:text-[#E6C567] text-[10px] font-bold">
+                                {grp.groupType === 'business_page'
+                                  ? language === 'ar'
+                                    ? 'صفحة أعمال'
+                                    : 'Business Page'
+                                  : language === 'ar'
+                                    ? 'مجموعة مجتمع'
+                                    : 'Community Group'}
+                              </span>
+                              {grp.isVerified && (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 dark:text-sky-300">
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  <span>{language === 'ar' ? 'موثقة' : 'Verified'}</span>
+                                </span>
+                              )}
+                            </div>
+                            <h4 className="font-bold text-base text-stone-900 dark:text-white">
+                              {language === 'ar' ? grp.nameAr : grp.nameEn}
+                            </h4>
+                            <p className="text-xs text-stone-600 dark:text-slate-300 line-clamp-3">
+                              {language === 'ar' ? grp.descriptionAr : grp.descriptionEn}
+                            </p>
+                          </div>
+
+                          <div className="pt-3 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between">
+                            <span className="text-xs text-stone-500 dark:text-slate-400">
+                              {grp.membersCount} {language === 'ar' ? 'عضو' : 'members'}
+                            </span>
+                            <button
+                              onClick={async () => {
+                                if (!user || !profile) {
+                                  onOpenAuthModal();
+                                  return;
+                                }
+                                await firestoreService.toggleJoinGroup(grp.id, profile, isJoined);
+                                await loadCommunityData();
+                              }}
+                              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold ${
+                                isJoined
+                                  ? 'bg-stone-200 dark:bg-slate-700 text-stone-800 dark:text-white'
+                                  : 'bg-[#C8102E] text-white'
+                              }`}
+                            >
+                              {isJoined
+                                ? language === 'ar'
+                                  ? 'منضم ✓'
+                                  : 'Joined ✓'
+                                : language === 'ar'
+                                  ? 'انضمام'
+                                  : 'Join'}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ) : activeView === 'feed' || activeView === 'saved' ? (
+              <>
+                {activeView === 'feed' && (
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                    {categories.map((c) => (
+                      <button
+                        key={c.id}
+                        onClick={() => setCategoryFilter(c.id)}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
+                          categoryFilter === c.id
+                            ? 'bg-[#0B1D3A] dark:bg-[#C9A227] text-white dark:text-[#0B1D3A]'
+                            : 'bg-white dark:bg-[#0D1E3A] border border-stone-200 dark:border-slate-700 text-stone-700 dark:text-slate-200 hover:bg-stone-100'
+                        }`}
+                      >
+                        {language === 'ar' ? c.labelAr : c.labelEn}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
                 {visiblePosts.length === 0 ? (
-                  <div className="bg-white rounded-3xl p-10 text-center border border-stone-200 space-y-2">
-                    <p className="text-base font-bold text-stone-800">
-                      {language === 'ar'
-                        ? 'كن أول من يشارك تجربة أو نصيحة في مجتمع البحرين!'
-                        : 'Be the first to share a story or travel tip in Bahrain Community!'}
-                    </p>
-                    <p className="text-xs text-stone-500">
-                      {language === 'ar'
-                        ? 'سجّل الدخول بحسابك وأنشئ أول منشور للمسافرين والمقيمين.'
-                        : 'Sign in above and publish the first community post.'}
+                  <div className="bg-white dark:bg-[#0D1E3A] rounded-3xl p-10 text-center border border-stone-200 dark:border-slate-800 space-y-2">
+                    <p className="text-base font-bold text-stone-800 dark:text-white">
+                      {activeView === 'saved'
+                        ? language === 'ar'
+                          ? 'لم تقم بحفظ أي منشورات بعد.'
+                          : 'You have no saved posts yet.'
+                        : language === 'ar'
+                          ? 'كن أول من يشارك تجربة أو نصيحة في مجتمع البحرين!'
+                          : 'Be the first to share a story or travel tip in Bahrain Community!'}
                     </p>
                   </div>
                 ) : (
                   <div className="space-y-5">
                     {visiblePosts.map((post) => {
                       const isLiked = Boolean(likedPostIds[post.id]);
+                      const isSaved = savedPostIds.includes(post.id);
                       const isOwn = user?.uid === post.authorId;
                       const authorObj = members.find((m) => m.uid === post.authorId);
                       const isFollowingAuthor = followingIds.includes(post.authorId);
                       const postComments = commentsMap[post.id] || [];
+                      const ytEmbed = post.videoUrl ? getSafeYouTubeEmbed(post.videoUrl) : null;
 
                       return (
                         <article
                           key={post.id}
-                          className="bg-white rounded-3xl p-6 border border-stone-200/90 shadow-xs space-y-4"
+                          className="bg-white dark:bg-[#0D1E3A] rounded-3xl p-6 border border-stone-200/90 dark:border-slate-800 shadow-xs space-y-4"
                         >
                           {/* Post Header */}
                           <div className="flex items-start justify-between gap-3">
@@ -549,24 +969,36 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                                 <img
                                   src={post.authorPhotoURL}
                                   alt={post.authorName}
-                                  className="w-11 h-11 rounded-2xl object-cover border border-stone-200"
+                                  className="w-11 h-11 rounded-2xl object-cover border border-stone-200 dark:border-slate-700"
                                   referrerPolicy="no-referrer"
                                 />
                               ) : (
-                                <div className="w-11 h-11 rounded-2xl bg-stone-900 text-white flex items-center justify-center font-bold">
+                                <div className="w-11 h-11 rounded-2xl bg-[#0B1D3A] dark:bg-[#173666] text-white flex items-center justify-center font-bold">
                                   {post.authorName.slice(0, 1).toUpperCase()}
                                 </div>
                               )}
                               <div>
-                                <div className="font-bold text-sm text-stone-900">{post.authorName}</div>
-                                <div className="text-xs text-stone-500 flex items-center gap-1.5 flex-wrap">
+                                <div className="font-bold text-sm text-stone-900 dark:text-white flex items-center gap-1.5 flex-wrap">
+                                  <span>{post.authorName}</span>
+                                  {authorObj?.isVerified && (
+                                    <CheckCircle2 className="w-3.5 h-3.5 text-sky-500" />
+                                  )}
+                                  {authorObj?.accountType === 'business' && (
+                                    <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-[10px] font-bold">
+                                      {language === 'ar' ? 'أعمال' : 'Business'}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="text-xs text-stone-500 dark:text-slate-400 flex items-center gap-1.5 flex-wrap">
                                   <span>@{post.authorHandle}</span>
                                   <span>·</span>
                                   <span>{formatPostDate(post.createdAt)}</span>
                                   {post.locationTag && (
                                     <>
                                       <span>·</span>
-                                      <span className="text-[#C8102E] font-medium">{post.locationTag}</span>
+                                      <span className="text-[#C8102E] dark:text-[#E6C567] font-medium">
+                                        {post.locationTag}
+                                      </span>
                                     </>
                                   )}
                                 </div>
@@ -580,8 +1012,8 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                                     onClick={() => handleToggleFollow(post.authorId)}
                                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
                                       isFollowingAuthor
-                                        ? 'bg-stone-200 text-stone-800'
-                                        : 'bg-[#FDF2F4] text-[#C8102E] hover:bg-[#C8102E] hover:text-white'
+                                        ? 'bg-stone-200 dark:bg-slate-700 text-stone-800 dark:text-white'
+                                        : 'bg-[#FDF2F4] dark:bg-slate-800 text-[#C8102E] dark:text-[#E6C567] hover:bg-[#C8102E] hover:text-white'
                                     }`}
                                   >
                                     {isFollowingAuthor
@@ -600,14 +1032,14 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                                         authorId: post.authorId
                                       })
                                     }
-                                    className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50"
+                                    className="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-800"
                                     title={language === 'ar' ? 'إبلاغ' : 'Report'}
                                   >
                                     <Flag className="w-3.5 h-3.5" />
                                   </button>
                                   <button
                                     onClick={() => handleToggleBlock(post.authorId)}
-                                    className="p-1.5 rounded-lg text-stone-400 hover:text-stone-800 hover:bg-stone-100"
+                                    className="p-1.5 rounded-lg text-stone-400 hover:text-stone-800 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-slate-800"
                                     title={language === 'ar' ? 'حظر المستخدم' : 'Block user'}
                                   >
                                     <Ban className="w-3.5 h-3.5" />
@@ -630,12 +1062,12 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                           </div>
 
                           {/* Body */}
-                          <p className="text-sm sm:text-base text-stone-800 leading-relaxed whitespace-pre-line">
+                          <p className="text-sm sm:text-base text-stone-800 dark:text-slate-100 leading-relaxed whitespace-pre-line">
                             {post.content}
                           </p>
 
                           {post.imageUrl && (
-                            <div className="rounded-2xl overflow-hidden bg-stone-100 border border-stone-200 max-h-96">
+                            <div className="rounded-2xl overflow-hidden bg-stone-100 dark:bg-slate-900 border border-stone-200 dark:border-slate-700 max-h-96">
                               <img
                                 src={post.imageUrl}
                                 alt={post.locationTag || post.authorName}
@@ -649,36 +1081,98 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                             </div>
                           )}
 
-                          {/* Actions Footer */}
-                          <div className="pt-3 border-t border-stone-100 flex items-center gap-4 text-xs font-semibold text-stone-600">
-                            <button
-                              onClick={() => handleToggleLike(post.id)}
-                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-colors ${
-                                isLiked
-                                  ? 'bg-[#FDF2F4] text-[#C8102E]'
-                                  : 'hover:bg-stone-100 text-stone-600'
-                              }`}
-                            >
-                              <Heart className={`w-4 h-4 ${isLiked ? 'fill-[#C8102E]' : ''}`} />
-                              <span>{post.likesCount}</span>
-                            </button>
+                          {post.videoUrl && (
+                            ytEmbed ? (
+                              <div className="rounded-2xl overflow-hidden border border-stone-200 dark:border-slate-700 aspect-video bg-black">
+                                <iframe
+                                  src={ytEmbed}
+                                  title={post.authorName}
+                                  className="w-full h-full"
+                                  allowFullScreen
+                                  sandbox="allow-scripts allow-same-origin allow-presentation"
+                                />
+                              </div>
+                            ) : post.videoUrl.startsWith('https://') &&
+                              /\.(mp4|webm)(\?|$)/i.test(post.videoUrl) ? (
+                              <video
+                                controls
+                                playsInline
+                                preload="metadata"
+                                src={post.videoUrl}
+                                className="w-full max-h-80 rounded-2xl bg-black"
+                              />
+                            ) : (
+                              <a
+                                href={post.videoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C8102E] dark:text-[#E6C567] underline"
+                              >
+                                <VideoIcon className="w-3.5 h-3.5" />
+                                <span>{language === 'ar' ? 'مشاهدة الفيديو المرفق' : 'Watch attached video'}</span>
+                              </a>
+                            )
+                          )}
 
-                            <button
-                              onClick={() => handleOpenComments(post.id)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-stone-100 transition-colors"
-                            >
-                              <MessageSquare className="w-4 h-4" />
-                              <span>
-                                {post.commentsCount} {language === 'ar' ? 'تعليق' : 'Comments'}
-                              </span>
-                            </button>
+                          {/* Actions Footer */}
+                          <div className="pt-3 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between flex-wrap gap-2 text-xs font-semibold text-stone-600 dark:text-slate-300">
+                            <div className="flex items-center gap-2 sm:gap-3">
+                              <button
+                                onClick={() => handleToggleLike(post)}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-colors ${
+                                  isLiked
+                                    ? 'bg-[#FDF2F4] dark:bg-rose-950/60 text-[#C8102E]'
+                                    : 'hover:bg-stone-100 dark:hover:bg-slate-800'
+                                }`}
+                              >
+                                <Heart className={`w-4 h-4 ${isLiked ? 'fill-[#C8102E]' : ''}`} />
+                                <span>{post.likesCount}</span>
+                              </button>
+
+                              <button
+                                onClick={() => handleOpenComments(post.id)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors"
+                              >
+                                <MessageSquare className="w-4 h-4" />
+                                <span>
+                                  {post.commentsCount} {language === 'ar' ? 'تعليق' : 'Comments'}
+                                </span>
+                              </button>
+
+                              <button
+                                onClick={() => handleToggleSavePost(post)}
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-colors ${
+                                  isSaved
+                                    ? 'bg-amber-50 dark:bg-amber-950/50 text-[#C9A227]'
+                                    : 'hover:bg-stone-100 dark:hover:bg-slate-800'
+                                }`}
+                              >
+                                <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#C9A227]' : ''}`} />
+                                <span>{language === 'ar' ? (isSaved ? 'محفوظ' : 'حفظ') : isSaved ? 'Saved' : 'Save'}</span>
+                              </button>
+                            </div>
+
+                            {onShare && (
+                              <button
+                                onClick={() =>
+                                  onShare(
+                                    `${post.authorName} · Discover Bahrain`,
+                                    post.content.slice(0, 140)
+                                  )
+                                }
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-stone-100 dark:hover:bg-slate-800"
+                              >
+                                <Share2 className="w-3.5 h-3.5" />
+                                <span>{language === 'ar' ? 'مشاركة' : 'Share'}</span>
+                              </button>
+                            )}
                           </div>
 
                           {/* Comments Drawer */}
                           {openCommentsPostId === post.id && (
-                            <div className="pt-3 border-t border-stone-100 space-y-3 bg-stone-50/70 p-4 rounded-2xl">
+                            <div className="pt-3 border-t border-stone-100 dark:border-slate-800 space-y-3 bg-stone-50/70 dark:bg-[#091730] p-4 rounded-2xl">
                               {postComments.length === 0 ? (
-                                <p className="text-xs text-stone-500">
+                                <p className="text-xs text-stone-500 dark:text-slate-400">
                                   {language === 'ar'
                                     ? 'لا توجد تعليقات بعد. أضف أول تعليق!'
                                     : 'No comments yet. Start the conversation!'}
@@ -686,9 +1180,14 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                               ) : (
                                 <div className="space-y-2.5 max-h-60 overflow-y-auto">
                                   {postComments.map((c) => (
-                                    <div key={c.id} className="bg-white p-3 rounded-xl border border-stone-200/80 text-xs">
-                                      <div className="font-bold text-stone-900 mb-0.5">{c.authorName}</div>
-                                      <p className="text-stone-700">{c.content}</p>
+                                    <div
+                                      key={c.id}
+                                      className="bg-white dark:bg-[#0D1E3A] p-3 rounded-xl border border-stone-200/80 dark:border-slate-700 text-xs"
+                                    >
+                                      <div className="font-bold text-stone-900 dark:text-white mb-0.5">
+                                        {c.authorName}
+                                      </div>
+                                      <p className="text-stone-700 dark:text-slate-200">{c.content}</p>
                                     </div>
                                   ))}
                                 </div>
@@ -703,12 +1202,12 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                                   placeholder={
                                     language === 'ar' ? 'اكتب تعليقك هنا...' : 'Write a comment...'
                                   }
-                                  className="flex-1 px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#C8102E]"
+                                  className="flex-1 px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#0D1E3A] text-xs text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#C8102E]"
                                 />
                                 <button
                                   type="button"
-                                  onClick={() => handleAddComment(post.id)}
-                                  className="px-4 py-2 rounded-xl bg-stone-900 hover:bg-[#C8102E] text-white text-xs font-bold"
+                                  onClick={() => handleAddComment(post)}
+                                  className="px-4 py-2 rounded-xl bg-[#0B1D3A] dark:bg-[#C8102E] text-white text-xs font-bold"
                                 >
                                   {language === 'ar' ? 'إرسال' : 'Reply'}
                                 </button>
@@ -725,7 +1224,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
               /* Members Directory View */
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {filteredMembers.length === 0 ? (
-                  <div className="col-span-full bg-white rounded-3xl p-8 text-center border border-stone-200 text-sm text-stone-500">
+                  <div className="col-span-full bg-white dark:bg-[#0D1E3A] rounded-3xl p-8 text-center border border-stone-200 dark:border-slate-800 text-sm text-stone-500 dark:text-slate-400">
                     {language === 'ar' ? 'لا يوجد أعضاء مطابقون لبحثك.' : 'No members match your search.'}
                   </div>
                 ) : (
@@ -735,7 +1234,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                     return (
                       <div
                         key={member.uid}
-                        className="bg-white rounded-2xl p-4 border border-stone-200 flex items-center justify-between gap-3"
+                        className="bg-white dark:bg-[#0D1E3A] rounded-2xl p-4 border border-stone-200 dark:border-slate-800 flex items-center justify-between gap-3"
                       >
                         <button
                           onClick={() => setInspectedUser(member)}
@@ -754,40 +1253,60 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                             </div>
                           )}
                           <div className="min-w-0">
-                            <div className="font-bold text-sm text-stone-900 truncate">
-                              {member.displayName}
+                            <div className="font-bold text-sm text-stone-900 dark:text-white truncate flex items-center gap-1">
+                              <span>{member.displayName}</span>
+                              {member.isVerified && <CheckCircle2 className="w-3.5 h-3.5 text-sky-500 shrink-0" />}
+                              {member.accountVisibility === 'private' && (
+                                <Lock className="w-3 h-3 text-stone-400 shrink-0" />
+                              )}
                             </div>
-                            <div className="text-xs text-stone-500 truncate">@{member.handle}</div>
+                            <div className="text-xs text-stone-500 dark:text-slate-400 truncate">
+                              @{member.handle}
+                            </div>
                             <div className="text-[11px] text-stone-400">
                               {member.followersCount} {language === 'ar' ? 'متابع' : 'followers'}
                             </div>
                           </div>
                         </button>
 
-                        {!isMe && user && member.allowFollows !== false && (
-                          <button
-                            onClick={() => handleToggleFollow(member.uid)}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1 ${
-                              isFollowing
-                                ? 'bg-stone-200 text-stone-800'
-                                : 'bg-[#C8102E] text-white hover:bg-[#A50D25]'
-                            }`}
-                          >
-                            {isFollowing ? (
-                              <UserCheck className="w-3.5 h-3.5" />
-                            ) : (
-                              <UserPlus className="w-3.5 h-3.5" />
+                        {!isMe && user && (
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              onClick={() => {
+                                setDmRecipient(member);
+                                setActiveView('messages');
+                              }}
+                              className="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200 hover:bg-[#0B1D3A] hover:text-white"
+                              title={language === 'ar' ? 'رسالة خاصة' : 'Message'}
+                            >
+                              <MessageCircle className="w-3.5 h-3.5" />
+                            </button>
+                            {member.allowFollows !== false && (
+                              <button
+                                onClick={() => handleToggleFollow(member.uid)}
+                                className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 ${
+                                  isFollowing
+                                    ? 'bg-stone-200 dark:bg-slate-700 text-stone-800 dark:text-white'
+                                    : 'bg-[#C8102E] text-white hover:bg-[#A50D25]'
+                                }`}
+                              >
+                                {isFollowing ? (
+                                  <UserCheck className="w-3.5 h-3.5" />
+                                ) : (
+                                  <UserPlus className="w-3.5 h-3.5" />
+                                )}
+                                <span>
+                                  {isFollowing
+                                    ? language === 'ar'
+                                      ? 'يتابع'
+                                      : 'Following'
+                                    : language === 'ar'
+                                      ? 'متابعة'
+                                      : 'Follow'}
+                                </span>
+                              </button>
                             )}
-                            <span>
-                              {isFollowing
-                                ? language === 'ar'
-                                  ? 'يتابع'
-                                  : 'Following'
-                                : language === 'ar'
-                                  ? 'متابعة'
-                                  : 'Follow'}
-                            </span>
-                          </button>
+                          </div>
                         )}
                       </div>
                     );
@@ -798,6 +1317,243 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
           </div>
         </div>
       </div>
+
+      {/* Add 24h Story Modal */}
+      {storyComposerOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
+          onClick={() => setStoryComposerOpen(false)}
+        >
+          <form
+            onSubmit={handleCreateStory}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-base text-stone-900 dark:text-white">
+                {language === 'ar' ? 'إضافة قصة (24 ساعة)' : 'Share 24h Story'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setStoryComposerOpen(false)}
+                className="p-1.5 rounded-full bg-stone-100 dark:bg-slate-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <textarea
+              required
+              maxLength={300}
+              rows={3}
+              value={storyCaption}
+              onChange={(e) => setStoryCaption(e.target.value)}
+              placeholder={language === 'ar' ? 'نص القصة القصيرة...' : 'Your story caption...'}
+              className="w-full p-3 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
+            />
+            <input
+              type="url"
+              maxLength={500}
+              value={storyImageUrl}
+              onChange={(e) => setStoryImageUrl(e.target.value)}
+              placeholder={language === 'ar' ? 'رابط صورة اختياري HTTPS' : 'Optional HTTPS image URL'}
+              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              dir="ltr"
+            />
+            <div className="flex items-center gap-2 text-xs">
+              <span className="font-bold text-stone-700 dark:text-slate-300">
+                {language === 'ar' ? 'اللون:' : 'Theme:'}
+              </span>
+              {(['navy', 'red', 'gold'] as const).map((th) => (
+                <button
+                  key={th}
+                  type="button"
+                  onClick={() => setStoryTheme(th)}
+                  className={`px-3 py-1 rounded-lg font-bold capitalize border ${
+                    storyTheme === th
+                      ? 'bg-[#0B1D3A] text-white border-[#C9A227]'
+                      : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-300 border-transparent'
+                  }`}
+                >
+                  {th}
+                </button>
+              ))}
+            </div>
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-xl bg-[#C8102E] text-white font-bold text-sm"
+            >
+              {language === 'ar' ? 'نشر القصة' : 'Publish Story'}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Story Viewer Modal */}
+      {viewingStory && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+          onClick={() => setViewingStory(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`max-w-md w-full rounded-3xl p-6 text-white bg-gradient-to-br ${storyGradient(
+              viewingStory.accentTheme
+            )} shadow-2xl space-y-4`}
+          >
+            <div className="flex items-center justify-between">
+              <div className="font-bold text-sm">{viewingStory.authorName}</div>
+              <div className="flex items-center gap-2">
+                {user?.uid === viewingStory.authorId && (
+                  <button
+                    onClick={async () => {
+                      await firestoreService.deleteStory(viewingStory.id);
+                      setViewingStory(null);
+                      await loadCommunityData();
+                    }}
+                    className="p-1.5 rounded-full bg-white/15 hover:bg-rose-600"
+                    title="Delete Story"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+                <button
+                  onClick={() => setViewingStory(null)}
+                  className="p-1.5 rounded-full bg-white/15 hover:bg-white/25"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            {viewingStory.imageUrl && (
+              <img
+                src={viewingStory.imageUrl}
+                alt={viewingStory.authorName}
+                className="w-full max-h-72 object-cover rounded-2xl"
+                referrerPolicy="no-referrer"
+              />
+            )}
+            <p className="text-base font-semibold leading-relaxed">{viewingStory.caption}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Create Social Group / Business Page Modal */}
+      {groupModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
+          onClick={() => setGroupModalOpen(false)}
+        >
+          <form
+            onSubmit={handleCreateGroup}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-base text-stone-900 dark:text-white">
+                {language === 'ar' ? 'إنشاء مجموعة أو صفحة أعمال' : 'Create Group or Business Page'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setGroupModalOpen(false)}
+                className="p-1.5 rounded-full bg-stone-100 dark:bg-slate-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <select
+              value={groupType}
+              onChange={(e) => setGroupType(e.target.value as 'community' | 'business_page')}
+              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs font-bold text-stone-900 dark:text-white"
+            >
+              <option value="community">
+                {language === 'ar' ? 'مجموعة مجتمعية' : 'Community Group'}
+              </option>
+              <option value="business_page">
+                {language === 'ar' ? 'صفحة أعمال' : 'Business Page'}
+              </option>
+            </select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                required
+                minLength={2}
+                maxLength={100}
+                value={groupNameAr}
+                onChange={(e) => setGroupNameAr(e.target.value)}
+                placeholder={language === 'ar' ? 'الاسم بالعربية' : 'Arabic Name'}
+                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              />
+              <input
+                type="text"
+                required
+                minLength={2}
+                maxLength={100}
+                value={groupNameEn}
+                onChange={(e) => setGroupNameEn(e.target.value)}
+                placeholder="English Name"
+                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                dir="ltr"
+              />
+            </div>
+            <textarea
+              required
+              minLength={5}
+              maxLength={600}
+              rows={2}
+              value={groupDescAr}
+              onChange={(e) => setGroupDescAr(e.target.value)}
+              placeholder={language === 'ar' ? 'الوصف بالعربية (5 أحرف فأكثر)' : 'Arabic description'}
+              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+            />
+            <textarea
+              required
+              minLength={5}
+              maxLength={600}
+              rows={2}
+              value={groupDescEn}
+              onChange={(e) => setGroupDescEn(e.target.value)}
+              placeholder="English description (min 5 chars)"
+              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              dir="ltr"
+            />
+            <div className="grid grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                required
+                minLength={2}
+                maxLength={60}
+                value={groupCat}
+                onChange={(e) => setGroupCat(e.target.value)}
+                placeholder="Category"
+                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              />
+              <input
+                type="text"
+                maxLength={60}
+                value={groupCity}
+                onChange={(e) => setGroupCity(e.target.value)}
+                placeholder="City"
+                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              />
+            </div>
+            <input
+              type="url"
+              maxLength={400}
+              value={groupWeb}
+              onChange={(e) => setGroupWeb(e.target.value)}
+              placeholder="Website URL (optional)"
+              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              dir="ltr"
+            />
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-xl bg-[#C8102E] text-white font-bold text-sm"
+            >
+              {language === 'ar' ? 'إنشاء ونشر' : 'Create & Publish'}
+            </button>
+          </form>
+        </div>
+      )}
 
       {/* Inspect Another Member Modal */}
       {inspectedUser && (
@@ -814,6 +1570,11 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
             setInspectedUser(null);
             setReportTarget({ type: 'user', id: uid, authorId: uid });
           }}
+          onStartDirectMessage={(target) => {
+            setInspectedUser(null);
+            setDmRecipient(target);
+            setActiveView('messages');
+          }}
         />
       )}
 
@@ -826,16 +1587,16 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
           <form
             onSubmit={handleSubmitReport}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4"
+            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-base text-stone-900">
+              <h3 className="font-bold text-base text-stone-900 dark:text-white">
                 {language === 'ar' ? 'الإبلاغ عن مخالفة' : 'Submit Moderation Report'}
               </h3>
               <button
                 type="button"
                 onClick={() => setReportTarget(null)}
-                className="p-1.5 rounded-full bg-stone-100"
+                className="p-1.5 rounded-full bg-stone-100 dark:bg-slate-800"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -848,20 +1609,22 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
             ) : (
               <>
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
+                  <label className="block text-xs font-semibold text-stone-700 dark:text-slate-300 mb-1">
                     {language === 'ar' ? 'سبب البلاغ' : 'Reason'}
                   </label>
                   <select
                     value={reportReason}
                     onChange={(e) => setReportReason(e.target.value as typeof reportReason)}
-                    className="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                   >
                     <option value="privacy_doxxing">
                       {language === 'ar'
                         ? 'نشر بيانات اتصال خاصة دون موافقة'
                         : 'Sharing private contact info without consent'}
                     </option>
-                    <option value="spam">{language === 'ar' ? 'محتوى مزعج أو إعلاني' : 'Spam / Unsolicited ad'}</option>
+                    <option value="spam">
+                      {language === 'ar' ? 'محتوى مزعج أو إعلاني' : 'Spam / Unsolicited ad'}
+                    </option>
                     <option value="harassment">{language === 'ar' ? 'إساءة أو مضايقة' : 'Harassment'}</option>
                     <option value="misinformation">
                       {language === 'ar' ? 'معلومات مضللة' : 'Misinformation'}
@@ -871,7 +1634,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
+                  <label className="block text-xs font-semibold text-stone-700 dark:text-slate-300 mb-1">
                     {language === 'ar' ? 'تفاصيل إضافية (اختياري)' : 'Additional details (optional)'}
                   </label>
                   <textarea
@@ -879,7 +1642,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                     maxLength={600}
                     value={reportDetails}
                     onChange={(e) => setReportDetails(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                   />
                 </div>
 

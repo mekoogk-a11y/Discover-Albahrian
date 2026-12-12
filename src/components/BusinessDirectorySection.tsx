@@ -115,7 +115,7 @@ export const BusinessDirectorySection: React.FC<BusinessDirectorySectionProps> =
   };
 
   return (
-    <section id="directory" className="py-16 bg-white border-b border-stone-200/80">
+    <section id="directory" className="py-16 bg-white dark:bg-[#0B1D3A] border-b border-stone-200/80 dark:border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
@@ -123,12 +123,12 @@ export const BusinessDirectorySection: React.FC<BusinessDirectorySectionProps> =
               <Building2 className="w-4 h-4" />
               <span>{language === 'ar' ? 'الدليل التجاري والسياحي المعتمد' : 'Verified Commercial Directory'}</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-bold font-display text-stone-900 tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold font-display text-stone-900 dark:text-white tracking-tight">
               {language === 'ar'
                 ? 'دليل الشركات والمنشآت السياحية في البحرين'
                 : 'Bahrain Verified Business & Tourism Directory'}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-stone-600 max-w-2xl">
+            <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 max-w-2xl">
               {language === 'ar'
                 ? 'كل منشأة جديدة تمر بمراجعة واعتماد الإدارة قبل النشر لضمان دقة البيانات وعدم وجود أي معلومات غير موثقة.'
                 : 'Every business listing undergoes administrative verification before publication. Only verified contact and location records are displayed.'}
@@ -145,9 +145,9 @@ export const BusinessDirectorySection: React.FC<BusinessDirectorySectionProps> =
             </button>
             <button
               onClick={onOpenAdvertise}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-bold transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B1D3A] dark:bg-[#13294B] border border-[#D4AF37]/40 hover:bg-[#13294B] text-white text-xs sm:text-sm font-bold transition-colors"
             >
-              <Megaphone className="w-4 h-4 text-amber-300" />
+              <Megaphone className="w-4 h-4 text-[#D4AF37]" />
               <span>{language === 'ar' ? 'Advertise With Us / أعلن معنا' : 'Advertise With Us'}</span>
             </button>
           </div>
@@ -162,7 +162,7 @@ export const BusinessDirectorySection: React.FC<BusinessDirectorySectionProps> =
               className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
                 activeCategory === cat.id
                   ? 'bg-[#C8102E] text-white'
-                  : 'bg-stone-50 border border-stone-200 text-stone-700 hover:bg-stone-100'
+                  : 'bg-stone-50 dark:bg-[#13294B] border border-stone-200 dark:border-white/10 text-stone-700 dark:text-slate-200 hover:bg-stone-100'
               }`}
             >
               {cat.icon}
@@ -173,13 +173,13 @@ export const BusinessDirectorySection: React.FC<BusinessDirectorySectionProps> =
 
         {/* Listings Grid */}
         {filtered.length === 0 ? (
-          <div className="bg-[#FAF8F5] rounded-3xl p-10 text-center border border-stone-200 space-y-3">
-            <p className="text-base font-bold text-stone-900">
+          <div className="bg-[#FAF8F5] dark:bg-[#13294B] rounded-3xl p-10 text-center border border-stone-200 dark:border-white/10 space-y-3">
+            <p className="text-base font-bold text-stone-900 dark:text-white">
               {language === 'ar'
                 ? 'لا توجد منشآت معتمدة منشورة في هذا التصنيف حتى الآن.'
                 : 'No admin-verified businesses published in this category yet.'}
             </p>
-            <p className="text-xs text-stone-600 max-w-lg mx-auto">
+            <p className="text-xs text-stone-600 dark:text-slate-300 max-w-lg mx-auto">
               {language === 'ar'
                 ? 'نلتزم بعرض المنشآت التي تم التحقق من بياناتها فعلياً فقط. إذا كنت تمثل شركة في هذا القطاع يمكنك إرسال طلب الإدراج للمراجعة.'
                 : 'We only publish real businesses after administrative verification. Submit your verified business details for review.'}
@@ -200,10 +200,10 @@ export const BusinessDirectorySection: React.FC<BusinessDirectorySectionProps> =
               return (
                 <article
                   key={item.id}
-                  className="bg-[#FAF8F5] rounded-3xl border border-stone-200 overflow-hidden flex flex-col justify-between hover:shadow-lg transition-shadow"
+                  className="bg-[#FAF8F5] dark:bg-[#13294B] rounded-3xl border border-stone-200 dark:border-white/10 overflow-hidden flex flex-col justify-between hover:shadow-lg transition-shadow"
                 >
                   <div>
-                    <div className="relative aspect-16/9 bg-stone-200 overflow-hidden">
+                    <div className="relative aspect-16/9 bg-stone-200 dark:bg-[#071327] overflow-hidden">
                       {item.imageUrl ? (
                         <img
                           src={item.imageUrl}
@@ -213,12 +213,12 @@ export const BusinessDirectorySection: React.FC<BusinessDirectorySectionProps> =
                           referrerPolicy="no-referrer"
                         />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-stone-800 to-stone-900 flex items-center justify-center text-white/80">
+                        <div className="w-full h-full bg-gradient-to-br from-[#0B1D3A] to-[#13294B] flex items-center justify-center text-white/80">
                           <Building2 className="w-10 h-10" />
                         </div>
                       )}
                       {item.isFeatured && (
-                        <span className="absolute top-3 start-3 px-2.5 py-1 rounded-lg bg-amber-400 text-stone-950 text-[11px] font-bold">
+                        <span className="absolute top-3 start-3 px-2.5 py-1 rounded-lg bg-[#D4AF37] text-[#0B1D3A] text-[11px] font-bold">
                           {language === 'ar' ? 'إعلان مميز' : 'Featured'}
                         </span>
                       )}
@@ -229,24 +229,24 @@ export const BusinessDirectorySection: React.FC<BusinessDirectorySectionProps> =
                     </div>
 
                     <div className="p-5 space-y-2.5">
-                      <span className="text-[11px] font-bold text-[#C8102E]">
+                      <span className="text-[11px] font-bold text-[#C8102E] dark:text-[#D4AF37]">
                         {getCategoryName(item.category)}
                       </span>
-                      <h3 className="text-lg font-bold font-display text-stone-900 leading-snug">
+                      <h3 className="text-lg font-bold font-display text-stone-900 dark:text-white leading-snug">
                         {title}
                       </h3>
-                      <p className="text-xs text-stone-600 line-clamp-3 leading-relaxed">{desc}</p>
+                      <p className="text-xs text-stone-600 dark:text-slate-300 line-clamp-3 leading-relaxed">{desc}</p>
                     </div>
                   </div>
 
-                  <div className="px-5 pb-5 pt-3 border-t border-stone-200/70 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1 text-xs text-stone-500 truncate">
+                  <div className="px-5 pb-5 pt-3 border-t border-stone-200/70 dark:border-white/10 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1 text-xs text-stone-500 dark:text-slate-300 truncate">
                       <MapPin className="w-3.5 h-3.5 text-[#C8102E] shrink-0" />
                       <span className="truncate">{city}</span>
                     </div>
                     <button
                       onClick={() => setSelectedListing(item)}
-                      className="px-3.5 py-1.5 rounded-xl bg-stone-900 hover:bg-[#C8102E] text-white text-xs font-bold transition-colors shrink-0"
+                      className="px-3.5 py-1.5 rounded-xl bg-[#0B1D3A] hover:bg-[#C8102E] text-white text-xs font-bold transition-colors shrink-0"
                     >
                       {language === 'ar' ? 'صفحة المنشأة' : 'View Profile'}
                     </button>
@@ -265,7 +265,7 @@ export const BusinessDirectorySection: React.FC<BusinessDirectorySectionProps> =
           onClick={() => setSelectedListing(null)}
         >
           <div
-            className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-stone-200 my-auto"
+            className="bg-white dark:bg-[#0D2142] rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-stone-200 dark:border-white/10 my-auto text-stone-900 dark:text-white"
             onClick={(e) => e.stopPropagation()}
           >
             {selectedListing.imageUrl && (

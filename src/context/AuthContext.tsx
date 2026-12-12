@@ -42,6 +42,8 @@ interface AuthContextValue {
     city?: string;
     showCity?: boolean;
     allowFollows?: boolean;
+    accountVisibility?: 'public' | 'private';
+    accountType?: 'personal' | 'business';
     preferredLanguage?: 'ar' | 'en';
   }) => Promise<void>;
   getIdToken: () => Promise<string | null>;
@@ -256,6 +258,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     city?: string;
     showCity?: boolean;
     allowFollows?: boolean;
+    accountVisibility?: 'public' | 'private';
+    accountType?: 'personal' | 'business';
     preferredLanguage?: 'ar' | 'en';
   }) => {
     if (!auth.currentUser) throw new Error('Not authenticated');
@@ -273,6 +277,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         city: (updates.city || '').trim().slice(0, 60),
         showCity: updates.showCity ?? true,
         allowFollows: updates.allowFollows ?? true,
+        accountVisibility: updates.accountVisibility === 'private' ? 'private' : 'public',
+        accountType: updates.accountType === 'business' ? 'business' : 'personal',
         updatedAt: serverTimestamp()
       };
       if (updates.photoURL !== undefined) {

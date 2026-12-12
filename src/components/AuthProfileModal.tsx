@@ -12,7 +12,8 @@ import {
   Flag,
   MapPin,
   AlertCircle,
-  CheckCircle2
+  CheckCircle2,
+  MessageCircle
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -28,6 +29,7 @@ interface AuthProfileModalProps {
   onToggleFollow?: (uid: string) => Promise<void>;
   onToggleBlock?: (uid: string) => Promise<void>;
   onReportUser?: (uid: string) => void;
+  onStartDirectMessage?: (profile: UserPublicProfile) => void;
 }
 
 export const AuthProfileModal: React.FC<AuthProfileModalProps> = ({
@@ -39,7 +41,8 @@ export const AuthProfileModal: React.FC<AuthProfileModalProps> = ({
   isBlockedInspected = false,
   onToggleFollow,
   onToggleBlock,
-  onReportUser
+  onReportUser,
+  onStartDirectMessage
 }) => {
   const { language, setLanguage } = useLanguage();
   const {
@@ -69,6 +72,8 @@ export const AuthProfileModal: React.FC<AuthProfileModalProps> = ({
   const [city, setCity] = useState('');
   const [showCity, setShowCity] = useState(true);
   const [allowFollows, setAllowFollows] = useState(true);
+  const [accountVisibility, setAccountVisibility] = useState<'public' | 'private'>('public');
+  const [accountType, setAccountType] = useState<'personal' | 'business'>('personal');
   const [prefLang, setPrefLang] = useState<'ar' | 'en'>(language);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -83,6 +88,8 @@ export const AuthProfileModal: React.FC<AuthProfileModalProps> = ({
       setCity(profile.city || '');
       setShowCity(profile.showCity ?? true);
       setAllowFollows(profile.allowFollows ?? true);
+      setAccountVisibility(profile.accountVisibility === 'private' ? 'private' : 'public');
+      setAccountType(profile.accountType === 'business' ? 'business' : 'personal');
     }
   }, [profile]);
 
@@ -116,6 +123,8 @@ export const AuthProfileModal: React.FC<AuthProfileModalProps> = ({
         city,
         showCity,
         allowFollows,
+        accountVisibility,
+        accountType,
         preferredLanguage: prefLang
       });
       setLanguage(prefLang);
@@ -243,6 +252,16 @@ export const AuthProfileModal: React.FC<AuthProfileModalProps> = ({
                           ? 'متابعة العضو'
                           : 'Follow'}
                     </span>
+                  </button>
+                )}
+
+                {onStartDirectMessage && (
+                  <button
+                    onClick={() => onStartDirectMessage(inspectingProfile)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#0B1D3A] hover:bg-[#122B54] text-white"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>{language === 'ar' ? 'رسالة خاصة' : 'Message'}</span>
                   </button>
                 )}
 
@@ -425,8 +444,14 @@ export const AuthProfileModal: React.FC<AuthProfileModalProps> = ({
                   </div>
                 )}
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-bold text-sm text-stone-900">{profile.displayName}</span>
+                    {profile.isVerified && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">
+                        <CheckCircle2 className="w-3 h-3" />
+                        <span>{language === 'ar' ? 'موثق' : 'Verified'}</span>
+                      </span>
+                    )}
                     {isAdmin && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">
                         <Shield className="w-3 h-3" />
@@ -541,11 +566,35 @@ export const AuthProfileModal: React.FC<AuthProfileModalProps> = ({
               </div>
             </div>
 
-            {/* Privacy Settings */}
+            {/* Privacy & Account Settings */}
             <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5">
               <div className="flex items-center gap-1.5 text-xs font-bold text-stone-800">
                 <Lock className="w-3.5 h-3.5 text-[#C8102E]" />
-                <span>{language === 'ar' ? 'إعدادات الخصوصية' : 'Privacy Settings'}</span>
+                <span>{language === 'ar' ? 'الخصوصية ونوع الحساب' : 'Privacy & Account Type'}</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="flex items-center justify-between text-xs text-stone-700 bg-white px-2.5 py-2 rounded-xl border border-stone-200">
+                  <span>{language === 'ar' ? 'ظهور الملف' : 'Profile Visibility'}</span>
+                  <select
+                    value={accountVisibility}
+                    onChange={(e) => setAccountVisibility(e.target.value as 'public' | 'private')}
+                    className="px-2 py-1 rounded-lg border border-stone-200 bg-white text-xs font-semibold"
+                  >
+                    <option value="public">{language === 'ar' ? 'عام' : 'Public'}</option>
+                    <option value="private">{language === 'ar' ? 'خاص' : 'Private'}</option>
+                  </select>
+                </div>
+                <div className="flex items-center justify-between text-xs text-stone-700 bg-white px-2.5 py-2 rounded-xl border border-stone-200">
+                  <span>{language === 'ar' ? 'نوع الحساب' : 'Account Type'}</span>
+                  <select
+                    value={accountType}
+                    onChange={(e) => setAccountType(e.target.value as 'personal' | 'business')}
+                    className="px-2 py-1 rounded-lg border border-stone-200 bg-white text-xs font-semibold"
+                  >
+                    <option value="personal">{language === 'ar' ? 'شخصي' : 'Personal'}</option>
+                    <option value="business">{language === 'ar' ? 'تجاري / أعمال' : 'Business'}</option>
+                  </select>
+                </div>
               </div>
               <label className="flex items-center justify-between text-xs text-stone-700 cursor-pointer">
                 <span>{language === 'ar' ? 'إظهار المدينة في الملف العام' : 'Show city on public profile'}</span>

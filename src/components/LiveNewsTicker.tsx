@@ -291,7 +291,10 @@ export const LiveNewsTicker: React.FC<LiveNewsTickerProps> = ({
               <div
                 className="flex w-max items-center gap-6 hover:[animation-play-state:paused]"
                 style={{
-                  animation: `${dir === 'rtl' ? 'ticker-marquee-rtl' : 'ticker-marquee-ltr'} ${Math.max(28, filteredItems.length * 10)}s linear infinite`,
+                  animationName: dir === 'rtl' ? 'ticker-marquee-rtl' : 'ticker-marquee-ltr',
+                  animationDuration: `${Math.max(28, filteredItems.length * 10)}s`,
+                  animationTimingFunction: 'linear',
+                  animationIterationCount: 'infinite',
                   animationPlayState: isPaused ? 'paused' : 'running'
                 }}
               >

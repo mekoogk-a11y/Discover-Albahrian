@@ -16,7 +16,7 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
-    // Phase 3: Primitive Helpers (Evaluation Order: Auth -> Static -> DB Reads)
+    // Primitive Helpers (Evaluation Order: Auth -> Static -> DB Reads)
     // -------------------------------------------------------------------------
     function incoming() {
       return request.resource.data;
@@ -50,6 +50,10 @@ service cloud.firestore {
       return !(key in data) || data[key] is bool;
     }
 
+    function isOptionalInt(data, key, minVal) {
+      return !(key in data) || (data[key] is int && data[key] >= minVal);
+    }
+
     function isBootstrappedAdmin() {
       return isVerified() && request.auth.token.email == 'mekoogk@gmail.com';
     }
@@ -67,13 +71,14 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
-    // Pillar 2: Validation Blueprints (Verbatim firebase-blueprint.json bounds)
+    // Validation Blueprints (Verbatim firebase-blueprint.json bounds)
     // -------------------------------------------------------------------------
     function isValidAdminUser(data) {
       return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
-        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
         isValidId(data.uid) &&
         data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        (!( 'role' in data ) || (data.role is string && data.role.size() <= 32 && data.role in ['super_admin', 'moderator', 'editor'])) &&
         data.createdAt is timestamp;
     }
 
@@ -84,8 +89,8 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'uid', 'displayName', 'handle', 'bio', 'photoURL', 'city',
-          'showCity', 'allowFollows', 'isSuspended',
-          'followersCount', 'followingCount', 'postsCount', 'createdAt', 'updatedAt'
+          'showCity', 'allowFollows', 'accountVisibility', 'accountType', 'isVerified',
+          'isSuspended', 'followersCount', 'followingCount', 'postsCount', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.uid) &&
         data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 60 &&
@@ -96,6 +101,9 @@ service cloud.firestore {
         isOptionalString(data, 'city', 60) &&
         isOptionalBool(data, 'showCity') &&
         isOptionalBool(data, 'allowFollows') &&
+        (!('accountVisibility' in data) || (data.accountVisibility is string && data.accountVisibility.size() <= 20 && data.accountVisibility in ['public', 'private'])) &&
+        (!('accountType' in data) || (data.accountType is string && data.accountType.size() <= 20 && data.accountType in ['personal', 'business', 'official'])) &&
+        isOptionalBool(data, 'isVerified') &&
         data.isSuspended is bool &&
         data.followersCount is int && data.followersCount >= 0 &&
         data.followingCount is int && data.followingCount >= 0 &&
@@ -109,6 +117,7 @@ service cloud.firestore {
         data.keys().hasOnly(['uid', 'email', 'preferredLanguage', 'updatedAt']) &&
         isValidId(data.uid) &&
         data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.preferredLanguage is string && data.preferredLanguage.size() == 2 &&
         data.preferredLanguage in ['ar', 'en'] &&
         data.updatedAt is timestamp;
     }
@@ -127,6 +136,30 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidSavedPost(data) {
+      return data.keys().hasAll(['postId', 'authorId', 'createdAt']) &&
+        data.keys().hasOnly(['postId', 'authorId', 'createdAt']) &&
+        isValidId(data.postId) &&
+        isValidId(data.authorId) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUserNotification(data) {
+      return data.keys().hasAll(['recipientUid', 'actorUid', 'actorName', 'type', 'titleAr', 'titleEn', 'isRead', 'createdAt']) &&
+        data.keys().hasOnly(['recipientUid', 'actorUid', 'actorName', 'type', 'titleAr', 'titleEn', 'targetSection', 'targetId', 'isRead', 'createdAt']) &&
+        isValidId(data.recipientUid) &&
+        isValidId(data.actorUid) &&
+        data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 80 &&
+        data.type is string && data.type.size() <= 24 &&
+        data.type in ['like', 'comment', 'follow', 'message', 'system', 'application', 'inquiry'] &&
+        data.titleAr is string && data.titleAr.size() >= 2 && data.titleAr.size() <= 180 &&
+        data.titleEn is string && data.titleEn.size() >= 2 && data.titleEn.size() <= 180 &&
+        isOptionalString(data, 'targetSection', 80) &&
+        isOptionalString(data, 'targetId', 128) &&
+        data.isRead is bool &&
+        data.createdAt is timestamp;
+    }
+
     function isValidCommunityPost(data) {
       return data.keys().hasAll([
           'authorId', 'authorName', 'authorHandle', 'content', 'category',
@@ -134,7 +167,7 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'authorId', 'authorName', 'authorHandle', 'authorPhotoURL',
-          'content', 'imageUrl', 'category', 'locationTag',
+          'content', 'imageUrl', 'videoUrl', 'category', 'locationTag',
           'likesCount', 'commentsCount', 'status', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.authorId) &&
@@ -143,10 +176,13 @@ service cloud.firestore {
         isOptionalString(data, 'authorPhotoURL', 500) &&
         data.content is string && data.content.size() >= 1 && data.content.size() <= 2000 &&
         isOptionalString(data, 'imageUrl', 500) &&
+        isOptionalString(data, 'videoUrl', 500) &&
+        data.category is string && data.category.size() <= 24 &&
         data.category in ['experience', 'photo', 'question', 'tip', 'event'] &&
         isOptionalString(data, 'locationTag', 80) &&
         data.likesCount is int && data.likesCount >= 0 &&
         data.commentsCount is int && data.commentsCount >= 0 &&
+        data.status is string && data.status.size() <= 20 &&
         data.status in ['published', 'pending', 'removed'] &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
@@ -167,7 +203,88 @@ service cloud.firestore {
         data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
         isOptionalString(data, 'authorPhotoURL', 500) &&
         data.content is string && data.content.size() >= 1 && data.content.size() <= 800 &&
+        data.status is string && data.status.size() <= 20 &&
         data.status in ['published', 'removed'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCommunityStory(data) {
+      return data.keys().hasAll(['authorId', 'authorName', 'caption', 'accentTheme', 'expiresAtMs', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['authorId', 'authorName', 'authorPhotoURL', 'caption', 'imageUrl', 'accentTheme', 'expiresAtMs', 'status', 'createdAt']) &&
+        isValidId(data.authorId) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+        isOptionalString(data, 'authorPhotoURL', 500) &&
+        data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 300 &&
+        isOptionalString(data, 'imageUrl', 500) &&
+        data.accentTheme is string && data.accentTheme.size() <= 16 &&
+        data.accentTheme in ['navy', 'red', 'gold'] &&
+        data.expiresAtMs is int && data.expiresAtMs > 0 &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['published', 'removed'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidDirectMessageThread(data) {
+      return data.keys().hasAll(['uidA', 'uidB', 'nameA', 'nameB', 'lastMessage', 'lastSenderId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uidA', 'uidB', 'nameA', 'nameB', 'lastMessage', 'lastSenderId', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uidA) &&
+        isValidId(data.uidB) &&
+        data.nameA is string && data.nameA.size() >= 1 && data.nameA.size() <= 60 &&
+        data.nameB is string && data.nameB.size() >= 1 && data.nameB.size() <= 60 &&
+        data.lastMessage is string && data.lastMessage.size() <= 500 &&
+        isValidId(data.lastSenderId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDirectMessage(data) {
+      return data.keys().hasAll(['threadId', 'senderId', 'senderName', 'text', 'createdAt']) &&
+        data.keys().hasOnly(['threadId', 'senderId', 'senderName', 'text', 'createdAt']) &&
+        isValidId(data.threadId) &&
+        isValidId(data.senderId) &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60 &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 1200 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSocialGroup(data) {
+      return data.keys().hasAll([
+          'creatorUid', 'creatorName', 'groupType', 'nameAr', 'nameEn',
+          'descriptionAr', 'descriptionEn', 'category', 'isVerified', 'membersCount', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'creatorUid', 'creatorName', 'groupType', 'nameAr', 'nameEn',
+          'descriptionAr', 'descriptionEn', 'category', 'city', 'imageUrl', 'websiteUrl',
+          'isVerified', 'membersCount', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.creatorUid) &&
+        data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 60 &&
+        data.groupType is string && data.groupType.size() <= 24 &&
+        data.groupType in ['community', 'business_page'] &&
+        data.nameAr is string && data.nameAr.size() >= 2 && data.nameAr.size() <= 100 &&
+        data.nameEn is string && data.nameEn.size() >= 2 && data.nameEn.size() <= 100 &&
+        data.descriptionAr is string && data.descriptionAr.size() >= 5 && data.descriptionAr.size() <= 600 &&
+        data.descriptionEn is string && data.descriptionEn.size() >= 5 && data.descriptionEn.size() <= 600 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+        isOptionalString(data, 'city', 60) &&
+        isOptionalString(data, 'imageUrl', 500) &&
+        isOptionalString(data, 'websiteUrl', 400) &&
+        data.isVerified is bool &&
+        data.membersCount is int && data.membersCount >= 0 &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['published', 'archived'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGroupMembership(data) {
+      return data.keys().hasAll(['groupId', 'uid', 'displayName', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['groupId', 'uid', 'displayName', 'role', 'createdAt']) &&
+        isValidId(data.groupId) &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        data.role is string && data.role.size() <= 16 &&
+        data.role in ['owner', 'member'] &&
         data.createdAt is timestamp;
     }
 
@@ -175,11 +292,14 @@ service cloud.firestore {
       return data.keys().hasAll(['reporterId', 'targetType', 'targetId', 'reason', 'status', 'createdAt', 'updatedAt']) &&
         data.keys().hasOnly(['reporterId', 'targetType', 'targetId', 'targetAuthorId', 'reason', 'details', 'status', 'createdAt', 'updatedAt']) &&
         isValidId(data.reporterId) &&
-        data.targetType in ['post', 'comment', 'user'] &&
+        data.targetType is string && data.targetType.size() <= 20 &&
+        data.targetType in ['post', 'comment', 'user', 'listing', 'story', 'group'] &&
         isValidId(data.targetId) &&
         isOptionalString(data, 'targetAuthorId', 128) &&
+        data.reason is string && data.reason.size() <= 32 &&
         data.reason in ['spam', 'privacy_doxxing', 'harassment', 'misinformation', 'other'] &&
         isOptionalString(data, 'details', 600) &&
+        data.status is string && data.status.size() <= 24 &&
         data.status in ['pending', 'reviewed', 'dismissed', 'action_taken'] &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
@@ -192,6 +312,7 @@ service cloud.firestore {
         data.nameEn is string && data.nameEn.size() >= 2 && data.nameEn.size() <= 100 &&
         data.url is string && data.url.size() >= 8 && data.url.size() <= 500 &&
         data.url.matches('^https://.*$') &&
+        data.category is string && data.category.size() <= 20 &&
         data.category in ['news', 'tourism', 'offers', 'events'] &&
         data.isActive is bool &&
         data.createdAt is timestamp &&
@@ -213,12 +334,14 @@ service cloud.firestore {
         data.titleEn is string && data.titleEn.size() >= 3 && data.titleEn.size() <= 200 &&
         data.summaryAr is string && data.summaryAr.size() >= 5 && data.summaryAr.size() <= 1200 &&
         data.summaryEn is string && data.summaryEn.size() >= 5 && data.summaryEn.size() <= 1200 &&
+        data.category is string && data.category.size() <= 20 &&
         data.category in ['news', 'tourism', 'offers', 'events'] &&
         data.sourceName is string && data.sourceName.size() >= 2 && data.sourceName.size() <= 120 &&
         data.sourceUrl is string && data.sourceUrl.size() >= 8 && data.sourceUrl.size() <= 600 &&
         data.sourceUrl.matches('^https://.*$') &&
         data.publishedDate is string && data.publishedDate.size() >= 4 && data.publishedDate.size() <= 80 &&
         isOptionalString(data, 'imageUrl', 500) &&
+        data.status is string && data.status.size() <= 20 &&
         data.status in ['pending', 'published', 'rejected'] &&
         data.showInTicker is bool &&
         data.createdBy is string && data.createdBy.size() <= 128 &&
@@ -239,6 +362,7 @@ service cloud.firestore {
         ]) &&
         data.advertiserUid is string && data.advertiserUid.size() <= 128 &&
         data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 120 &&
+        data.placement is string && data.placement.size() <= 32 &&
         data.placement in ['ticker_sponsored', 'homepage_banner', 'directory_featured', 'section_sponsor'] &&
         data.titleAr is string && data.titleAr.size() >= 3 && data.titleAr.size() <= 160 &&
         data.titleEn is string && data.titleEn.size() >= 3 && data.titleEn.size() <= 160 &&
@@ -247,6 +371,7 @@ service cloud.firestore {
         isOptionalString(data, 'targetUrl', 500) &&
         isOptionalString(data, 'targetSection', 80) &&
         data.isSponsored is bool &&
+        data.status is string && data.status.size() <= 20 &&
         data.status in ['pending', 'approved', 'rejected', 'paused'] &&
         data.clicksCount is int && data.clicksCount >= 0 &&
         data.impressionsCount is int && data.impressionsCount >= 0 &&
@@ -278,6 +403,7 @@ service cloud.firestore {
           'isFeatured', 'isVerified', 'status', 'createdAt', 'updatedAt'
         ]) &&
         data.ownerUid is string && data.ownerUid.size() <= 128 &&
+        data.category is string && data.category.size() <= 32 &&
         data.category in ['hotel', 'restaurant', 'tourism_company', 'car_rental', 'mall', 'tourist_service'] &&
         data.nameAr is string && data.nameAr.size() >= 2 && data.nameAr.size() <= 120 &&
         data.nameEn is string && data.nameEn.size() >= 2 && data.nameEn.size() <= 120 &&
@@ -294,6 +420,7 @@ service cloud.firestore {
         isOptionalString(data, 'imageUrl', 500) &&
         data.isFeatured is bool &&
         data.isVerified is bool &&
+        data.status is string && data.status.size() <= 20 &&
         data.status in ['published', 'archived'] &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
@@ -311,6 +438,7 @@ service cloud.firestore {
           'status', 'adminNotes', 'createdAt', 'updatedAt'
         ]) &&
         data.submitterUid is string && data.submitterUid.size() <= 128 &&
+        data.category is string && data.category.size() <= 32 &&
         data.category in ['hotel', 'restaurant', 'tourism_company', 'car_rental', 'mall', 'tourist_service'] &&
         data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 120 &&
         data.contactPerson is string && data.contactPerson.size() >= 2 && data.contactPerson.size() <= 100 &&
@@ -327,9 +455,235 @@ service cloud.firestore {
         isOptionalString(data, 'workingHours', 120) &&
         isOptionalString(data, 'imageUrl', 500) &&
         data.agreedTerms is bool &&
+        data.status is string && data.status.size() <= 20 &&
         data.status in ['pending', 'approved', 'rejected'] &&
         isOptionalString(data, 'adminNotes', 400) &&
         data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMarketplaceListing(data) {
+      return data.keys().hasAll([
+          'sellerUid', 'sellerName', 'titleAr', 'titleEn', 'category', 'condition',
+          'priceBhd', 'negotiable', 'cityAr', 'cityEn', 'descriptionAr', 'descriptionEn',
+          'isFeatured', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'sellerUid', 'sellerName', 'titleAr', 'titleEn', 'category', 'condition',
+          'priceBhd', 'negotiable', 'cityAr', 'cityEn', 'descriptionAr', 'descriptionEn',
+          'imageUrl', 'isFeatured', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.sellerUid) &&
+        data.sellerName is string && data.sellerName.size() >= 2 && data.sellerName.size() <= 80 &&
+        data.titleAr is string && data.titleAr.size() >= 2 && data.titleAr.size() <= 140 &&
+        data.titleEn is string && data.titleEn.size() >= 2 && data.titleEn.size() <= 140 &&
+        data.category is string && data.category.size() <= 24 &&
+        data.category in ['electronics', 'vehicles', 'services', 'crafts', 'fashion', 'home', 'other'] &&
+        data.condition is string && data.condition.size() <= 16 &&
+        data.condition in ['new', 'used', 'service'] &&
+        data.priceBhd is number && data.priceBhd >= 0 &&
+        data.negotiable is bool &&
+        data.cityAr is string && data.cityAr.size() >= 2 && data.cityAr.size() <= 60 &&
+        data.cityEn is string && data.cityEn.size() >= 2 && data.cityEn.size() <= 60 &&
+        data.descriptionAr is string && data.descriptionAr.size() >= 5 && data.descriptionAr.size() <= 1200 &&
+        data.descriptionEn is string && data.descriptionEn.size() >= 5 && data.descriptionEn.size() <= 1200 &&
+        isOptionalString(data, 'imageUrl', 500) &&
+        data.isFeatured is bool &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['published', 'sold', 'archived', 'removed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidJobListing(data) {
+      return data.keys().hasAll([
+          'employerUid', 'companyName', 'titleAr', 'titleEn', 'category', 'employmentType',
+          'cityAr', 'cityEn', 'descriptionAr', 'descriptionEn', 'isFeatured', 'applicationsCount',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'employerUid', 'companyName', 'titleAr', 'titleEn', 'category', 'employmentType',
+          'cityAr', 'cityEn', 'salaryRange', 'descriptionAr', 'descriptionEn', 'isFeatured', 'applicationsCount',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.employerUid) &&
+        data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 100 &&
+        data.titleAr is string && data.titleAr.size() >= 2 && data.titleAr.size() <= 140 &&
+        data.titleEn is string && data.titleEn.size() >= 2 && data.titleEn.size() <= 140 &&
+        data.category is string && data.category.size() <= 24 &&
+        data.category in ['tech', 'finance', 'hospitality', 'engineering', 'sales', 'healthcare', 'operations', 'other'] &&
+        data.employmentType is string && data.employmentType.size() <= 24 &&
+        data.employmentType in ['full_time', 'part_time', 'contract', 'remote', 'internship'] &&
+        data.cityAr is string && data.cityAr.size() >= 2 && data.cityAr.size() <= 60 &&
+        data.cityEn is string && data.cityEn.size() >= 2 && data.cityEn.size() <= 60 &&
+        isOptionalString(data, 'salaryRange', 80) &&
+        data.descriptionAr is string && data.descriptionAr.size() >= 10 && data.descriptionAr.size() <= 1500 &&
+        data.descriptionEn is string && data.descriptionEn.size() >= 10 && data.descriptionEn.size() <= 1500 &&
+        data.isFeatured is bool &&
+        data.applicationsCount is int && data.applicationsCount >= 0 &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['published', 'closed', 'removed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidJobApplication(data) {
+      return data.keys().hasAll([
+          'jobId', 'jobTitle', 'employerUid', 'applicantUid', 'applicantName',
+          'applicantEmail', 'applicantPhone', 'coverLetter', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'jobId', 'jobTitle', 'employerUid', 'applicantUid', 'applicantName',
+          'applicantEmail', 'applicantPhone', 'portfolioUrl', 'coverLetter', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.jobId) &&
+        data.jobTitle is string && data.jobTitle.size() >= 2 && data.jobTitle.size() <= 140 &&
+        isValidId(data.employerUid) &&
+        isValidId(data.applicantUid) &&
+        data.applicantName is string && data.applicantName.size() >= 2 && data.applicantName.size() <= 100 &&
+        data.applicantEmail is string && data.applicantEmail.size() >= 3 && data.applicantEmail.size() <= 160 &&
+        data.applicantPhone is string && data.applicantPhone.size() >= 5 && data.applicantPhone.size() <= 40 &&
+        isOptionalString(data, 'portfolioUrl', 400) &&
+        data.coverLetter is string && data.coverLetter.size() >= 10 && data.coverLetter.size() <= 1500 &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['submitted', 'reviewed', 'shortlisted', 'closed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPropertyListing(data) {
+      return data.keys().hasAll([
+          'agentUid', 'agencyName', 'titleAr', 'titleEn', 'listingType', 'propertyType',
+          'cityAr', 'cityEn', 'priceBhd', 'descriptionAr', 'descriptionEn',
+          'isFeatured', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'agentUid', 'agencyName', 'titleAr', 'titleEn', 'listingType', 'propertyType',
+          'cityAr', 'cityEn', 'areaAr', 'areaEn', 'priceBhd', 'bedrooms', 'bathrooms', 'areaSqm',
+          'descriptionAr', 'descriptionEn', 'imageUrl', 'isFeatured', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.agentUid) &&
+        data.agencyName is string && data.agencyName.size() >= 2 && data.agencyName.size() <= 100 &&
+        data.titleAr is string && data.titleAr.size() >= 2 && data.titleAr.size() <= 140 &&
+        data.titleEn is string && data.titleEn.size() >= 2 && data.titleEn.size() <= 140 &&
+        data.listingType is string && data.listingType.size() <= 16 &&
+        data.listingType in ['rent', 'sale'] &&
+        data.propertyType is string && data.propertyType.size() <= 20 &&
+        data.propertyType in ['apartment', 'villa', 'commercial', 'office', 'land'] &&
+        data.cityAr is string && data.cityAr.size() >= 2 && data.cityAr.size() <= 60 &&
+        data.cityEn is string && data.cityEn.size() >= 2 && data.cityEn.size() <= 60 &&
+        isOptionalString(data, 'areaAr', 80) &&
+        isOptionalString(data, 'areaEn', 80) &&
+        data.priceBhd is number && data.priceBhd >= 0 &&
+        isOptionalInt(data, 'bedrooms', 0) &&
+        isOptionalInt(data, 'bathrooms', 0) &&
+        isOptionalInt(data, 'areaSqm', 1) &&
+        data.descriptionAr is string && data.descriptionAr.size() >= 10 && data.descriptionAr.size() <= 1400 &&
+        data.descriptionEn is string && data.descriptionEn.size() >= 10 && data.descriptionEn.size() <= 1400 &&
+        isOptionalString(data, 'imageUrl', 500) &&
+        data.isFeatured is bool &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['published', 'archived', 'removed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidListingInquiry(data) {
+      return data.keys().hasAll([
+          'targetType', 'targetId', 'targetTitle', 'ownerUid', 'senderUid',
+          'senderName', 'senderEmail', 'message', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'targetType', 'targetId', 'targetTitle', 'ownerUid', 'senderUid',
+          'senderName', 'senderEmail', 'senderPhone', 'message', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.targetType is string && data.targetType.size() <= 20 &&
+        data.targetType in ['marketplace', 'property', 'directory'] &&
+        isValidId(data.targetId) &&
+        data.targetTitle is string && data.targetTitle.size() >= 2 && data.targetTitle.size() <= 140 &&
+        isValidId(data.ownerUid) &&
+        isValidId(data.senderUid) &&
+        data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 80 &&
+        data.senderEmail is string && data.senderEmail.size() >= 3 && data.senderEmail.size() <= 160 &&
+        isOptionalString(data, 'senderPhone', 40) &&
+        data.message is string && data.message.size() >= 5 && data.message.size() <= 1000 &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['new', 'replied', 'closed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEventSubmission(data) {
+      return data.keys().hasAll([
+          'submitterUid', 'organizerName', 'titleAr', 'titleEn', 'dateISO',
+          'venueAr', 'venueEn', 'category', 'descriptionAr', 'descriptionEn',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'submitterUid', 'organizerName', 'titleAr', 'titleEn', 'dateISO', 'timeLabel',
+          'venueAr', 'venueEn', 'category', 'descriptionAr', 'descriptionEn', 'officialUrl',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.submitterUid) &&
+        data.organizerName is string && data.organizerName.size() >= 2 && data.organizerName.size() <= 100 &&
+        data.titleAr is string && data.titleAr.size() >= 3 && data.titleAr.size() <= 160 &&
+        data.titleEn is string && data.titleEn.size() >= 3 && data.titleEn.size() <= 160 &&
+        data.dateISO is string && data.dateISO.size() <= 20 && data.dateISO.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        isOptionalString(data, 'timeLabel', 60) &&
+        data.venueAr is string && data.venueAr.size() >= 2 && data.venueAr.size() <= 120 &&
+        data.venueEn is string && data.venueEn.size() >= 2 && data.venueEn.size() <= 120 &&
+        data.category is string && data.category.size() <= 24 &&
+        data.category in ['exhibition', 'conference', 'cultural', 'tourism', 'festival'] &&
+        data.descriptionAr is string && data.descriptionAr.size() >= 10 && data.descriptionAr.size() <= 1000 &&
+        data.descriptionEn is string && data.descriptionEn.size() >= 10 && data.descriptionEn.size() <= 1000 &&
+        isOptionalString(data, 'officialUrl', 400) &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBusinessSubscription(data) {
+      return data.keys().hasAll(['subscriberUid', 'businessName', 'planTier', 'billingCycle', 'amountBhd', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['subscriberUid', 'businessName', 'planTier', 'billingCycle', 'amountBhd', 'status', 'createdAt', 'updatedAt']) &&
+        isValidId(data.subscriberUid) &&
+        data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 120 &&
+        data.planTier is string && data.planTier.size() <= 20 &&
+        data.planTier in ['starter', 'growth', 'enterprise'] &&
+        data.billingCycle is string && data.billingCycle.size() <= 16 &&
+        data.billingCycle in ['monthly', 'annual'] &&
+        data.amountBhd is number && data.amountBhd >= 0 &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['pending', 'active', 'cancelled'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRevenueRecord(data) {
+      return data.keys().hasAll(['sourceType', 'businessName', 'amountBhd', 'recordedBy', 'createdAt']) &&
+        data.keys().hasOnly(['sourceType', 'referenceId', 'businessName', 'amountBhd', 'notes', 'recordedBy', 'createdAt']) &&
+        data.sourceType is string && data.sourceType.size() <= 24 &&
+        data.sourceType in ['advertising', 'subscription', 'featured_listing', 'partnership'] &&
+        isOptionalString(data, 'referenceId', 128) &&
+        data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 120 &&
+        data.amountBhd is number && data.amountBhd >= 0 &&
+        isOptionalString(data, 'notes', 300) &&
+        data.recordedBy is string && data.recordedBy.size() <= 128 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPlatformSettings(data) {
+      return data.keys().hasAll(['defaultLanguage', 'enableMarketplace', 'enableJobs', 'enableProperties', 'enableSocial', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['defaultLanguage', 'announcementAr', 'announcementEn', 'enableMarketplace', 'enableJobs', 'enableProperties', 'enableSocial', 'updatedBy', 'updatedAt']) &&
+        data.defaultLanguage is string && data.defaultLanguage.size() == 2 &&
+        data.defaultLanguage in ['ar', 'en'] &&
+        isOptionalString(data, 'announcementAr', 240) &&
+        isOptionalString(data, 'announcementEn', 240) &&
+        data.enableMarketplace is bool &&
+        data.enableJobs is bool &&
+        data.enableProperties is bool &&
+        data.enableSocial is bool &&
+        data.updatedBy is string && data.updatedBy.size() <= 128 &&
         data.updatedAt is timestamp;
     }
 
@@ -357,19 +711,32 @@ service cloud.firestore {
         incoming().uid == adminUid &&
         incoming().createdAt == request.time &&
         ((isBootstrappedAdmin() && adminUid == request.auth.uid) || isAdmin());
-      allow update: if false;
+      allow update: if isAdmin() && isValidId(adminUid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt;
       allow delete: if isAdmin() && isValidId(adminUid) && adminUid != request.auth.uid;
     }
 
-    // 2. Public Community User Profiles (Strictly zero PII)
+    // 2. Public Community User Profiles (Zero PII; supports public/private visibility + admin-only verification)
     match /users/{userId} {
-      allow get: if isValidId(userId) && (existing().isSuspended == false || isOwner(userId) || isAdmin());
-      allow list: if resource.data.isSuspended == false || isAdmin();
+      allow get: if isValidId(userId) && (
+        isOwner(userId) || isAdmin() || (
+          existing().isSuspended == false &&
+          (!('accountVisibility' in existing()) || existing().accountVisibility == 'public')
+        )
+      );
+      allow list: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid) || (
+        resource.data.isSuspended == false &&
+        (!('accountVisibility' in resource.data) || resource.data.accountVisibility == 'public')
+      );
       allow create: if isSignedIn() && isVerified() && isValidId(userId) &&
         isOwner(userId) &&
         isValidUserPublicProfile(incoming()) &&
         incoming().uid == request.auth.uid &&
         incoming().isSuspended == false &&
+        (!('isVerified' in incoming()) || incoming().isVerified == false) &&
+        (!('accountType' in incoming()) || incoming().accountType in ['personal', 'business']) &&
         incoming().followersCount == 0 &&
         incoming().followingCount == 0 &&
         incoming().postsCount == 0 &&
@@ -385,11 +752,14 @@ service cloud.firestore {
             isOwner(userId) &&
             existing().isSuspended == false &&
             incoming().isSuspended == false &&
+            (!('isVerified' in incoming()) || (('isVerified' in existing()) && incoming().isVerified == existing().isVerified) || (!('isVerified' in existing()) && incoming().isVerified == false)) &&
+            (!('accountType' in incoming()) || incoming().accountType in ['personal', 'business']) &&
             incoming().followersCount == existing().followersCount &&
             incoming().followingCount == existing().followingCount &&
             incoming().postsCount == existing().postsCount &&
             incoming().diff(existing()).affectedKeys().hasOnly([
-              'displayName', 'handle', 'bio', 'photoURL', 'city', 'showCity', 'allowFollows', 'updatedAt'
+              'displayName', 'handle', 'bio', 'photoURL', 'city', 'showCity',
+              'allowFollows', 'accountVisibility', 'accountType', 'updatedAt'
             ])
           ) ||
           (
@@ -496,6 +866,42 @@ service cloud.firestore {
         allow delete: if isSignedIn() && isVerified() && isValidId(userId) && isValidId(followerUid) &&
           (isOwner(followerUid) || isOwner(userId) || isAdmin());
       }
+
+      // 2e. Saved Posts (Bookmarks)
+      match /saved_posts/{postId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(postId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && resource.data.postId is string;
+        allow create: if isSignedIn() && isVerified() && isValidId(userId) && isValidId(postId) &&
+          isOwner(userId) &&
+          isValidSavedPost(incoming()) &&
+          incoming().postId == postId &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/posts/$(postId));
+        allow update: if false;
+        allow delete: if isSignedIn() && isVerified() && isValidId(userId) && isValidId(postId) && (isOwner(userId) || isAdmin());
+      }
+
+      // 2f. Private User Notifications
+      match /notifications/{notifId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(notifId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && resource.data.recipientUid == userId;
+        allow create: if isSignedIn() && isVerified() && isNotSuspended() && isValidId(userId) && isValidId(notifId) &&
+          isValidUserNotification(incoming()) &&
+          incoming().recipientUid == userId &&
+          incoming().actorUid == request.auth.uid &&
+          incoming().isRead == false &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isSignedIn() && isVerified() && isValidId(userId) && isValidId(notifId) &&
+          isValidUserNotification(incoming()) &&
+          incoming().recipientUid == existing().recipientUid &&
+          incoming().actorUid == existing().actorUid &&
+          incoming().createdAt == existing().createdAt && (
+            isAdmin() ||
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']))
+          );
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(notifId) && (isOwner(userId) || isAdmin());
+      }
     }
 
     // 3. Bahrain Community Posts
@@ -524,7 +930,7 @@ service cloud.firestore {
             incoming().likesCount == existing().likesCount &&
             incoming().commentsCount == existing().commentsCount &&
             incoming().diff(existing()).affectedKeys().hasOnly([
-              'content', 'imageUrl', 'category', 'locationTag', 'authorName', 'authorPhotoURL', 'updatedAt'
+              'content', 'imageUrl', 'videoUrl', 'category', 'locationTag', 'authorName', 'authorPhotoURL', 'updatedAt'
             ])
           ) ||
           (
@@ -554,7 +960,6 @@ service cloud.firestore {
         );
       allow delete: if isSignedIn() && isVerified() && isValidId(postId) && (isOwner(existing().authorId) || isAdmin());
 
-      // 3a. Post Likes
       match /likes/{userId} {
         allow get: if isSignedIn() && isValidId(postId) && isValidId(userId) && (isOwner(userId) || isAdmin());
         allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
@@ -574,7 +979,6 @@ service cloud.firestore {
           );
       }
 
-      // 3b. Post Comments
       match /comments/{commentId} {
         allow get: if isValidId(postId) && isValidId(commentId) && (existing().status == 'published' || isOwner(existing().authorId) || isAdmin());
         allow list: if (resource.data.status == 'published' && resource.data.postId == postId) || (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
@@ -593,6 +997,140 @@ service cloud.firestore {
           incoming().authorId == existing().authorId &&
           incoming().createdAt == existing().createdAt;
         allow delete: if isSignedIn() && isVerified() && isValidId(postId) && isValidId(commentId) && (isOwner(existing().authorId) || isAdmin());
+      }
+    }
+
+    // 3c. Bahrain Social Stories
+    match /stories/{storyId} {
+      allow get: if isValidId(storyId) && (existing().status == 'published' || isOwner(existing().authorId) || isAdmin());
+      allow list: if resource.data.status == 'published' || (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn() && isVerified() && isNotSuspended() && isValidId(storyId) &&
+        isValidCommunityStory(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().status == 'published' &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(storyId) &&
+        isValidCommunityStory(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isSignedIn() && isVerified() && isValidId(storyId) && (isOwner(existing().authorId) || isAdmin());
+    }
+
+    // 3d. Private Direct Messaging Threads (Strictly Participant-Locked)
+    match /dm_threads/{threadId} {
+      allow get: if isSignedIn() && isValidId(threadId) &&
+        (existing().uidA == request.auth.uid || existing().uidB == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() &&
+        (resource.data.uidA == request.auth.uid || resource.data.uidB == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isVerified() && isNotSuspended() && isValidId(threadId) &&
+        isValidDirectMessageThread(incoming()) &&
+        (incoming().uidA == request.auth.uid || incoming().uidB == request.auth.uid) &&
+        incoming().uidA != incoming().uidB &&
+        incoming().lastSenderId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/users/$(incoming().uidA)) &&
+        exists(/databases/$(database)/documents/users/$(incoming().uidB));
+      allow update: if isSignedIn() && isVerified() && isNotSuspended() && isValidId(threadId) &&
+        isValidDirectMessageThread(incoming()) &&
+        incoming().uidA == existing().uidA &&
+        incoming().uidB == existing().uidB &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            (existing().uidA == request.auth.uid || existing().uidB == request.auth.uid) &&
+            incoming().lastSenderId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'lastSenderId', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(threadId);
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(threadId) && isValidId(messageId) && (
+          isAdmin() ||
+          get(/databases/$(database)/documents/dm_threads/$(threadId)).data.uidA == request.auth.uid ||
+          get(/databases/$(database)/documents/dm_threads/$(threadId)).data.uidB == request.auth.uid
+        );
+        allow list: if isSignedIn() && resource.data.threadId == threadId && (
+          isAdmin() ||
+          get(/databases/$(database)/documents/dm_threads/$(threadId)).data.uidA == request.auth.uid ||
+          get(/databases/$(database)/documents/dm_threads/$(threadId)).data.uidB == request.auth.uid
+        );
+        allow create: if isSignedIn() && isVerified() && isNotSuspended() &&
+          isValidId(threadId) && isValidId(messageId) &&
+          isValidDirectMessage(incoming()) &&
+          incoming().threadId == threadId &&
+          incoming().senderId == request.auth.uid &&
+          incoming().createdAt == request.time && (
+            get(/databases/$(database)/documents/dm_threads/$(threadId)).data.uidA == request.auth.uid ||
+            get(/databases/$(database)/documents/dm_threads/$(threadId)).data.uidB == request.auth.uid
+          );
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(threadId) && isValidId(messageId);
+      }
+    }
+
+    // 3e. Social Groups & Verified Business Pages
+    match /social_groups/{groupId} {
+      allow get: if isValidId(groupId) && (existing().status == 'published' || isOwner(existing().creatorUid) || isAdmin());
+      allow list: if resource.data.status == 'published' || (isSignedIn() && resource.data.creatorUid == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn() && isVerified() && isNotSuspended() && isValidId(groupId) &&
+        isValidSocialGroup(incoming()) &&
+        incoming().creatorUid == request.auth.uid &&
+        incoming().isVerified == false &&
+        incoming().membersCount == 1 &&
+        incoming().status == 'published' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() && isVerified() && isValidId(groupId) &&
+        isValidSocialGroup(incoming()) &&
+        incoming().creatorUid == existing().creatorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            isOwner(existing().creatorUid) &&
+            existing().status == 'published' &&
+            incoming().isVerified == existing().isVerified &&
+            incoming().membersCount == existing().membersCount &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'nameAr', 'nameEn', 'descriptionAr', 'descriptionEn', 'category', 'city', 'imageUrl', 'websiteUrl', 'updatedAt'
+            ])
+          ) ||
+          (
+            isNotSuspended() &&
+            existing().status == 'published' &&
+            incoming().status == 'published' &&
+            (
+              (!exists(/databases/$(database)/documents/social_groups/$(groupId)/members/$(request.auth.uid)) &&
+               existsAfter(/databases/$(database)/documents/social_groups/$(groupId)/members/$(request.auth.uid)) &&
+               incoming().membersCount == existing().membersCount + 1) ||
+              (exists(/databases/$(database)/documents/social_groups/$(groupId)/members/$(request.auth.uid)) &&
+               !existsAfter(/databases/$(database)/documents/social_groups/$(groupId)/members/$(request.auth.uid)) &&
+               incoming().membersCount == existing().membersCount - 1 &&
+               incoming().membersCount >= 0)
+            ) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['membersCount', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(groupId);
+
+      match /members/{userId} {
+        allow get: if isValidId(groupId) && isValidId(userId) && (isOwner(userId) || isAdmin() ||
+          get(/databases/$(database)/documents/social_groups/$(groupId)).data.status == 'published');
+        allow list: if resource.data.groupId == groupId && (isAdmin() ||
+          get(/databases/$(database)/documents/social_groups/$(groupId)).data.status == 'published');
+        allow create: if isSignedIn() && isVerified() && isNotSuspended() &&
+          isValidId(groupId) && isValidId(userId) &&
+          isOwner(userId) &&
+          isValidGroupMembership(incoming()) &&
+          incoming().groupId == groupId &&
+          incoming().uid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          (exists(/databases/$(database)/documents/social_groups/$(groupId)) || existsAfter(/databases/$(database)/documents/social_groups/$(groupId)));
+        allow update: if false;
+        allow delete: if isSignedIn() && isVerified() && isValidId(groupId) && isValidId(userId) && (isOwner(userId) || isAdmin());
       }
     }
 
@@ -680,7 +1218,6 @@ service cloud.firestore {
         );
       allow delete: if isAdmin() && isValidId(adId);
 
-      // 7a. Private Advertiser Contact Info
       match /private/{docId} {
         allow get: if isSignedIn() && isValidId(adId) && isValidId(docId) && (existing().advertiserUid == request.auth.uid || isAdmin());
         allow list: if isSignedIn() && (resource.data.advertiserUid == request.auth.uid || isAdmin());
@@ -731,7 +1268,237 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(submissionId);
     }
 
-    // 10. Aggregate Platform Analytics (Daily Counters)
+    // 10. Bahrain Marketplace Listings (Zero PII)
+    match /marketplace_listings/{listingId} {
+      allow get: if isValidId(listingId) && (existing().status == 'published' || isOwner(existing().sellerUid) || isAdmin());
+      allow list: if resource.data.status == 'published' || (isSignedIn() && resource.data.sellerUid == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn() && isVerified() && isNotSuspended() && isValidId(listingId) &&
+        isValidMarketplaceListing(incoming()) &&
+        incoming().sellerUid == request.auth.uid &&
+        incoming().isFeatured == false &&
+        incoming().status == 'published' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() && isVerified() && isValidId(listingId) &&
+        isValidMarketplaceListing(incoming()) &&
+        incoming().sellerUid == existing().sellerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            isOwner(existing().sellerUid) &&
+            existing().status != 'removed' &&
+            incoming().isFeatured == existing().isFeatured &&
+            incoming().status in ['published', 'sold', 'archived'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'titleAr', 'titleEn', 'category', 'condition', 'priceBhd', 'negotiable',
+              'cityAr', 'cityEn', 'descriptionAr', 'descriptionEn', 'imageUrl', 'status', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isSignedIn() && isVerified() && isValidId(listingId) && (isOwner(existing().sellerUid) || isAdmin());
+    }
+
+    // 11. Bahrain Jobs Listings
+    match /job_listings/{jobId} {
+      allow get: if isValidId(jobId) && (existing().status == 'published' || isOwner(existing().employerUid) || isAdmin());
+      allow list: if resource.data.status == 'published' || (isSignedIn() && resource.data.employerUid == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn() && isVerified() && isNotSuspended() && isValidId(jobId) &&
+        isValidJobListing(incoming()) &&
+        incoming().employerUid == request.auth.uid &&
+        incoming().isFeatured == false &&
+        incoming().applicationsCount == 0 &&
+        incoming().status == 'published' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() && isVerified() && isValidId(jobId) &&
+        isValidJobListing(incoming()) &&
+        incoming().employerUid == existing().employerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            isOwner(existing().employerUid) &&
+            existing().status != 'removed' &&
+            incoming().isFeatured == existing().isFeatured &&
+            incoming().applicationsCount == existing().applicationsCount &&
+            incoming().status in ['published', 'closed'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'companyName', 'titleAr', 'titleEn', 'category', 'employmentType',
+              'cityAr', 'cityEn', 'salaryRange', 'descriptionAr', 'descriptionEn', 'status', 'updatedAt'
+            ])
+          ) ||
+          (
+            isNotSuspended() &&
+            existing().status == 'published' &&
+            incoming().status == 'published' &&
+            incoming().applicationsCount == existing().applicationsCount + 1 &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['applicationsCount', 'updatedAt'])
+          )
+        );
+      allow delete: if isSignedIn() && isVerified() && isValidId(jobId) && (isOwner(existing().employerUid) || isAdmin());
+    }
+
+    // 12. Private Job Applications (Applicant + Employer + Admin Only)
+    match /job_applications/{applicationId} {
+      allow get: if isSignedIn() && isValidId(applicationId) && (
+        isOwner(existing().applicantUid) || isOwner(existing().employerUid) || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.applicantUid == request.auth.uid ||
+        resource.data.employerUid == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isSignedIn() && isVerified() && isNotSuspended() && isValidId(applicationId) &&
+        isValidJobApplication(incoming()) &&
+        incoming().applicantUid == request.auth.uid &&
+        incoming().status == 'submitted' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/job_listings/$(incoming().jobId)) &&
+        get(/databases/$(database)/documents/job_listings/$(incoming().jobId)).data.status == 'published' &&
+        get(/databases/$(database)/documents/job_listings/$(incoming().jobId)).data.employerUid == incoming().employerUid;
+      allow update: if isSignedIn() && isVerified() && isValidId(applicationId) &&
+        isValidJobApplication(incoming()) &&
+        incoming().jobId == existing().jobId &&
+        incoming().employerUid == existing().employerUid &&
+        incoming().applicantUid == existing().applicantUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            isOwner(existing().employerUid) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isSignedIn() && isValidId(applicationId) && (isOwner(existing().applicantUid) || isAdmin());
+    }
+
+    // 13. Bahrain Properties Listings (Zero PII)
+    match /property_listings/{propertyId} {
+      allow get: if isValidId(propertyId) && (existing().status == 'published' || isOwner(existing().agentUid) || isAdmin());
+      allow list: if resource.data.status == 'published' || (isSignedIn() && resource.data.agentUid == request.auth.uid) || isAdmin();
+      allow create: if isSignedIn() && isVerified() && isNotSuspended() && isValidId(propertyId) &&
+        isValidPropertyListing(incoming()) &&
+        incoming().agentUid == request.auth.uid &&
+        incoming().isFeatured == false &&
+        incoming().status == 'published' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() && isVerified() && isValidId(propertyId) &&
+        isValidPropertyListing(incoming()) &&
+        incoming().agentUid == existing().agentUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            isOwner(existing().agentUid) &&
+            existing().status != 'removed' &&
+            incoming().isFeatured == existing().isFeatured &&
+            incoming().status in ['published', 'archived'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'agencyName', 'titleAr', 'titleEn', 'listingType', 'propertyType',
+              'cityAr', 'cityEn', 'areaAr', 'areaEn', 'priceBhd', 'bedrooms', 'bathrooms', 'areaSqm',
+              'descriptionAr', 'descriptionEn', 'imageUrl', 'status', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isSignedIn() && isVerified() && isValidId(propertyId) && (isOwner(existing().agentUid) || isAdmin());
+    }
+
+    // 14. Private Listing Inquiries (Sender + Owner + Admin Only)
+    match /inquiries/{inquiryId} {
+      allow get: if isSignedIn() && isValidId(inquiryId) && (
+        isOwner(existing().senderUid) || isOwner(existing().ownerUid) || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.senderUid == request.auth.uid ||
+        resource.data.ownerUid == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isSignedIn() && isVerified() && isNotSuspended() && isValidId(inquiryId) &&
+        isValidListingInquiry(incoming()) &&
+        incoming().senderUid == request.auth.uid &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() && isVerified() && isValidId(inquiryId) &&
+        isValidListingInquiry(incoming()) &&
+        incoming().targetId == existing().targetId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().senderUid == existing().senderUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwner(existing().ownerUid) && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    // 15. Event Submissions (User Submit -> Admin Approve -> Public Display)
+    match /event_submissions/{eventId} {
+      allow get: if isValidId(eventId) && (
+        existing().status == 'approved' || isOwner(existing().submitterUid) || isAdmin()
+      );
+      allow list: if resource.data.status == 'approved' ||
+        (isSignedIn() && resource.data.submitterUid == request.auth.uid) ||
+        isAdmin();
+      allow create: if isSignedIn() && isVerified() && isNotSuspended() && isValidId(eventId) &&
+        isValidEventSubmission(incoming()) &&
+        incoming().submitterUid == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(eventId) &&
+        isValidEventSubmission(incoming()) &&
+        incoming().submitterUid == existing().submitterUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    // 16. Commercial Subscriptions (User Request + Own View; Admin Activation)
+    match /subscriptions/{subId} {
+      allow get: if isSignedIn() && isValidId(subId) && (isOwner(existing().subscriberUid) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.subscriberUid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isVerified() && isValidId(subId) &&
+        isValidBusinessSubscription(incoming()) &&
+        incoming().subscriberUid == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(subId) &&
+        isValidBusinessSubscription(incoming()) &&
+        incoming().subscriberUid == existing().subscriberUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(subId);
+    }
+
+    // 17. Admin-Only Revenue Records
+    match /revenue_records/{recId} {
+      allow get: if isAdmin() && isValidId(recId);
+      allow list: if isAdmin() && resource.data.businessName is string;
+      allow create: if isAdmin() && isValidId(recId) &&
+        isValidRevenueRecord(incoming()) &&
+        incoming().recordedBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(recId);
+    }
+
+    // 18. Global Platform Settings (Public Read on 'global', Admin-Only Write)
+    match /platform_settings/{docId} {
+      allow get: if isValidId(docId) && (docId == 'global' || isAdmin());
+      allow list: if isAdmin() && resource.data.defaultLanguage is string;
+      allow create, update: if isAdmin() && isValidId(docId) &&
+        isValidPlatformSettings(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+
+    // 19. Aggregate Platform Analytics (Daily Counters)
     match /analytics_daily/{dateId} {
       allow get: if isAdmin() && isValidId(dateId);
       allow list: if isAdmin() && resource.data.dateId is string;

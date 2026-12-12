@@ -497,6 +497,17 @@ export interface DirectorySubmissionRecord {
   updatedAt?: unknown;
 }
 
+export type AccountVisibility = 'public' | 'private';
+export type AccountType = 'personal' | 'business' | 'official';
+export type AdminRole = 'super_admin' | 'moderator' | 'editor';
+
+export interface AdminUserRecord {
+  uid: string;
+  email: string;
+  role?: AdminRole;
+  createdAt?: unknown;
+}
+
 export interface UserPublicProfile {
   uid: string;
   displayName: string;
@@ -506,6 +517,9 @@ export interface UserPublicProfile {
   city?: string;
   showCity?: boolean;
   allowFollows?: boolean;
+  accountVisibility?: AccountVisibility;
+  accountType?: AccountType;
+  isVerified?: boolean;
   isSuspended: boolean;
   followersCount: number;
   followingCount: number;
@@ -524,6 +538,7 @@ export interface CommunityPost {
   authorPhotoURL?: string;
   content: string;
   imageUrl?: string;
+  videoUrl?: string;
   category: CommunityPostCategory;
   locationTag?: string;
   likesCount: number;
@@ -544,16 +559,279 @@ export interface PostComment {
   createdAt?: unknown;
 }
 
+export interface SavedPostRecord {
+  postId: string;
+  authorId: string;
+  createdAt?: unknown;
+}
+
+export type NotificationType =
+  | 'like'
+  | 'comment'
+  | 'follow'
+  | 'message'
+  | 'system'
+  | 'application'
+  | 'inquiry';
+
+export interface UserNotification {
+  id: string;
+  recipientUid: string;
+  actorUid: string;
+  actorName: string;
+  type: NotificationType;
+  titleAr: string;
+  titleEn: string;
+  targetSection?: string;
+  targetId?: string;
+  isRead: boolean;
+  createdAt?: unknown;
+}
+
+export interface CommunityStory {
+  id: string;
+  authorId: string;
+  authorName: string;
+  authorPhotoURL?: string;
+  caption: string;
+  imageUrl?: string;
+  accentTheme: 'navy' | 'red' | 'gold';
+  expiresAtMs: number;
+  status: 'published' | 'removed';
+  createdAt?: unknown;
+}
+
+export interface DirectMessageThread {
+  id: string;
+  uidA: string;
+  uidB: string;
+  nameA: string;
+  nameB: string;
+  lastMessage: string;
+  lastSenderId: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface DirectMessage {
+  id: string;
+  threadId: string;
+  senderId: string;
+  senderName: string;
+  text: string;
+  createdAt?: unknown;
+}
+
+export interface SocialGroup {
+  id: string;
+  creatorUid: string;
+  creatorName: string;
+  groupType: 'community' | 'business_page';
+  nameAr: string;
+  nameEn: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  category: string;
+  city?: string;
+  imageUrl?: string;
+  websiteUrl?: string;
+  isVerified: boolean;
+  membersCount: number;
+  status: 'published' | 'archived';
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
 export interface ModerationReport {
   id: string;
   reporterId: string;
-  targetType: 'post' | 'comment' | 'user';
+  targetType: 'post' | 'comment' | 'user' | 'listing' | 'story' | 'group';
   targetId: string;
   targetAuthorId?: string;
   reason: 'spam' | 'privacy_doxxing' | 'harassment' | 'misinformation' | 'other';
   details?: string;
   status: 'pending' | 'reviewed' | 'dismissed' | 'action_taken';
   createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export type MarketplaceCategory =
+  | 'electronics'
+  | 'vehicles'
+  | 'services'
+  | 'crafts'
+  | 'fashion'
+  | 'home'
+  | 'other';
+
+export interface MarketplaceListing {
+  id: string;
+  sellerUid: string;
+  sellerName: string;
+  titleAr: string;
+  titleEn: string;
+  category: MarketplaceCategory;
+  condition: 'new' | 'used' | 'service';
+  priceBhd: number;
+  negotiable: boolean;
+  cityAr: string;
+  cityEn: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  imageUrl?: string;
+  isFeatured: boolean;
+  status: 'published' | 'sold' | 'archived' | 'removed';
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export type JobCategory =
+  | 'tech'
+  | 'finance'
+  | 'hospitality'
+  | 'engineering'
+  | 'sales'
+  | 'healthcare'
+  | 'operations'
+  | 'other';
+
+export type JobEmploymentType =
+  | 'full_time'
+  | 'part_time'
+  | 'contract'
+  | 'remote'
+  | 'internship';
+
+export interface JobListing {
+  id: string;
+  employerUid: string;
+  companyName: string;
+  titleAr: string;
+  titleEn: string;
+  category: JobCategory;
+  employmentType: JobEmploymentType;
+  cityAr: string;
+  cityEn: string;
+  salaryRange?: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  isFeatured: boolean;
+  applicationsCount: number;
+  status: 'published' | 'closed' | 'removed';
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface JobApplication {
+  id: string;
+  jobId: string;
+  jobTitle: string;
+  employerUid: string;
+  applicantUid: string;
+  applicantName: string;
+  applicantEmail: string;
+  applicantPhone: string;
+  portfolioUrl?: string;
+  coverLetter: string;
+  status: 'submitted' | 'reviewed' | 'shortlisted' | 'closed';
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export type PropertyType = 'apartment' | 'villa' | 'commercial' | 'office' | 'land';
+
+export interface PropertyListing {
+  id: string;
+  agentUid: string;
+  agencyName: string;
+  titleAr: string;
+  titleEn: string;
+  listingType: 'rent' | 'sale';
+  propertyType: PropertyType;
+  cityAr: string;
+  cityEn: string;
+  areaAr?: string;
+  areaEn?: string;
+  priceBhd: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  areaSqm?: number;
+  descriptionAr: string;
+  descriptionEn: string;
+  imageUrl?: string;
+  isFeatured: boolean;
+  status: 'published' | 'archived' | 'removed';
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface ListingInquiry {
+  id: string;
+  targetType: 'marketplace' | 'property' | 'directory';
+  targetId: string;
+  targetTitle: string;
+  ownerUid: string;
+  senderUid: string;
+  senderName: string;
+  senderEmail: string;
+  senderPhone?: string;
+  message: string;
+  status: 'new' | 'replied' | 'closed';
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface EventSubmission {
+  id: string;
+  submitterUid: string;
+  organizerName: string;
+  titleAr: string;
+  titleEn: string;
+  dateISO: string;
+  timeLabel?: string;
+  venueAr: string;
+  venueEn: string;
+  category: 'exhibition' | 'conference' | 'cultural' | 'tourism' | 'festival';
+  descriptionAr: string;
+  descriptionEn: string;
+  officialUrl?: string;
+  status: 'pending' | 'approved' | 'rejected';
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface BusinessSubscription {
+  id: string;
+  subscriberUid: string;
+  businessName: string;
+  planTier: 'starter' | 'growth' | 'enterprise';
+  billingCycle: 'monthly' | 'annual';
+  amountBhd: number;
+  status: 'pending' | 'active' | 'cancelled';
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface RevenueRecord {
+  id: string;
+  sourceType: 'advertising' | 'subscription' | 'featured_listing' | 'partnership';
+  referenceId?: string;
+  businessName: string;
+  amountBhd: number;
+  notes?: string;
+  recordedBy: string;
+  createdAt?: unknown;
+}
+
+export interface PlatformSettings {
+  defaultLanguage: 'ar' | 'en';
+  announcementAr?: string;
+  announcementEn?: string;
+  enableMarketplace: boolean;
+  enableJobs: boolean;
+  enableProperties: boolean;
+  enableSocial: boolean;
+  updatedBy: string;
   updatedAt?: unknown;
 }
 
@@ -565,5 +843,6 @@ export interface AnalyticsDailyRecord {
   communityActions: number;
   updatedAt?: unknown;
 }
+
 
 

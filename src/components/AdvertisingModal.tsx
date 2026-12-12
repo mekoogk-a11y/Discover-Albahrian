@@ -14,7 +14,8 @@ import {
   LayoutTemplate,
   CheckCircle2,
   AlertCircle,
-  Phone
+  Phone,
+  Crown
 } from 'lucide-react';
 
 interface AdvertisingModalProps {
@@ -26,6 +27,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
   const { language } = useLanguage();
   const { user, signInWithGoogle } = useAuth();
 
+  const [mode, setMode] = useState<'ad' | 'subscription'>('ad');
   const [placement, setPlacement] = useState<AdPlacement>('ticker_sponsored');
   const [businessName, setBusinessName] = useState('');
   const [titleAr, setTitleAr] = useState('');
@@ -38,6 +40,12 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
   const [contactPhone, setContactPhone] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [notes, setNotes] = useState('');
+
+  // Business Subscription state
+  const [planTier, setPlanTier] = useState<'starter' | 'growth' | 'enterprise'>('growth');
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
+  const [amountBhd, setAmountBhd] = useState('0');
+
   const [submitting, setSubmitting] = useState(false);
   const [sentSuccess, setSentSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -74,7 +82,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
       titleEn: 'Featured Commercial Directory Listing',
       descAr: 'أسبقية الظهور في نتائج الدليل التجاري وشارة إعلان مميز.',
       descEn: 'Priority placement and Featured badge inside the Business Directory.',
-      icon: <Building2 className="w-5 h-5 text-stone-800" />
+      icon: <Building2 className="w-5 h-5 text-stone-800 dark:text-slate-200" />
     },
     {
       id: 'section_sponsor',
@@ -93,28 +101,37 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
     if (!user) {
       setErrorMsg(
         language === 'ar'
-          ? 'يرجى تسجيل الدخول أولاً لحفظ طلب الإعلان وإرساله للمراجعة الإدارية.'
-          : 'Please sign in first to submit your advertising request.'
+          ? 'يرجى تسجيل الدخول أولاً لحفظ الطلب وإرساله للمراجعة الإدارية.'
+          : 'Please sign in first to submit your request.'
       );
       return;
     }
 
     setSubmitting(true);
     try {
-      await firestoreService.createAdRequest({
-        businessName,
-        placement,
-        titleAr: titleAr || titleEn,
-        titleEn: titleEn || titleAr,
-        summaryAr: summaryAr || summaryEn,
-        summaryEn: summaryEn || summaryAr,
-        targetUrl,
-        targetSection,
-        contactName,
-        contactEmail,
-        contactPhone,
-        notes
-      });
+      if (mode === 'subscription') {
+        await firestoreService.requestSubscription({
+          businessName,
+          planTier,
+          billingCycle,
+          amountBhd: Number(amountBhd) || 0
+        });
+      } else {
+        await firestoreService.createAdRequest({
+          businessName,
+          placement,
+          titleAr: titleAr || titleEn,
+          titleEn: titleEn || titleAr,
+          summaryAr: summaryAr || summaryEn,
+          summaryEn: summaryEn || summaryAr,
+          targetUrl,
+          targetSection,
+          contactName,
+          contactEmail,
+          contactPhone,
+          notes
+        });
+      }
       setSentSuccess(true);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to submit request');
@@ -129,19 +146,19 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden my-4 sm:my-8 flex flex-col max-h-[92vh]"
+        className="w-full max-w-4xl bg-white dark:bg-[#0D2142] rounded-3xl shadow-2xl border border-stone-200 dark:border-white/10 overflow-hidden my-4 sm:my-8 flex flex-col max-h-[92vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-6 border-b border-stone-100 flex items-center justify-between bg-stone-900 text-white">
+        <div className="p-6 border-b border-stone-100 dark:border-white/10 flex items-center justify-between bg-[#0B1D3A] text-white">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D4AF37] mb-1">
               <Megaphone className="w-4 h-4" />
-              <span>{language === 'ar' ? 'Advertise With Us · أعلن معنا' : 'Advertise With Us'}</span>
+              <span>{language === 'ar' ? 'Advertise With Us · أعلن معنا' : 'Advertise & Business Plans'}</span>
             </div>
             <h3 className="text-xl sm:text-2xl font-bold font-display">
               {language === 'ar'
-                ? 'نظام الإعلانات التجارية والرعاية في اكتشف البحرين'
-                : 'Commercial Advertising & Sponsorships'}
+                ? 'نظام الإعلانات التجارية والاشتراكات في اكتشف البحرين'
+                : 'Commercial Advertising & Business Subscriptions'}
             </h3>
           </div>
           <button
@@ -152,7 +169,43 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
           </button>
         </div>
 
-        <div className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1 bg-stone-50/50">
+        <div className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1 bg-stone-50/50 dark:bg-[#071327] text-stone-900 dark:text-slate-100">
+          {/* Mode Switcher */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('ad');
+                setSentSuccess(false);
+                setErrorMsg('');
+              }}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+                mode === 'ad'
+                  ? 'bg-[#C8102E] text-white'
+                  : 'bg-white dark:bg-[#13294B] border border-stone-200 dark:border-white/10'
+              }`}
+            >
+              <Megaphone className="w-3.5 h-3.5" />
+              <span>{language === 'ar' ? 'حملة إعلانية ممولة' : 'Sponsored Ad Campaign'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('subscription');
+                setSentSuccess(false);
+                setErrorMsg('');
+              }}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+                mode === 'subscription'
+                  ? 'bg-[#C8102E] text-white'
+                  : 'bg-white dark:bg-[#13294B] border border-stone-200 dark:border-white/10'
+              }`}
+            >
+              <Crown className="w-3.5 h-3.5 text-[#D4AF37]" />
+              <span>{language === 'ar' ? 'باقات اشتراك المنشآت' : 'Business Subscription Tier'}</span>
+            </button>
+          </div>
+
           {/* Online Billing Disabled Notice */}
           <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -178,58 +231,66 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
             </a>
           </div>
 
-          {/* 4 Placement Choices */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {placements.map((p) => {
-              const selected = placement === p.id;
-              return (
-                <button
-                  type="button"
-                  key={p.id}
-                  onClick={() => setPlacement(p.id)}
-                  className={`text-start p-4 rounded-2xl border transition-all flex items-start gap-3 ${
-                    selected
-                      ? 'bg-white border-[#C8102E] ring-2 ring-[#C8102E]/20 shadow-sm'
-                      : 'bg-white border-stone-200 hover:border-stone-300'
-                  }`}
-                >
-                  <div className="p-2 rounded-xl bg-stone-100 shrink-0">{p.icon}</div>
-                  <div className="flex-1">
-                    <div className="font-bold text-sm text-stone-900 flex items-center justify-between">
-                      <span>{language === 'ar' ? p.titleAr : p.titleEn}</span>
-                      {selected && <Check className="w-4 h-4 text-[#C8102E]" />}
+          {/* Mode Content */}
+          {mode === 'ad' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {placements.map((p) => {
+                const selected = placement === p.id;
+                return (
+                  <button
+                    type="button"
+                    key={p.id}
+                    onClick={() => setPlacement(p.id)}
+                    className={`text-start p-4 rounded-2xl border transition-all flex items-start gap-3 ${
+                      selected
+                        ? 'bg-white dark:bg-[#13294B] border-[#C8102E] ring-2 ring-[#C8102E]/20 shadow-sm'
+                        : 'bg-white dark:bg-[#13294B] border-stone-200 dark:border-white/10 hover:border-stone-300'
+                    }`}
+                  >
+                    <div className="p-2 rounded-xl bg-stone-100 dark:bg-[#0B1D3A] shrink-0">{p.icon}</div>
+                    <div className="flex-1">
+                      <div className="font-bold text-sm text-stone-900 dark:text-white flex items-center justify-between">
+                        <span>{language === 'ar' ? p.titleAr : p.titleEn}</span>
+                        {selected && <Check className="w-4 h-4 text-[#C8102E]" />}
+                      </div>
+                      <p className="text-xs text-stone-600 dark:text-slate-300 mt-1">
+                        {language === 'ar' ? p.descAr : p.descEn}
+                      </p>
                     </div>
-                    <p className="text-xs text-stone-600 mt-1">
-                      {language === 'ar' ? p.descAr : p.descEn}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Order Form */}
-          <div className="bg-white rounded-2xl p-6 border border-stone-200 shadow-xs">
+          <div className="bg-white dark:bg-[#13294B] rounded-2xl p-6 border border-stone-200 dark:border-white/10 shadow-xs">
             {sentSuccess ? (
               <div className="text-center py-6 space-y-3">
                 <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-                <h5 className="text-lg font-bold text-stone-900">
-                  {language === 'ar' ? 'تم إرسال طلب الإعلان للمراجعة بنجاح' : 'Ad Request Submitted for Review'}
+                <h5 className="text-lg font-bold text-stone-900 dark:text-white">
+                  {mode === 'subscription'
+                    ? language === 'ar'
+                      ? 'تم تسجيل طلب الاشتراك التجاري بنجاح'
+                      : 'Subscription Request Submitted'
+                    : language === 'ar'
+                    ? 'تم إرسال طلب الإعلان للمراجعة بنجاح'
+                    : 'Ad Request Submitted for Review'}
                 </h5>
-                <p className="text-xs text-stone-600">
+                <p className="text-xs text-stone-600 dark:text-slate-300">
                   {language === 'ar'
-                    ? 'بيانات التواصل محفوظة بشكل خاص ولا تُعرض للعامة. ستراجع الإدارة الحملة قبل النشر.'
-                    : 'Your contact details are stored privately. Admin review is required before launch.'}
+                    ? 'بيانات التواصل محفوظة بشكل خاص ولا تُعرض للعامة. ستراجع الإدارة الطلب وتفعيله.'
+                    : 'Your details are stored privately. Admin review is required before activation.'}
                 </p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 {!user && (
-                  <div className="p-3.5 rounded-xl bg-stone-900 text-white flex items-center justify-between gap-3 text-xs">
+                  <div className="p-3.5 rounded-xl bg-[#0B1D3A] text-white flex items-center justify-between gap-3 text-xs">
                     <span>
                       {language === 'ar'
                         ? 'سجل الدخول بحسابك لربط الطلب بحساب منشأتك'
-                        : 'Sign in with Google to submit your campaign'}
+                        : 'Sign in with Google to submit your business request'}
                     </span>
                     <button
                       type="button"
@@ -248,177 +309,257 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs font-bold text-stone-700 block mb-1">
-                      {language === 'ar' ? 'اسم الشركة أو العلامة *' : 'Business / Brand Name *'}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      minLength={2}
-                      maxLength={120}
-                      value={businessName}
-                      onChange={(e) => setBusinessName(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-stone-700 block mb-1">
-                      {language === 'ar' ? 'اسم المسؤول (محفوظ بخصوصية) *' : 'Contact Name (Private) *'}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      minLength={2}
-                      maxLength={100}
-                      value={contactName}
-                      onChange={(e) => setContactName(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
-                    />
-                  </div>
-                </div>
+                {mode === 'subscription' ? (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {(['starter', 'growth', 'enterprise'] as const).map((tier) => (
+                        <button
+                          key={tier}
+                          type="button"
+                          onClick={() => setPlanTier(tier)}
+                          className={`p-3.5 rounded-xl border text-start transition-colors ${
+                            planTier === tier
+                              ? 'border-[#D4AF37] bg-[#0B1D3A] text-white'
+                              : 'border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#0B1D3A]/60'
+                          }`}
+                        >
+                          <div className="font-bold text-sm uppercase">{tier}</div>
+                          <div className="text-[11px] opacity-80 mt-0.5">
+                            {tier === 'starter'
+                              ? language === 'ar'
+                                ? 'إدراج موثق بالدليل'
+                                : 'Verified Directory Profile'
+                              : tier === 'growth'
+                              ? language === 'ar'
+                                ? 'إدراج مميز + صفحة أعمال موثقة'
+                                : 'Featured + Verified Social Page'
+                              : language === 'ar'
+                              ? 'رعاية شاملة + أولوية الشريط المباشر'
+                              : 'Full Sponsor + Ticker Priority'}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs font-bold text-stone-700 block mb-1">
-                      {language === 'ar' ? 'عنوان الإعلان بالعربية *' : 'Arabic Headline *'}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      minLength={3}
-                      maxLength={160}
-                      value={titleAr}
-                      onChange={(e) => setTitleAr(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-stone-700 block mb-1">
-                      {language === 'ar' ? 'عنوان الإعلان بالإنجليزية *' : 'English Headline *'}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      minLength={3}
-                      maxLength={160}
-                      value={titleEn}
-                      onChange={(e) => setTitleEn(e.target.value)}
-                      dir="ltr"
-                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
-                    />
-                  </div>
-                </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'اسم الشركة أو العلامة *' : 'Business Name *'}
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          minLength={2}
+                          maxLength={120}
+                          value={businessName}
+                          onChange={(e) => setBusinessName(e.target.value)}
+                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'دورة الفوترة' : 'Billing Cycle'}
+                        </label>
+                        <select
+                          value={billingCycle}
+                          onChange={(e) => setBillingCycle(e.target.value as 'monthly' | 'annual')}
+                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                        >
+                          <option value="monthly">{language === 'ar' ? 'شهري' : 'Monthly'}</option>
+                          <option value="annual">{language === 'ar' ? 'سنوي' : 'Annual'}</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'قيمة الاتفاق (د.ب)' : 'Agreed Budget (BHD)'}
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          step="1"
+                          dir="ltr"
+                          value={amountBhd}
+                          onChange={(e) => setAmountBhd(e.target.value)}
+                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                        />
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'اسم الشركة أو العلامة *' : 'Business / Brand Name *'}
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          minLength={2}
+                          maxLength={120}
+                          value={businessName}
+                          onChange={(e) => setBusinessName(e.target.value)}
+                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'اسم المسؤول (محفوظ بخصوصية) *' : 'Contact Name (Private) *'}
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          minLength={2}
+                          maxLength={100}
+                          value={contactName}
+                          onChange={(e) => setContactName(e.target.value)}
+                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                        />
+                      </div>
+                    </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs font-bold text-stone-700 block mb-1">
-                      {language === 'ar' ? 'ملخص الإعلان بالعربية *' : 'Arabic Ad Details *'}
-                    </label>
-                    <textarea
-                      rows={2}
-                      required
-                      minLength={5}
-                      maxLength={600}
-                      value={summaryAr}
-                      onChange={(e) => setSummaryAr(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-stone-700 block mb-1">
-                      {language === 'ar' ? 'ملخص الإعلان بالإنجليزية *' : 'English Ad Details *'}
-                    </label>
-                    <textarea
-                      rows={2}
-                      required
-                      minLength={5}
-                      maxLength={600}
-                      value={summaryEn}
-                      onChange={(e) => setSummaryEn(e.target.value)}
-                      dir="ltr"
-                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
-                    />
-                  </div>
-                </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'عنوان الإعلان بالعربية *' : 'Arabic Headline *'}
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          minLength={3}
+                          maxLength={160}
+                          value={titleAr}
+                          onChange={(e) => setTitleAr(e.target.value)}
+                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'عنوان الإعلان بالإنجليزية *' : 'English Headline *'}
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          minLength={3}
+                          maxLength={160}
+                          value={titleEn}
+                          onChange={(e) => setTitleEn(e.target.value)}
+                          dir="ltr"
+                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                        />
+                      </div>
+                    </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
-                    <label className="text-xs font-bold text-stone-700 block mb-1">
-                      {language === 'ar' ? 'الهاتف / واتساب *' : 'Phone / WhatsApp *'}
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      minLength={5}
-                      maxLength={40}
-                      value={contactPhone}
-                      onChange={(e) => setContactPhone(e.target.value)}
-                      dir="ltr"
-                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-stone-700 block mb-1">
-                      {language === 'ar' ? 'البريد الإلكتروني *' : 'Email *'}
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      maxLength={160}
-                      value={contactEmail}
-                      onChange={(e) => setContactEmail(e.target.value)}
-                      dir="ltr"
-                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-stone-700 block mb-1">
-                      {language === 'ar' ? 'الرابط المستهدف (HTTPS)' : 'Target URL (HTTPS)'}
-                    </label>
-                    <input
-                      type="url"
-                      maxLength={500}
-                      value={targetUrl}
-                      onChange={(e) => setTargetUrl(e.target.value)}
-                      dir="ltr"
-                      placeholder="https://..."
-                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
-                    />
-                  </div>
-                </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'ملخص الإعلان بالعربية *' : 'Arabic Ad Details *'}
+                        </label>
+                        <textarea
+                          rows={2}
+                          required
+                          minLength={5}
+                          maxLength={600}
+                          value={summaryAr}
+                          onChange={(e) => setSummaryAr(e.target.value)}
+                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'ملخص الإعلان بالإنجليزية *' : 'English Ad Details *'}
+                        </label>
+                        <textarea
+                          rows={2}
+                          required
+                          minLength={5}
+                          maxLength={600}
+                          value={summaryEn}
+                          onChange={(e) => setSummaryEn(e.target.value)}
+                          dir="ltr"
+                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                        />
+                      </div>
+                    </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs font-bold text-stone-700 block mb-1">
-                      {language === 'ar' ? 'القسم المرتبط' : 'Linked Section'}
-                    </label>
-                    <select
-                      value={targetSection}
-                      onChange={(e) => setTargetSection(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white"
-                    >
-                      <option value="directory">{language === 'ar' ? 'الدليل التجاري' : 'Business Directory'}</option>
-                      <option value="hotels">{language === 'ar' ? 'الفنادق' : 'Hotels'}</option>
-                      <option value="restaurants">{language === 'ar' ? 'المطاعم' : 'Restaurants'}</option>
-                      <option value="events">{language === 'ar' ? 'الفعاليات' : 'Events'}</option>
-                      <option value="investment">{language === 'ar' ? 'الاستثمار' : 'Investment'}</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-stone-700 block mb-1">
-                      {language === 'ar' ? 'ملاحظات إضافية' : 'Campaign Notes'}
-                    </label>
-                    <input
-                      type="text"
-                      maxLength={600}
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
-                    />
-                  </div>
-                </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'الهاتف / واتساب *' : 'Phone / WhatsApp *'}
+                        </label>
+                        <input
+                          type="tel"
+                          required
+                          minLength={5}
+                          maxLength={40}
+                          value={contactPhone}
+                          onChange={(e) => setContactPhone(e.target.value)}
+                          dir="ltr"
+                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'البريد الإلكتروني *' : 'Email *'}
+                        </label>
+                        <input
+                          type="email"
+                          required
+                          maxLength={160}
+                          value={contactEmail}
+                          onChange={(e) => setContactEmail(e.target.value)}
+                          dir="ltr"
+                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'الرابط المستهدف (HTTPS)' : 'Target URL (HTTPS)'}
+                        </label>
+                        <input
+                          type="url"
+                          maxLength={500}
+                          value={targetUrl}
+                          onChange={(e) => setTargetUrl(e.target.value)}
+                          dir="ltr"
+                          placeholder="https://..."
+                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'القسم المرتبط' : 'Linked Section'}
+                        </label>
+                        <select
+                          value={targetSection}
+                          onChange={(e) => setTargetSection(e.target.value)}
+                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
+                        >
+                          <option value="directory">{language === 'ar' ? 'الدليل التجاري' : 'Business Directory'}</option>
+                          <option value="hotels">{language === 'ar' ? 'الفنادق' : 'Hotels'}</option>
+                          <option value="restaurants">{language === 'ar' ? 'المطاعم' : 'Restaurants'}</option>
+                          <option value="events">{language === 'ar' ? 'الفعاليات' : 'Events'}</option>
+                          <option value="investment">{language === 'ar' ? 'الاستثمار' : 'Investment'}</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold block mb-1">
+                          {language === 'ar' ? 'ملاحظات إضافية' : 'Campaign Notes'}
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={600}
+                          value={notes}
+                          onChange={(e) => setNotes(e.target.value)}
+                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 <div className="flex justify-end pt-2">
                   <button
@@ -430,9 +571,13 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                     <span>
                       {submitting
                         ? '...'
+                        : mode === 'subscription'
+                        ? language === 'ar'
+                          ? 'إرسال طلب الاشتراك'
+                          : 'Submit Subscription Request'
                         : language === 'ar'
-                          ? 'إرسال طلب الإعلان للمراجعة'
-                          : 'Submit Ad Request'}
+                        ? 'إرسال طلب الإعلان للمراجعة'
+                        : 'Submit Ad Request'}
                     </span>
                   </button>
                 </div>

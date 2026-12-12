@@ -30,49 +30,49 @@ export const Footer: React.FC<FooterProps> = ({
   );
 
   return (
-    <footer className="bg-gradient-to-b from-[#F9F6F0] via-[#F4EFE6] to-[#ECE5D8] text-stone-800 pt-16 pb-12 border-t border-stone-300/80">
+    <footer className="bg-gradient-to-b from-[#F9F6F0] via-[#F4EFE6] to-[#ECE5D8] dark:from-[#0B1D3A] dark:via-[#08162E] dark:to-[#050E1E] text-stone-800 dark:text-slate-200 pt-16 pb-12 border-t border-stone-300/80 dark:border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Top Tier: Brand & Royal Dedication */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-stone-300/80">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-stone-300/80 dark:border-slate-800">
           
           {/* Brand Info */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
               <span className="text-3xl" aria-hidden="true">🇧🇭</span>
               <div>
-                <h2 className="text-2xl font-black font-display tracking-tight text-stone-950">
+                <h2 className="text-2xl font-black font-display tracking-tight text-[#0B1D3A] dark:text-white">
                   {t('appTitle')}
                 </h2>
-                <p className="text-sm font-bold text-[#C8102E] mt-0.5">
+                <p className="text-sm font-bold text-[#C8102E] dark:text-[#E6C567] mt-0.5">
                   «{t('appSubtitle')}»
                 </p>
               </div>
             </div>
-            <p className="text-sm text-stone-600 leading-relaxed max-w-md font-medium">
+            <p className="text-sm text-stone-600 dark:text-slate-300 leading-relaxed max-w-md font-medium">
               {language === 'ar'
-                ? 'منصة ثقافية وسياحية رقمية مستقلة، تهدف لتوثيق تاريخ مملكة البحرين وحضاراتها العريقة ومعالمها البارزة وتراثها الإنساني برؤية عصرية سهلة المنال.'
-                : 'An independent digital cultural and tourism platform documenting the civilizational heritage, historical landmarks, and timeless spirit of the Kingdom of Bahrain.'}
+                ? 'منصة رقمية شاملة لمملكة البحرين تجمع السياحة والتراث، التواصل الاجتماعي، الأخبار الموثوقة، الأعمال، السوق، الوظائف، العقارات، والذكاء الاصطناعي.'
+                : 'A global digital ecosystem for the Kingdom of Bahrain uniting tourism, heritage, social networking, verified news, business directory, marketplace, jobs, properties, and AI.'}
             </p>
           </div>
 
           {/* Elegant Dedication Card */}
-          <div className="md:col-span-7 bg-white rounded-2xl p-6 sm:p-7 border border-stone-200/90 shadow-md">
-            <div className="flex items-center gap-2 text-[#C8102E] text-xs font-bold uppercase tracking-wider mb-2">
-              <Heart className="w-3.5 h-3.5 fill-[#C8102E]" />
+          <div className="md:col-span-7 bg-white dark:bg-[#0F2447] rounded-2xl p-6 sm:p-7 border border-stone-200/90 dark:border-slate-700 shadow-md">
+            <div className="flex items-center gap-2 text-[#C8102E] dark:text-[#E6C567] text-xs font-bold uppercase tracking-wider mb-2">
+              <Heart className="w-3.5 h-3.5 fill-current" />
               <span>{t('dedicationTitle')}</span>
             </div>
-            <blockquote className="text-base sm:text-lg font-serif italic text-stone-900 leading-relaxed font-semibold">
+            <blockquote className="text-base sm:text-lg font-serif italic text-stone-900 dark:text-stone-100 leading-relaxed font-semibold">
               «{t('dedicationText')}»
             </blockquote>
             
-            <div className="mt-5 pt-4 border-t border-stone-200 flex flex-wrap items-center justify-between gap-4">
+            <div className="mt-5 pt-4 border-t border-stone-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-0.5">
-                <p className="text-sm font-bold text-stone-900">
+                <p className="text-sm font-bold text-stone-900 dark:text-white">
                   {t('designerCredit')}
                 </p>
-                <p className="text-xs text-stone-500 font-medium">
-                  Senior Software Architect & UX/UI Designer
+                <p className="text-xs text-stone-500 dark:text-slate-400 font-medium">
+                  Founder · Discover Bahrain Digital Ecosystem
                 </p>
               </div>
 
@@ -92,67 +92,67 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* Quick Links & Institutional Sources */}
-        <div className="py-8 grid grid-cols-2 sm:grid-cols-4 gap-6 text-sm border-b border-stone-300/80">
+        <div className="py-8 grid grid-cols-2 sm:grid-cols-4 gap-6 text-sm border-b border-stone-300/80 dark:border-slate-800">
           <div>
-            <h3 className="text-xs font-bold text-stone-900 uppercase tracking-wider mb-3">
-              {language === 'ar' ? 'أقسام المنصة' : 'Platform'}
+            <h3 className="text-xs font-bold text-[#0B1D3A] dark:text-[#E6C567] uppercase tracking-wider mb-3">
+              {language === 'ar' ? 'أقسام المنصة' : 'Ecosystem'}
             </h3>
             <ul className="space-y-2">
               <li>
-                <button onClick={() => onNavigate('investment')} className="text-amber-800 hover:text-amber-950 font-bold transition-colors text-right flex items-center gap-1">
-                  <span>💼 {language === 'ar' ? 'الاستثمار وفرص الأعمال' : 'Invest in Bahrain & Opportunities'}</span>
+                <button onClick={() => onNavigate('investment')} className="text-amber-800 dark:text-amber-300 hover:underline font-bold transition-colors text-start flex items-center gap-1">
+                  <span>{language === 'ar' ? 'الاستثمار وفرص الأعمال' : 'Invest in Bahrain'}</span>
                 </button>
               </li>
               {onOpenArticle && (
                 <li>
-                  <button onClick={onOpenArticle} className="text-blue-700 hover:text-blue-900 font-bold transition-colors text-right">
-                    {language === 'ar' ? '📊 دراسة: التحول الرقمي والذكاء الاصطناعي' : '📊 Study: Digital Transformation & AI'}
+                  <button onClick={onOpenArticle} className="text-blue-700 dark:text-sky-300 hover:underline font-bold transition-colors text-start">
+                    {language === 'ar' ? 'دراسة التحول الرقمي والذكاء الاصطناعي' : 'Digital Transformation & AI Study'}
                   </button>
                 </li>
               )}
               <li>
-                <button onClick={() => onNavigate('directory')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
-                  {language === 'ar' ? 'الدليل التجاري والشركات' : 'Commercial Directory'}
+                <button onClick={() => onNavigate('news')} className="text-stone-600 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors font-medium">
+                  {language === 'ar' ? 'أخبار البحرين المباشرة' : 'Bahrain News'}
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('community')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
-                  {language === 'ar' ? 'مجتمع البحرين التفاعلي' : 'Bahrain Community'}
+                <button onClick={() => onNavigate('community')} className="text-stone-600 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors font-medium">
+                  {language === 'ar' ? 'مجتمع البحرين التفاعلي' : 'Bahrain Social'}
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('hotels')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
+                <button onClick={() => onNavigate('directory')} className="text-stone-600 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors font-medium">
+                  {language === 'ar' ? 'الدليل التجاري والشركات' : 'Bahrain Business'}
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('marketplace')} className="text-stone-600 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors font-medium">
+                  {language === 'ar' ? 'سوق البحرين' : 'Bahrain Marketplace'}
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('jobs')} className="text-stone-600 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors font-medium">
+                  {language === 'ar' ? 'وظائف البحرين' : 'Bahrain Jobs'}
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('properties')} className="text-stone-600 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors font-medium">
+                  {language === 'ar' ? 'عقارات البحرين' : 'Bahrain Properties'}
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('hotels')} className="text-stone-600 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors font-medium">
                   {language === 'ar' ? 'الفنادق والمنتجعات' : 'Hotels & Resorts'}
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('restaurants')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
-                  {language === 'ar' ? 'المطاعم والمقاهي' : 'Restaurants & Cafes'}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('events')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
+                <button onClick={() => onNavigate('events')} className="text-stone-600 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors font-medium">
                   {language === 'ar' ? 'الفعاليات والمهرجانات' : 'Events & Festivals'}
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('landmarks')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
+                <button onClick={() => onNavigate('landmarks')} className="text-stone-600 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors font-medium">
                   {t('landmarks')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('cities')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
-                  {t('cities')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('museums')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
-                  {t('museums')}
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('history')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
-                  {t('history')}
                 </button>
               </li>
             </ul>

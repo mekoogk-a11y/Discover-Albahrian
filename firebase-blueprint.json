@@ -7,6 +7,7 @@
       "properties": {
         "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["super_admin", "moderator", "editor"] },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "email", "createdAt"]
@@ -24,6 +25,9 @@
         "city": { "type": "string", "maxLength": 60 },
         "showCity": { "type": "boolean" },
         "allowFollows": { "type": "boolean" },
+        "accountVisibility": { "type": "string", "enum": ["public", "private"] },
+        "accountType": { "type": "string", "enum": ["personal", "business", "official"] },
+        "isVerified": { "type": "boolean" },
         "isSuspended": { "type": "boolean" },
         "followersCount": { "type": "integer" },
         "followingCount": { "type": "integer" },
@@ -65,9 +69,38 @@
       },
       "required": ["uid", "createdAt"]
     },
+    "SavedPost": {
+      "title": "SavedPost",
+      "description": "Bookmarked community post saved by a user",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "createdAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "Private in-app notification scoped strictly to recipient user",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["like", "comment", "follow", "message", "system", "application", "inquiry"] },
+        "titleAr": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "targetSection": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "actorUid", "actorName", "type", "titleAr", "titleEn", "isRead", "createdAt"]
+    },
     "CommunityPost": {
       "title": "CommunityPost",
-      "description": "Bahrain Community post",
+      "description": "Bahrain Community post with optional image or video URL",
       "type": "object",
       "properties": {
         "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -76,6 +109,7 @@
         "authorPhotoURL": { "type": "string", "maxLength": 500 },
         "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
         "imageUrl": { "type": "string", "maxLength": 500 },
+        "videoUrl": { "type": "string", "maxLength": 500 },
         "category": { "type": "string", "enum": ["experience", "photo", "question", "tip", "event"] },
         "locationTag": { "type": "string", "maxLength": 80 },
         "likesCount": { "type": "integer" },
@@ -111,13 +145,96 @@
       },
       "required": ["postId", "authorId", "authorName", "content", "status", "createdAt"]
     },
+    "CommunityStory": {
+      "title": "CommunityStory",
+      "description": "24-hour Bahrain Social Story item",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorPhotoURL": { "type": "string", "maxLength": 500 },
+        "caption": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "accentTheme": { "type": "string", "enum": ["navy", "red", "gold"] },
+        "expiresAtMs": { "type": "integer" },
+        "status": { "type": "string", "enum": ["published", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "caption", "accentTheme", "expiresAtMs", "status", "createdAt"]
+    },
+    "DirectMessageThread": {
+      "title": "DirectMessageThread",
+      "description": "Private 1-to-1 messaging thread strictly scoped to participants uidA and uidB",
+      "type": "object",
+      "properties": {
+        "uidA": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uidB": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameA": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "nameB": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "lastMessage": { "type": "string", "maxLength": 500 },
+        "lastSenderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uidA", "uidB", "nameA", "nameB", "lastMessage", "lastSenderId", "createdAt", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Individual private message inside a participant-locked DM thread",
+      "type": "object",
+      "properties": {
+        "threadId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["threadId", "senderId", "senderName", "text", "createdAt"]
+    },
+    "SocialGroup": {
+      "title": "SocialGroup",
+      "description": "Community group or verified business page inside Bahrain Social",
+      "type": "object",
+      "properties": {
+        "creatorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "creatorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "groupType": { "type": "string", "enum": ["community", "business_page"] },
+        "nameAr": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "descriptionAr": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "descriptionEn": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "category": { "type": "string", "maxLength": 60 },
+        "city": { "type": "string", "maxLength": 60 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "websiteUrl": { "type": "string", "maxLength": 400 },
+        "isVerified": { "type": "boolean" },
+        "membersCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["published", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorUid", "creatorName", "groupType", "nameAr", "nameEn", "descriptionAr", "descriptionEn", "category", "isVerified", "membersCount", "status", "createdAt", "updatedAt"]
+    },
+    "GroupMembership": {
+      "title": "GroupMembership",
+      "description": "Membership document inside a social group or business page",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "role": { "type": "string", "enum": ["owner", "member"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "uid", "displayName", "role", "createdAt"]
+    },
     "ModerationReport": {
       "title": "ModerationReport",
       "description": "Abuse, spam, or privacy report submitted by a user",
       "type": "object",
       "properties": {
         "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "targetType": { "type": "string", "enum": ["post", "comment", "user"] },
+        "targetType": { "type": "string", "enum": ["post", "comment", "user", "listing", "story", "group"] },
         "targetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "targetAuthorId": { "type": "string", "maxLength": 128 },
         "reason": { "type": "string", "enum": ["spam", "privacy_doxxing", "harassment", "misinformation", "other"] },
@@ -259,6 +376,195 @@
       },
       "required": ["submitterUid", "category", "businessName", "contactPerson", "phone", "email", "city", "description", "agreedTerms", "status", "createdAt", "updatedAt"]
     },
+    "MarketplaceListing": {
+      "title": "MarketplaceListing",
+      "description": "Classified listing on Bahrain Marketplace (zero PII; inquiries via /inquiries)",
+      "type": "object",
+      "properties": {
+        "sellerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "titleAr": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["electronics", "vehicles", "services", "crafts", "fashion", "home", "other"] },
+        "condition": { "type": "string", "enum": ["new", "used", "service"] },
+        "priceBhd": { "type": "number" },
+        "negotiable": { "type": "boolean" },
+        "cityAr": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "cityEn": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "descriptionAr": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "descriptionEn": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "isFeatured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["published", "sold", "archived", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerUid", "sellerName", "titleAr", "titleEn", "category", "condition", "priceBhd", "negotiable", "cityAr", "cityEn", "descriptionAr", "descriptionEn", "isFeatured", "status", "createdAt", "updatedAt"]
+    },
+    "JobListing": {
+      "title": "JobListing",
+      "description": "Verified job opportunity posted on Bahrain Jobs",
+      "type": "object",
+      "properties": {
+        "employerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "titleAr": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["tech", "finance", "hospitality", "engineering", "sales", "healthcare", "operations", "other"] },
+        "employmentType": { "type": "string", "enum": ["full_time", "part_time", "contract", "remote", "internship"] },
+        "cityAr": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "cityEn": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "salaryRange": { "type": "string", "maxLength": 80 },
+        "descriptionAr": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "descriptionEn": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "isFeatured": { "type": "boolean" },
+        "applicationsCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["published", "closed", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employerUid", "companyName", "titleAr", "titleEn", "category", "employmentType", "cityAr", "cityEn", "descriptionAr", "descriptionEn", "isFeatured", "applicationsCount", "status", "createdAt", "updatedAt"]
+    },
+    "JobApplication": {
+      "title": "JobApplication",
+      "description": "Private job application strictly readable by applicant, employer, and admin",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "employerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "applicantUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "applicantName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "applicantEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "applicantPhone": { "type": "string", "minLength": 5, "maxLength": 40 },
+        "portfolioUrl": { "type": "string", "maxLength": 400 },
+        "coverLetter": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["submitted", "reviewed", "shortlisted", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "jobTitle", "employerUid", "applicantUid", "applicantName", "applicantEmail", "applicantPhone", "coverLetter", "status", "createdAt", "updatedAt"]
+    },
+    "PropertyListing": {
+      "title": "PropertyListing",
+      "description": "Real estate sale or rental listing on Bahrain Properties (zero PII; inquiries via /inquiries)",
+      "type": "object",
+      "properties": {
+        "agentUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agencyName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "titleAr": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "listingType": { "type": "string", "enum": ["rent", "sale"] },
+        "propertyType": { "type": "string", "enum": ["apartment", "villa", "commercial", "office", "land"] },
+        "cityAr": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "cityEn": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "areaAr": { "type": "string", "maxLength": 80 },
+        "areaEn": { "type": "string", "maxLength": 80 },
+        "priceBhd": { "type": "number" },
+        "bedrooms": { "type": "integer" },
+        "bathrooms": { "type": "integer" },
+        "areaSqm": { "type": "integer" },
+        "descriptionAr": { "type": "string", "minLength": 10, "maxLength": 1400 },
+        "descriptionEn": { "type": "string", "minLength": 10, "maxLength": 1400 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "isFeatured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["published", "archived", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["agentUid", "agencyName", "titleAr", "titleEn", "listingType", "propertyType", "cityAr", "cityEn", "priceBhd", "descriptionAr", "descriptionEn", "isFeatured", "status", "createdAt", "updatedAt"]
+    },
+    "ListingInquiry": {
+      "title": "ListingInquiry",
+      "description": "Private buyer/renter/client inquiry strictly isolated to sender, listing owner, and admin",
+      "type": "object",
+      "properties": {
+        "targetType": { "type": "string", "enum": ["marketplace", "property", "directory"] },
+        "targetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "senderEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "senderPhone": { "type": "string", "maxLength": 40 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["new", "replied", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "targetId", "targetTitle", "ownerUid", "senderUid", "senderName", "senderEmail", "message", "status", "createdAt", "updatedAt"]
+    },
+    "EventSubmission": {
+      "title": "EventSubmission",
+      "description": "User-submitted event awaiting admin moderation before appearing in public events",
+      "type": "object",
+      "properties": {
+        "submitterUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "titleAr": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "titleEn": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "dateISO": { "type": "string", "maxLength": 20, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "timeLabel": { "type": "string", "maxLength": 60 },
+        "venueAr": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "venueEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["exhibition", "conference", "cultural", "tourism", "festival"] },
+        "descriptionAr": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "descriptionEn": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "officialUrl": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["submitterUid", "organizerName", "titleAr", "titleEn", "dateISO", "venueAr", "venueEn", "category", "descriptionAr", "descriptionEn", "status", "createdAt", "updatedAt"]
+    },
+    "BusinessSubscription": {
+      "title": "BusinessSubscription",
+      "description": "Commercial plan subscription request or active package",
+      "type": "object",
+      "properties": {
+        "subscriberUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "planTier": { "type": "string", "enum": ["starter", "growth", "enterprise"] },
+        "billingCycle": { "type": "string", "enum": ["monthly", "annual"] },
+        "amountBhd": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "active", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subscriberUid", "businessName", "planTier", "billingCycle", "amountBhd", "status", "createdAt", "updatedAt"]
+    },
+    "RevenueRecord": {
+      "title": "RevenueRecord",
+      "description": "Admin-only commercial revenue entry linked to approved ads or subscriptions",
+      "type": "object",
+      "properties": {
+        "sourceType": { "type": "string", "enum": ["advertising", "subscription", "featured_listing", "partnership"] },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "amountBhd": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "recordedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sourceType", "businessName", "amountBhd", "recordedBy", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global platform configuration managed by platform administrators",
+      "type": "object",
+      "properties": {
+        "defaultLanguage": { "type": "string", "enum": ["ar", "en"] },
+        "announcementAr": { "type": "string", "maxLength": 240 },
+        "announcementEn": { "type": "string", "maxLength": 240 },
+        "enableMarketplace": { "type": "boolean" },
+        "enableJobs": { "type": "boolean" },
+        "enableProperties": { "type": "boolean" },
+        "enableSocial": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["defaultLanguage", "enableMarketplace", "enableJobs", "enableProperties", "enableSocial", "updatedBy", "updatedAt"]
+    },
     "AnalyticsDaily": {
       "title": "AnalyticsDaily",
       "description": "Daily engagement counters",
@@ -299,6 +605,14 @@
       "schema": { "$ref": "#/entities/FollowEdge" },
       "description": "Followers edges"
     },
+    "/users/{userId}/saved_posts/{postId}": {
+      "schema": { "$ref": "#/entities/SavedPost" },
+      "description": "Saved/bookmarked community posts per user"
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "Private user notifications"
+    },
     "/posts/{postId}": {
       "schema": { "$ref": "#/entities/CommunityPost" },
       "description": "Bahrain Community posts"
@@ -310,6 +624,26 @@
     "/posts/{postId}/comments/{commentId}": {
       "schema": { "$ref": "#/entities/PostComment" },
       "description": "Post comments"
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/CommunityStory" },
+      "description": "Bahrain Social 24h stories"
+    },
+    "/dm_threads/{threadId}": {
+      "schema": { "$ref": "#/entities/DirectMessageThread" },
+      "description": "Participant-locked direct message threads"
+    },
+    "/dm_threads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Individual messages inside DM threads"
+    },
+    "/social_groups/{groupId}": {
+      "schema": { "$ref": "#/entities/SocialGroup" },
+      "description": "Bahrain Social groups and verified business pages"
+    },
+    "/social_groups/{groupId}/members/{userId}": {
+      "schema": { "$ref": "#/entities/GroupMembership" },
+      "description": "Group membership documents"
     },
     "/reports/{reportId}": {
       "schema": { "$ref": "#/entities/ModerationReport" },
@@ -338,6 +672,42 @@
     "/directory_submissions/{submissionId}": {
       "schema": { "$ref": "#/entities/DirectorySubmission" },
       "description": "Pending business directory applications"
+    },
+    "/marketplace_listings/{listingId}": {
+      "schema": { "$ref": "#/entities/MarketplaceListing" },
+      "description": "Bahrain Marketplace classified listings"
+    },
+    "/job_listings/{jobId}": {
+      "schema": { "$ref": "#/entities/JobListing" },
+      "description": "Bahrain Jobs career listings"
+    },
+    "/job_applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/JobApplication" },
+      "description": "Private job applications isolated to applicant, employer, and admin"
+    },
+    "/property_listings/{propertyId}": {
+      "schema": { "$ref": "#/entities/PropertyListing" },
+      "description": "Bahrain Properties rental and sale listings"
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ListingInquiry" },
+      "description": "Private inquiries for Marketplace, Properties, and Directory"
+    },
+    "/event_submissions/{eventId}": {
+      "schema": { "$ref": "#/entities/EventSubmission" },
+      "description": "Community event submissions pending or approved by admin"
+    },
+    "/subscriptions/{subId}": {
+      "schema": { "$ref": "#/entities/BusinessSubscription" },
+      "description": "Commercial subscription requests and active plans"
+    },
+    "/revenue_records/{recId}": {
+      "schema": { "$ref": "#/entities/RevenueRecord" },
+      "description": "Admin-only commercial revenue records"
+    },
+    "/platform_settings/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global platform configuration"
     },
     "/analytics_daily/{dateId}": {
       "schema": { "$ref": "#/entities/AnalyticsDaily" },

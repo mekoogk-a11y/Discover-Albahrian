@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Megaphone, ExternalLink } from 'lucide-react';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { AppErrorBoundary } from './firebase';
 import { dataService } from './services/dataService';
 import { firestoreService } from './services/firestoreService';
@@ -17,7 +18,8 @@ import {
   DailyDiscovery,
   ItemType,
   CommercialDirectoryCategory,
-  AdCampaign
+  AdCampaign,
+  PlatformSettings
 } from './types';
 
 // Components
@@ -25,6 +27,7 @@ import { Header } from './components/Header';
 import { BahrainFlagAiIcon } from './components/BahrainFlagAiIcon';
 import { LiveNewsTicker } from './components/LiveNewsTicker';
 import { HeroSection } from './components/HeroSection';
+import { BahrainNewsSection } from './components/BahrainNewsSection';
 import { InvestmentSection } from './components/InvestmentSection';
 import { TechArticleTeaserSection } from './components/TechArticleTeaserSection';
 import { DigitalTransformationArticle } from './components/DigitalTransformationArticle';
@@ -35,6 +38,9 @@ import { RestaurantsSection } from './components/RestaurantsSection';
 import { HospitalitySection } from './components/HospitalitySection';
 import { EventsSection } from './components/EventsSection';
 import { BusinessDirectorySection } from './components/BusinessDirectorySection';
+import { BahrainMarketplaceSection } from './components/BahrainMarketplaceSection';
+import { BahrainJobsSection } from './components/BahrainJobsSection';
+import { BahrainPropertiesSection } from './components/BahrainPropertiesSection';
 import { BahrainCommunitySection } from './components/BahrainCommunitySection';
 import { LandmarksSection } from './components/LandmarksSection';
 import { CitiesSection } from './components/CitiesSection';
@@ -74,6 +80,7 @@ function AppContent() {
   const [heritage] = useState(() => dataService.getHeritage());
   const [dailyDiscovery] = useState<DailyDiscovery>(() => dataService.getDailyDiscovery());
   const [homepageBannerAds, setHomepageBannerAds] = useState<AdCampaign[]>([]);
+  const [platformSettings, setPlatformSettings] = useState<PlatformSettings | null>(null);
 
   // Favorites
   const [favorites, setFavorites] = useState<FavoriteItem[]>(() => dataService.getFavorites());
@@ -120,12 +127,16 @@ function AppContent() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Load approved homepage banner ads & track view when signed in
+  // Load approved homepage banner ads & global platform settings
   useEffect(() => {
     firestoreService
       .listApprovedAds()
       .then((ads) => setHomepageBannerAds(ads.filter((a) => a.placement === 'homepage_banner')))
       .catch(() => setHomepageBannerAds([]));
+    firestoreService
+      .getGlobalPlatformSettings()
+      .then(setPlatformSettings)
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -217,6 +228,10 @@ function AppContent() {
     firestoreService
       .listApprovedAds()
       .then((ads) => setHomepageBannerAds(ads.filter((a) => a.placement === 'homepage_banner')))
+      .catch(() => {});
+    firestoreService
+      .getGlobalPlatformSettings()
+      .then(setPlatformSettings)
       .catch(() => {});
   }, []);
 
@@ -385,9 +400,22 @@ function AppContent() {
     setBusinessModalOpen(true);
   };
 
+  const enableSocial = platformSettings ? platformSettings.enableSocial !== false : true;
+  const enableMarketplace = platformSettings ? platformSettings.enableMarketplace !== false : true;
+  const enableJobs = platformSettings ? platformSettings.enableJobs !== false : true;
+  const enableProperties = platformSettings ? platformSettings.enableProperties !== false : true;
+  const announcementText =
+    language === 'ar' ? platformSettings?.announcementAr : platformSettings?.announcementEn;
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] text-stone-900 selection:bg-[#C8102E] selection:text-white">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F5] dark:bg-[#071327] text-stone-900 dark:text-slate-100 selection:bg-[#C8102E] selection:text-white transition-colors">
       
+      {announcementText && (
+        <div className="bg-[#D4AF37] text-[#0B1D3A] text-xs font-bold py-2 px-4 text-center">
+          {announcementText}
+        </div>
+      )}
+
       {/* 1. Header */}
       <Header
         onOpenSearch={() => setSearchOpen(true)}
@@ -430,7 +458,10 @@ function AppContent() {
           />
 
           {/* 2. Hero Section */}
-          <HeroSection onNavigate={handleNavigate} />
+          <HeroSection
+            onNavigate={handleNavigate}
+            onOpenAssistant={() => setAssistantOpen(true)}
+          />
 
           {/* Approved Homepage Banner Sponsored Placements (Only rendered when admin-approved banners exist) */}
           {homepageBannerAds.length > 0 && (
@@ -552,7 +583,11 @@ function AppContent() {
           />
 
           {/* 10. Events & Festivals */}
-          <EventsSection events={events} onShare={openShare} />
+          <EventsSection
+            events={events}
+            onShare={openShare}
+            onOpenAuthModal={() => setAuthOpen(true)}
+          />
 
           {/* 11. Commercial Business Directory (6 Categories + Verified Listings + Advertise CTA) */}
           <BusinessDirectorySection
@@ -560,8 +595,31 @@ function AppContent() {
             onOpenAdvertise={() => setAdvertiseOpen(true)}
           />
 
+          {/* 11.5 Bahrain News Portal */}
+          <BahrainNewsSection />
+
+          {/* 11.6 Bahrain Marketplace */}
+          {enableMarketplace && (
+            <BahrainMarketplaceSection onOpenAuthModal={() => setAuthOpen(true)} />
+          )}
+
+          {/* 11.7 Bahrain Jobs */}
+          {enableJobs && (
+            <BahrainJobsSection onOpenAuthModal={() => setAuthOpen(true)} />
+          )}
+
+          {/* 11.8 Bahrain Properties */}
+          {enableProperties && (
+            <BahrainPropertiesSection onOpenAuthModal={() => setAuthOpen(true)} />
+          )}
+
           {/* 12. Bahrain Community Social Network */}
-          <BahrainCommunitySection onOpenAuthModal={() => setAuthOpen(true)} />
+          {enableSocial && (
+            <BahrainCommunitySection
+              onOpenAuthModal={() => setAuthOpen(true)}
+              onShare={openShare}
+            />
+          )}
 
           {/* 13. Landmarks Section */}
           <LandmarksSection
@@ -740,11 +798,13 @@ function AppContent() {
 export default function App() {
   return (
     <AppErrorBoundary>
-      <LanguageProvider>
-        <AuthProvider>
-          <AppContent />
-        </AuthProvider>
-      </LanguageProvider>
+      <ThemeProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <AppContent />
+          </AuthProvider>
+        </LanguageProvider>
+      </ThemeProvider>
     </AppErrorBoundary>
   );
 }

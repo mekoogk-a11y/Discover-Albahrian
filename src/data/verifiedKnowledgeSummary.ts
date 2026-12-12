@@ -116,6 +116,34 @@ export const VERIFIED_SITE_SECTIONS: VerifiedSiteSectionRef[] = [
     titleEn: 'Bahrain Community Network',
     summaryAr: 'شبكة تواصل آمنة لتبادل التجارب السياحية والصور والنصائح في مملكة البحرين.',
     summaryEn: 'Moderated social community for sharing travel experiences, photography, tips, and local questions.'
+  },
+  {
+    id: 'news',
+    titleAr: 'بوابة أخبار البحرين المباشرة',
+    titleEn: 'Bahrain Live News Portal',
+    summaryAr: 'أخبار البحرين المعتمدة من مصادر رسمية وموثقة مع ملخصات ثنائية اللغة وروابط المصادر.',
+    summaryEn: 'Verified Bahrain news portal with source-attributed summaries across tourism, business, and events.'
+  },
+  {
+    id: 'marketplace',
+    titleAr: 'سوق البحرين المفتوح',
+    titleEn: 'Bahrain Marketplace & Classifieds',
+    summaryAr: 'إعلانات مبوبة لبيع وشراء المنتجات والخدمات والحرف في البحرين مع استفسارات خاصة محمية.',
+    summaryEn: 'Moderated classifieds marketplace across electronics, vehicles, crafts, and services with private inquiries.'
+  },
+  {
+    id: 'jobs',
+    titleAr: 'بوابة وظائف البحرين',
+    titleEn: 'Bahrain Jobs & Careers',
+    summaryAr: 'فرص العمل والتوظيف في مختلف القطاعات بالبحرين مع تقديم طلبات توظيف خاصة وآمنة.',
+    summaryEn: 'Verified Bahrain career openings across hospitality, fintech, tech, and engineering with private applications.'
+  },
+  {
+    id: 'properties',
+    titleAr: 'عقارات البحرين',
+    titleEn: 'Bahrain Real Estate & Properties',
+    summaryAr: 'دليل الشقق والفلل والمكاتب والعقارات للإيجار والبيع في مناطق البحرين المختلفة.',
+    summaryEn: 'Apartments, villas, commercial offices, and land for rent or sale across Bahrain with private agent inquiries.'
   }
 ];
 

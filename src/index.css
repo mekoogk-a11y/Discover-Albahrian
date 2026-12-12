@@ -65,3 +65,33 @@
 .animate-fade-in {
   animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+@keyframes bahrainAiFloat {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.03);
+  }
+}
+
+@keyframes bahrainAiHalo {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-bahrain-ai-float {
+    animation: bahrainAiFloat 3.6s ease-in-out infinite;
+  }
+
+  .animate-bahrain-ai-halo {
+    animation: bahrainAiHalo 3.2s ease-in-out infinite;
+  }
+}

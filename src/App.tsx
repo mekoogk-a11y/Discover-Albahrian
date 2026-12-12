@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Bot, Megaphone, ExternalLink } from 'lucide-react';
+import { Megaphone, ExternalLink } from 'lucide-react';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AppErrorBoundary } from './firebase';
@@ -22,6 +22,7 @@ import {
 
 // Components
 import { Header } from './components/Header';
+import { BahrainFlagAiIcon } from './components/BahrainFlagAiIcon';
 import { LiveNewsTicker } from './components/LiveNewsTicker';
 import { HeroSection } from './components/HeroSection';
 import { InvestmentSection } from './components/InvestmentSection';
@@ -627,16 +628,21 @@ function AppContent() {
         onOpenArticle={handleOpenArticle}
       />
 
-      {/* Floating Gemini AI Assistant Launcher */}
+      {/* Floating Discover Bahrain AI Launcher — Kingdom of Bahrain Flag Identity */}
       <button
         onClick={() => setAssistantOpen(true)}
-        className="fixed bottom-5 left-5 z-30 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-stone-900 hover:bg-[#C8102E] text-white shadow-xl border border-white/15 transition-all transform hover:-translate-y-0.5"
-        aria-label={language === 'ar' ? 'فتح المساعد السياحي الذكي' : 'Open AI Tourist Assistant'}
+        className="fixed bottom-4 left-4 sm:bottom-5 sm:left-5 z-30 inline-flex items-center gap-2.5 pl-3.5 pr-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-[#C8102E] hover:bg-[#A50D25] text-white shadow-xl shadow-[#C8102E]/30 border-2 border-white transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98] min-h-[48px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8102E]"
+        aria-label={language === 'ar' ? 'فتح مساعد اكتشف البحرين الذكي' : 'Open Discover Bahrain AI Assistant'}
       >
-        <Bot className="w-5 h-5 text-amber-300" />
-        <span className="text-xs font-bold hidden sm:inline">
-          {language === 'ar' ? 'المساعد السياحي الذكي' : 'Bahrain AI Guide'}
-        </span>
+        <BahrainFlagAiIcon size="md" animated />
+        <div className="flex flex-col items-start leading-tight text-start">
+          <span className="text-xs sm:text-sm font-bold tracking-tight">
+            {language === 'ar' ? 'مساعد اكتشف البحرين الذكي' : 'Discover Bahrain AI'}
+          </span>
+          <span className="text-[10px] font-medium text-white/85 tracking-wide hidden sm:inline">
+            Gemini AI · {language === 'ar' ? 'خبير البحرين' : 'Bahrain Expert'}
+          </span>
+        </div>
       </button>
 
       {/* --- Modals & Overlays --- */}

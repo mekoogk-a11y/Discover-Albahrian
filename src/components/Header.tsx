@@ -6,13 +6,13 @@ import {
   Menu,
   X,
   ShieldCheck,
-  Bot,
   User as UserIcon,
   Megaphone
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { PWAInstallButton } from './PWAInstallButton';
+import { BahrainFlagAiIcon } from './BahrainFlagAiIcon';
 
 interface HeaderProps {
   onOpenSearch: () => void;
@@ -119,14 +119,19 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Zone 3: Actions */}
         <div className="flex items-center gap-1.5 shrink-0">
-          {/* AI Assistant */}
+          {/* Discover Bahrain AI Assistant */}
           <button
             onClick={onOpenAssistant}
-            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold text-white bg-stone-900 hover:bg-[#C8102E] rounded-lg transition-colors whitespace-nowrap"
-            title={language === 'ar' ? 'المساعد السياحي الذكي' : 'AI Tourist Assistant'}
+            className="hidden sm:inline-flex items-center gap-2 px-2.5 py-1.5 text-xs font-bold text-white bg-[#C8102E] hover:bg-[#A50D25] rounded-xl shadow-xs border border-[#C8102E] transition-all whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8102E]"
+            title={language === 'ar' ? 'مساعد اكتشف البحرين الذكي — Gemini AI' : 'Discover Bahrain AI — Gemini AI'}
           >
-            <Bot className="w-3.5 h-3.5 text-amber-300" />
-            <span>{language === 'ar' ? 'المساعد الذكي' : 'AI Guide'}</span>
+            <BahrainFlagAiIcon size="sm" animated={false} className="w-5 h-5" />
+            <span className="hidden xl:inline">
+              {language === 'ar' ? 'مساعد اكتشف البحرين الذكي' : 'Discover Bahrain AI'}
+            </span>
+            <span className="xl:hidden">
+              {language === 'ar' ? 'المساعد الذكي' : 'Bahrain AI'}
+            </span>
           </button>
 
           {/* Quick Search */}
@@ -236,10 +241,10 @@ export const Header: React.FC<HeaderProps> = ({
                 onOpenAssistant();
                 setMobileMenuOpen(false);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-bold"
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#C8102E] text-white text-xs font-bold shadow-xs"
             >
-              <Bot className="w-3.5 h-3.5 text-amber-300" />
-              <span>{language === 'ar' ? 'المساعد السياحي' : 'AI Guide'}</span>
+              <BahrainFlagAiIcon size="sm" animated={false} className="w-5 h-5" />
+              <span>{language === 'ar' ? 'مساعد اكتشف البحرين الذكي' : 'Discover Bahrain AI'}</span>
             </button>
             <button
               onClick={() => {

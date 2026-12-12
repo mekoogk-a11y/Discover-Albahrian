@@ -12,10 +12,14 @@ import { getAuth } from 'firebase-admin/auth';
 import type { DecodedIdToken } from 'firebase-admin/auth';
 import { createServer as createViteServer } from 'vite';
 import {
-  VERIFIED_KNOWLEDGE_ITEMS,
-  VERIFIED_SITE_SECTIONS,
   DEFAULT_VERIFIED_RSS_SOURCES
 } from './src/data/verifiedKnowledgeSummary.ts';
+import {
+  GEMINI_ASSISTANT_MODEL,
+  isGeminiConfigured,
+  mapAssistantError,
+  runBahrainAssistant
+} from './src/services/geminiAssistantCore.ts';
 
 // ---------------------------------------------------------------------------
 // Configuration & Initialization
@@ -40,7 +44,7 @@ const adminApp = getApps().length
   : initializeApp({ projectId: firebaseConfig.projectId || undefined });
 const adminAuth = getAuth(adminApp);
 
-const GEMINI_MODEL = 'gemini-4-hydrogen';
+const GEMINI_MODEL = GEMINI_ASSISTANT_MODEL;
 const BOOTSTRAPPED_ADMIN_EMAIL = 'mekoogk@gmail.com';
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -241,11 +245,11 @@ async function startServer() {
 
   // Health probe
   app.get('/api/health', (_req, res) => {
-    const keySet = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'MY_GEMINI_API_KEY');
     res.json({
       status: 'ok',
       service: 'discover-bahrain-live',
-      geminiConfigured: keySet,
+      model: GEMINI_ASSISTANT_MODEL,
+      geminiConfigured: isGeminiConfigured(),
       projectId: firebaseConfig.projectId || null
     });
   });
@@ -253,114 +257,21 @@ async function startServer() {
   // -------------------------------------------------------------------------
   // POST /api/ai/assistant — Grounded Bilingual Tourist Assistant
   // -------------------------------------------------------------------------
-  const assistantLimiter = createRateLimiter(20, 60_000, 'assistant');
+  const assistantLimiter = createRateLimiter(25, 60_000, 'assistant');
   app.post('/api/ai/assistant', assistantLimiter, async (req: Request, res: Response) => {
+    const lang: 'ar' | 'en' = req.body?.language === 'en' ? 'en' : 'ar';
     try {
-      const { query, language = 'ar', history = [], liveContext = {} } = req.body ?? {};
-      if (typeof query !== 'string' || !query.trim() || query.trim().length > 1000) {
-        res.status(400).json({ error: 'Please provide a valid question (1-1000 characters).' });
-        return;
-      }
-
-      const ai = getGeminiClient();
-      if (!ai) {
-        res.status(503).json({
-          error:
-            language === 'ar'
-              ? 'مفتاح Gemini API غير مهيأ على الخادم حالياً. يرجى إضافته في لوحة الإعدادات (Settings > Secrets).'
-              : 'GEMINI_API_KEY is not configured on the server yet. Please set it in Settings > Secrets.'
-        });
-        return;
-      }
-
-      const safeHistory = Array.isArray(history)
-        ? history
-            .slice(-6)
-            .filter((h) => h && (h.role === 'user' || h.role === 'assistant') && typeof h.text === 'string')
-            .map((h) => `${h.role === 'user' ? 'User' : 'Assistant'}: ${h.text.slice(0, 500)}`)
-            .join('\n')
-        : '';
-
-      const safeDirectory = Array.isArray(liveContext?.directory)
-        ? liveContext.directory.slice(0, 20)
-        : [];
-      const safeNews = Array.isArray(liveContext?.news)
-        ? liveContext.news.slice(0, 12)
-        : [];
-      const safeAds = Array.isArray(liveContext?.ads)
-        ? liveContext.ads.slice(0, 8)
-        : [];
-
-      const groundingBundle = {
-        siteSections: VERIFIED_SITE_SECTIONS,
-        verifiedData: VERIFIED_KNOWLEDGE_ITEMS,
-        approvedDirectoryListings: safeDirectory,
-        publishedNewsItems: safeNews,
-        approvedSponsoredOffers: safeAds
-      };
-
-      const systemInstruction = `You are the official Discover Bahrain Live Tourist & Business Assistant (مساعد اكتشف البحرين لايف الذكي).
-Respond primarily in ${language === 'ar' ? 'Arabic (العربية الفصحى الواضحة)' : 'English'}, matching the user's language if they write in the other language.
-STRICT GROUNDING RULES (NON-NEGOTIABLE):
-1. Rely ONLY on the VERIFIED SITE DATA JSON provided below and established verifiable official Bahrain authorities (BACA culture.gov.bh, BTEA btea.bh, UNESCO whc.unesco.org, EDB bahrainedb.com).
-2. NEVER invent hotel names, restaurant phone numbers, prices, ratings, booking discounts, opening hours, news headlines, or external URLs not present in the verified context.
-3. If the visitor asks for something not confirmed in the verified data (e.g., exact room rates, live flight availability, unverified businesses), state clearly and honestly that confirmed real-time data for that detail is currently unavailable and recommend checking the official authority or verified website listed.
-4. Direct visitors to the most relevant section IDs on Discover Bahrain from this exact allowlist:
-   hero, investment, digital-transformation-bahrain, hotels, restaurants, hospitality, events, directory, landmarks, cities, heritage, museums, map, community.
-5. Keep answers well-structured, concise (under 220 words), accurate, and helpful.`;
-
-      const prompt = `VERIFIED SITE DATA:\n${JSON.stringify(groundingBundle)}\n\nRECENT CONVERSATION:\n${safeHistory || 'None'}\n\nVISITOR QUESTION:\n${query.trim()}`;
-
-      const response = await ai.models.generateContent({
-        model: GEMINI_MODEL,
-        contents: prompt,
-        config: {
-          systemInstruction,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              reply: {
-                type: Type.STRING,
-                description: 'Helpful grounded answer in the requested language.'
-              },
-              suggestedSectionIds: {
-                type: Type.ARRAY,
-                items: { type: Type.STRING },
-                description: '1 to 3 relevant section IDs from the site section allowlist.'
-              },
-              hasVerifiedData: {
-                type: Type.BOOLEAN,
-                description: 'True if the question could be answered from verified site/official data.'
-              }
-            },
-            required: ['reply', 'suggestedSectionIds', 'hasVerifiedData']
-          }
-        }
-      });
-
-      const rawText = (response.text ?? '{}').trim();
-      let parsed: { reply?: string; suggestedSectionIds?: string[]; hasVerifiedData?: boolean } = {};
-      try {
-        parsed = JSON.parse(rawText);
-      } catch {
-        parsed = { reply: rawText, suggestedSectionIds: [], hasVerifiedData: true };
-      }
-
-      const validIds = new Set(VERIFIED_SITE_SECTIONS.map((s) => s.id));
-      const suggestedSectionIds = Array.isArray(parsed.suggestedSectionIds)
-        ? parsed.suggestedSectionIds.filter((id) => validIds.has(id)).slice(0, 3)
-        : [];
-
-      res.json({
-        reply: parsed.reply || '',
-        suggestedSectionIds,
-        hasVerifiedData: Boolean(parsed.hasVerifiedData)
-      });
+      const result = await runBahrainAssistant(req.body ?? {});
+      res.json(result);
     } catch (err) {
       console.error('AI assistant error:', err);
-      const mapped = mapGeminiErrorResponse(err);
-      res.status(mapped.status).json({ error: mapped.error });
+      const mapped = mapAssistantError(err, lang);
+      res.status(mapped.status).json({
+        code: mapped.code,
+        error: mapped.error,
+        errorAr: mapped.errorAr,
+        errorEn: mapped.errorEn
+      });
     }
   });
 

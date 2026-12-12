@@ -21,8 +21,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
           className="w-full h-full object-cover object-center scale-102 transform duration-700 transition-transform"
           loading="eager"
           decoding="async"
-          // @ts-expect-error fetchpriority attribute is supported in modern browsers
-          fetchpriority="high"
+          fetchPriority="high"
           referrerPolicy="no-referrer"
         />
         {/* Soft luminous light filter - warm sunlight & clean clarity with readable contrast */}

@@ -83,7 +83,7 @@ export const BahrainNewsSection: React.FC = () => {
 
           <button
             onClick={loadNews}
-            className="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-100 dark:bg-[#0D1E3A] border border-stone-200 dark:border-slate-700 text-xs font-bold text-stone-700 dark:text-slate-200 hover:bg-stone-200"
+            className="self-start md:self-auto min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-100 dark:bg-[#0D1E3A] border border-stone-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-stone-700 dark:text-slate-200 hover:bg-stone-200 dark:hover:bg-[#142D56]"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>{language === 'ar' ? 'تحديث الأخبار' : 'Refresh News'}</span>
@@ -99,16 +99,16 @@ export const BahrainNewsSection: React.FC = () => {
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
               placeholder={language === 'ar' ? 'ابحث في الأخبار والمصادر...' : 'Search news or sources...'}
-              className="w-full ps-10 pe-4 py-2 rounded-xl bg-white dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-sm text-stone-900 dark:text-white"
+              className="w-full ps-10 pe-4 py-2.5 rounded-xl bg-white dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-sm text-stone-900 dark:text-white"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto">
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
             {(['all', 'news', 'tourism', 'offers', 'events'] as const).map((c) => (
               <button
                 key={c}
                 onClick={() => setCategory(c)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
+                className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
                   category === c
                     ? 'bg-[#C8102E] text-white'
                     : 'bg-white dark:bg-[#091730] text-stone-700 dark:text-slate-200 border border-stone-200 dark:border-slate-700'
@@ -169,26 +169,26 @@ export const BahrainNewsSection: React.FC = () => {
 
                   <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold">
                         <span className="px-2.5 py-0.5 rounded-lg bg-[#C8102E]/10 dark:bg-[#C9A227]/20 text-[#C8102E] dark:text-[#E6C567]">
                           {language === 'ar' ? cat.ar : cat.en}
                         </span>
-                        <span className="text-stone-500 dark:text-slate-400 flex items-center gap-1 tabular-nums">
-                          <Calendar className="w-3 h-3" />
+                        <span className="text-stone-500 dark:text-slate-300 flex items-center gap-1 tabular-nums">
+                          <Calendar className="w-3.5 h-3.5" />
                           <span>{art.publishedDate}</span>
                         </span>
                       </div>
 
-                      <h3 className="font-bold text-base text-[#0B1D3A] dark:text-white group-hover:text-[#C8102E] dark:group-hover:text-[#E6C567] leading-snug line-clamp-2">
+                      <h3 className="font-bold text-base sm:text-lg text-[#0B1D3A] dark:text-white group-hover:text-[#C8102E] dark:group-hover:text-[#E6C567] leading-snug line-clamp-2">
                         {title}
                       </h3>
 
-                      <p className="text-xs text-stone-600 dark:text-slate-300 leading-relaxed line-clamp-3">
+                      <p className="text-sm text-stone-600 dark:text-slate-300 leading-relaxed line-clamp-3">
                         {summary}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-stone-200/70 dark:border-slate-800 flex items-center justify-between text-[11px] font-semibold">
+                    <div className="pt-3 border-t border-stone-200/70 dark:border-slate-800 flex items-center justify-between text-xs font-semibold gap-2">
                       <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1 truncate">
                         <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                         <span className="truncate">{art.sourceName}</span>
@@ -208,12 +208,12 @@ export const BahrainNewsSection: React.FC = () => {
       {/* Article Reader Modal */}
       {selectedArticle && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs"
           onClick={() => setSelectedArticle(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-4 max-h-[90vh] overflow-y-auto"
+            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-2xl w-full p-5 sm:p-8 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-4 max-h-[92dvh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-3 border-b border-stone-100 dark:border-slate-800 pb-4">
               <div>
@@ -228,7 +228,8 @@ export const BahrainNewsSection: React.FC = () => {
               </div>
               <button
                 onClick={() => setSelectedArticle(null)}
-                className="p-2 rounded-full bg-stone-100 dark:bg-slate-800 text-stone-600 dark:text-slate-200"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-stone-100 dark:bg-slate-800 text-stone-600 dark:text-slate-200 shrink-0"
+                aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -247,15 +248,15 @@ export const BahrainNewsSection: React.FC = () => {
               {language === 'ar' ? selectedArticle.summaryAr : selectedArticle.summaryEn}
             </p>
 
-            <div className="pt-4 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between">
-              <span className="text-xs text-stone-500 dark:text-slate-400">
+            <div className="pt-4 border-t border-stone-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+              <span className="text-xs sm:text-sm text-stone-500 dark:text-slate-300">
                 {language === 'ar' ? 'المصدر الأصلي المعتمد:' : 'Verified Official Source:'}
               </span>
               <a
                 href={selectedArticle.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B1D3A] dark:bg-[#C8102E] text-white text-xs font-bold"
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B1D3A] dark:bg-[#C8102E] text-white text-xs sm:text-sm font-bold"
               >
                 <span>{selectedArticle.sourceName}</span>
                 <ExternalLink className="w-3.5 h-3.5" />

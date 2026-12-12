@@ -30,11 +30,11 @@ export const Footer: React.FC<FooterProps> = ({
   );
 
   return (
-    <footer className="bg-gradient-to-b from-[#F9F6F0] via-[#F4EFE6] to-[#ECE5D8] dark:from-[#0B1D3A] dark:via-[#08162E] dark:to-[#050E1E] text-stone-800 dark:text-slate-200 pt-16 pb-12 border-t border-stone-300/80 dark:border-slate-800">
+    <footer className="bg-gradient-to-b from-[#F9F6F0] via-[#F4EFE6] to-[#ECE5D8] dark:from-[#0B1D3A] dark:via-[#08162E] dark:to-[#050E1E] text-stone-800 dark:text-slate-200 pt-14 pb-24 sm:pt-16 sm:pb-14 border-t border-stone-300/80 dark:border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Top Tier: Brand & Royal Dedication */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-stone-300/80 dark:border-slate-800">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-10 pb-12 border-b border-stone-300/80 dark:border-slate-800">
           
           {/* Brand Info */}
           <div className="md:col-span-5 space-y-4">
@@ -92,12 +92,12 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* Quick Links & Institutional Sources */}
-        <div className="py-8 grid grid-cols-2 sm:grid-cols-4 gap-6 text-sm border-b border-stone-300/80 dark:border-slate-800">
+        <div className="py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm border-b border-stone-300/80 dark:border-slate-800">
           <div>
-            <h3 className="text-xs font-bold text-[#0B1D3A] dark:text-[#E6C567] uppercase tracking-wider mb-3">
+            <h3 className="text-xs sm:text-sm font-bold text-[#0B1D3A] dark:text-[#E6C567] uppercase tracking-wider mb-3.5">
               {language === 'ar' ? 'أقسام المنصة' : 'Ecosystem'}
             </h3>
-            <ul className="space-y-2">
+            <ul className="space-y-2.5">
               <li>
                 <button onClick={() => onNavigate('investment')} className="text-amber-800 dark:text-amber-300 hover:underline font-bold transition-colors text-start flex items-center gap-1">
                   <span>{language === 'ar' ? 'الاستثمار وفرص الأعمال' : 'Invest in Bahrain'}</span>
@@ -159,139 +159,139 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           <div>
-            <h3 className="text-xs font-bold text-stone-900 uppercase tracking-wider mb-3">
+            <h3 className="text-xs sm:text-sm font-bold text-[#0B1D3A] dark:text-[#E6C567] uppercase tracking-wider mb-3.5">
               {language === 'ar' ? 'الخدمات والتراث' : 'Services & Heritage'}
             </h3>
-            <ul className="space-y-2">
+            <ul className="space-y-2.5">
               {onOpenAdvertise && (
                 <li>
-                  <button onClick={onOpenAdvertise} className="text-[#C8102E] hover:text-[#A50D25] transition-colors flex items-center gap-1.5 font-bold">
-                    <Megaphone className="w-3.5 h-3.5" />
+                  <button onClick={onOpenAdvertise} className="text-[#C8102E] dark:text-rose-400 hover:underline transition-colors flex items-center gap-1.5 font-bold text-start">
+                    <Megaphone className="w-4 h-4 shrink-0" />
                     <span>{language === 'ar' ? 'أعلن معنا (Advertise With Us)' : 'Advertise With Us'}</span>
                   </button>
                 </li>
               )}
               {onOpenAssistant && (
                 <li>
-                  <button onClick={onOpenAssistant} className="text-stone-700 hover:text-[#C8102E] transition-colors flex items-center gap-1.5 font-bold">
-                    <Bot className="w-3.5 h-3.5 text-[#C8102E]" />
+                  <button onClick={onOpenAssistant} className="text-stone-800 dark:text-slate-100 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors flex items-center gap-1.5 font-bold text-start">
+                    <Bot className="w-4 h-4 text-[#C8102E] dark:text-[#E6C567] shrink-0" />
                     <span>{language === 'ar' ? 'المساعد السياحي الذكي' : 'AI Tourist Assistant'}</span>
                   </button>
                 </li>
               )}
               <li>
-                <button onClick={() => onNavigate('heritage')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
+                <button onClick={() => onNavigate('heritage')} className="text-stone-700 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors font-medium text-start">
                   {t('heritage')}
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('guide')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
+                <button onClick={() => onNavigate('guide')} className="text-stone-700 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors font-medium text-start">
                   {language === 'ar' ? 'دليل السفر والأسئلة' : 'Travel Guide & FAQ'}
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('map')} className="text-stone-600 hover:text-[#C8102E] transition-colors font-medium">
+                <button onClick={() => onNavigate('map')} className="text-stone-700 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors font-medium text-start">
                   {t('map')}
                 </button>
               </li>
               <li>
-                <button onClick={onOpenAbout} className="text-stone-600 hover:text-[#C8102E] transition-colors flex items-center gap-1.5 font-medium">
-                  <Info className="w-3.5 h-3.5" />
+                <button onClick={onOpenAbout} className="text-stone-700 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors flex items-center gap-1.5 font-medium text-start">
+                  <Info className="w-4 h-4 shrink-0" />
                   <span>{t('about')}</span>
                 </button>
               </li>
               <li>
-                <button onClick={onOpenAdmin} className="text-stone-600 hover:text-[#C8102E] transition-colors flex items-center gap-1.5 font-medium">
-                  <ShieldCheck className="w-3.5 h-3.5" />
+                <button onClick={onOpenAdmin} className="text-stone-700 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors flex items-center gap-1.5 font-medium text-start">
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
                   <span>{t('adminDashboard')}</span>
                 </button>
               </li>
             </ul>
           </div>
 
-          <div className="col-span-2">
-            <h3 className="text-xs font-bold text-stone-900 uppercase tracking-wider mb-3">
+          <div className="sm:col-span-2">
+            <h3 className="text-xs sm:text-sm font-bold text-[#0B1D3A] dark:text-[#E6C567] uppercase tracking-wider mb-3.5">
               {language === 'ar' ? 'المصادر والجهات المرجعية الرسمية' : 'Official Verified References'}
             </h3>
-            <div className="space-y-2 text-xs text-stone-600 font-medium">
+            <div className="space-y-2.5 text-sm text-stone-700 dark:text-slate-300 font-medium">
               <a
                 href="https://culture.gov.bh"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 hover:text-[#C8102E] transition-colors"
+                className="flex items-center gap-1.5 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors"
               >
                 <span>هيئة البحرين للثقافة والآثار (BACA)</span>
-                <ExternalLink className="w-3 h-3 text-stone-400" />
+                <ExternalLink className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400 shrink-0" />
               </a>
               <a
                 href="https://whc.unesco.org/en/statesparties/bh"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 hover:text-[#C8102E] transition-colors"
+                className="flex items-center gap-1.5 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors"
               >
                 <span>مواقع التراث العالمي لمملكة البحرين - اليونسكو (UNESCO)</span>
-                <ExternalLink className="w-3 h-3 text-stone-400" />
+                <ExternalLink className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400 shrink-0" />
               </a>
               <a
                 href="https://btea.bh"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 hover:text-[#C8102E] transition-colors"
+                className="flex items-center gap-1.5 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors"
               >
                 <span>هيئة البحرين للسياحة والمعارض (BTEA)</span>
-                <ExternalLink className="w-3 h-3 text-stone-400" />
+                <ExternalLink className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400 shrink-0" />
               </a>
               <a
                 href="https://www.bahrain.bh"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 hover:text-blue-700 transition-colors"
+                className="flex items-center gap-1.5 hover:text-blue-700 dark:hover:text-sky-300 transition-colors"
               >
                 <span>البوابة الوطنية لمملكة البحرين (bahrain.bh)</span>
-                <ExternalLink className="w-3 h-3 text-stone-400" />
+                <ExternalLink className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400 shrink-0" />
               </a>
               <a
                 href="https://www.iga.gov.bh"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 hover:text-blue-700 transition-colors"
+                className="flex items-center gap-1.5 hover:text-blue-700 dark:hover:text-sky-300 transition-colors"
               >
                 <span>هيئة المعلومات والحكومة الإلكترونية (iGA)</span>
-                <ExternalLink className="w-3 h-3 text-stone-400" />
+                <ExternalLink className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400 shrink-0" />
               </a>
               <a
                 href="https://www.ncsc.gov.bh"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 hover:text-blue-700 transition-colors"
+                className="flex items-center gap-1.5 hover:text-blue-700 dark:hover:text-sky-300 transition-colors"
               >
                 <span>المركز الوطني للأمن السيبراني (NCSC)</span>
-                <ExternalLink className="w-3 h-3 text-stone-400" />
+                <ExternalLink className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400 shrink-0" />
               </a>
               <a
                 href="https://www.bahrain.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 hover:text-amber-800 transition-colors"
+                className="flex items-center gap-1.5 hover:text-amber-800 dark:hover:text-[#E6C567] transition-colors"
               >
                 <span>مجلس التنمية الاقتصادية في البحرين (Bahrain EDB)</span>
-                <ExternalLink className="w-3 h-3 text-stone-400" />
+                <ExternalLink className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400 shrink-0" />
               </a>
               <a
                 href="https://www.sijilat.bh"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 hover:text-amber-800 transition-colors"
+                className="flex items-center gap-1.5 hover:text-amber-800 dark:hover:text-[#E6C567] transition-colors"
               >
                 <span>بوابة السجلات والتراخيص التجارية (Sijilat.bh)</span>
-                <ExternalLink className="w-3 h-3 text-stone-400" />
+                <ExternalLink className="w-3.5 h-3.5 text-stone-400 dark:text-slate-400 shrink-0" />
               </a>
             </div>
           </div>
         </div>
 
         {/* Bottom Legal & Independence Disclaimer */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500 font-medium">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-stone-600 dark:text-slate-300 font-medium text-center sm:text-start">
           <p>
             {language === 'ar'
               ? 'مشروع ثقافي رقمي مستقل، هدفه التوثيق والتعريف بتراث وحضارة البحرين.'

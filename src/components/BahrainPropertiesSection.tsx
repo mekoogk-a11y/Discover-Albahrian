@@ -310,8 +310,8 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
                       </div>
                     )}
                     <div className="p-5 space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-[#FDF2F4] dark:bg-rose-950/50 text-[#C8102E]">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-[#FDF2F4] dark:bg-rose-950/50 text-[#C8102E] dark:text-[#FF8A9D]">
                           {p.listingType === 'rent'
                             ? language === 'ar'
                               ? 'للإيجار'
@@ -325,19 +325,19 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
                         </span>
                       </div>
 
-                      <h3 className="font-bold text-base text-[#0B1D3A] dark:text-white line-clamp-1">
+                      <h3 className="font-bold text-base sm:text-lg text-[#0B1D3A] dark:text-white line-clamp-1">
                         {title}
                       </h3>
 
-                      <div className="text-xs text-stone-500 dark:text-slate-400 flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-[#C8102E]" />
-                        <span>
+                      <div className="text-xs sm:text-sm text-stone-500 dark:text-slate-300 flex items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-[#C8102E] shrink-0" />
+                        <span className="truncate">
                           {language === 'ar' ? p.cityAr : p.cityEn}
                           {p.areaAr ? ` · ${language === 'ar' ? p.areaAr : p.areaEn}` : ''}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-3 text-[11px] font-semibold text-stone-600 dark:text-slate-300">
+                      <div className="flex items-center gap-3 text-xs font-semibold text-stone-600 dark:text-slate-300">
                         {p.bedrooms !== undefined && (
                           <span className="inline-flex items-center gap-1">
                             <BedDouble className="w-3.5 h-3.5" />
@@ -352,25 +352,25 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
                         )}
                         {p.areaSqm !== undefined && (
                           <span className="inline-flex items-center gap-1 tabular-nums">
-                            <Maximize2 className="w-3 h-3" />
+                            <Maximize2 className="w-3.5 h-3.5" />
                             {p.areaSqm} m²
                           </span>
                         )}
                       </div>
 
-                      <p className="text-xs text-stone-600 dark:text-slate-300 line-clamp-2">{desc}</p>
+                      <p className="text-sm text-stone-600 dark:text-slate-300 line-clamp-2">{desc}</p>
                     </div>
                   </div>
 
                   <div className="px-5 pb-5 pt-3 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-stone-500 truncate">{p.agencyName}</span>
+                    <span className="text-xs font-bold text-stone-500 dark:text-slate-400 truncate">{p.agencyName}</span>
                     {isOwn ? (
                       <button
                         onClick={async () => {
                           await firestoreService.updatePropertyStatus(p.id, 'archived');
                           await loadProperties();
                         }}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold"
+                        className="min-h-[40px] inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-xs font-bold"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>{language === 'ar' ? 'أرشفة' : 'Archive'}</span>
@@ -378,7 +378,7 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
                     ) : (
                       <button
                         onClick={() => (user ? setInquiryTarget(p) : onOpenAuthModal())}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B1D3A] dark:bg-[#C8102E] text-white text-xs font-bold shrink-0"
+                        className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B1D3A] dark:bg-[#C8102E] text-white text-xs font-bold shrink-0"
                       >
                         <MessageSquare className="w-3.5 h-3.5" />
                         <span>{language === 'ar' ? 'استفسار' : 'Inquire'}</span>
@@ -395,23 +395,23 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
       {/* Create Property Modal */}
       {createOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs overflow-y-auto"
           onClick={() => setCreateOpen(false)}
         >
           <form
             onSubmit={handleCreate}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3 my-auto"
+            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3 my-auto max-h-[92dvh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-base text-[#0B1D3A] dark:text-white">
                 {language === 'ar' ? 'إضافة عقار في البحرين' : 'List a Bahrain Property'}
               </h3>
-              <button type="button" onClick={() => setCreateOpen(false)} className="p-1.5 rounded-full bg-stone-100 dark:bg-slate-800">
+              <button type="button" onClick={() => setCreateOpen(false)} className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200">
                 <X className="w-4 h-4" />
               </button>
             </div>
-            {formError && <p className="text-xs text-rose-600">{formError}</p>}
+            {formError && <p className="text-sm text-rose-600 dark:text-rose-400">{formError}</p>}
 
             <input
               required
@@ -420,7 +420,7 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
               value={agencyName}
               onChange={(e) => setAgencyName(e.target.value)}
               placeholder={language === 'ar' ? 'اسم المكتب العقاري أو المعلن' : 'Agency / Agent Name'}
-              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input
@@ -429,7 +429,7 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
                 value={titleAr}
                 onChange={(e) => setTitleAr(e.target.value)}
                 placeholder={language === 'ar' ? 'العنوان بالعربية' : 'Arabic Title'}
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
               <input
                 required
@@ -438,15 +438,15 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
                 onChange={(e) => setTitleEn(e.target.value)}
                 placeholder="English Title"
                 dir="ltr"
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <select
                 value={listingType}
                 onChange={(e) => setListingType(e.target.value as 'rent' | 'sale')}
-                className="px-2.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               >
                 <option value="rent">{language === 'ar' ? 'إيجار' : 'Rent'}</option>
                 <option value="sale">{language === 'ar' ? 'بيع' : 'Sale'}</option>
@@ -454,7 +454,7 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
               <select
                 value={propertyType}
                 onChange={(e) => setPropertyType(e.target.value as PropertyType)}
-                className="px-2.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               >
                 {(Object.keys(propTypeLabels) as PropertyType[]).map((k) => (
                   <option key={k} value={k}>
@@ -469,35 +469,35 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
                 value={priceBhd}
                 onChange={(e) => setPriceBhd(e.target.value)}
                 placeholder="BHD"
-                className="px-2.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input
                 required
                 minLength={2}
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder={language === 'ar' ? 'المدينة' : 'City'}
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
               <input
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
                 placeholder={language === 'ar' ? 'المنطقة' : 'Area'}
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <input
                 type="number"
                 min={0}
                 value={bedrooms}
                 onChange={(e) => setBedrooms(e.target.value)}
                 placeholder={language === 'ar' ? 'الغرف' : 'Beds'}
-                className="px-2.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
               <input
                 type="number"
@@ -505,7 +505,7 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
                 value={bathrooms}
                 onChange={(e) => setBathrooms(e.target.value)}
                 placeholder={language === 'ar' ? 'الحمامات' : 'Baths'}
-                className="px-2.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
               <input
                 type="number"
@@ -513,7 +513,7 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
                 value={areaSqm}
                 onChange={(e) => setAreaSqm(e.target.value)}
                 placeholder={language === 'ar' ? 'المساحة م²' : 'Sqm'}
-                className="px-2.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
             </div>
 
@@ -524,7 +524,7 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
               onChange={(e) => setImageUrl(e.target.value)}
               placeholder="HTTPS Image URL (optional)"
               dir="ltr"
-              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
             />
             <textarea
               required
@@ -534,7 +534,7 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
               value={descAr}
               onChange={(e) => setDescAr(e.target.value)}
               placeholder={language === 'ar' ? 'الوصف بالعربية (10 أحرف فأكثر)' : 'Arabic description (min 10 chars)'}
-              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
             />
             <textarea
               required
@@ -545,9 +545,9 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
               onChange={(e) => setDescEn(e.target.value)}
               placeholder="English description (min 10 chars)"
               dir="ltr"
-              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
             />
-            <button type="submit" className="w-full py-2.5 rounded-xl bg-[#C8102E] text-white font-bold text-sm">
+            <button type="submit" className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white font-bold text-sm">
               {language === 'ar' ? 'نشر العقار' : 'Publish Property'}
             </button>
           </form>
@@ -557,24 +557,24 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
       {/* Property Inquiry Modal */}
       {inquiryTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs"
           onClick={() => setInquiryTarget(null)}
         >
           <form
             onSubmit={handleInquiry}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3"
+            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3 max-h-[92dvh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-[#0B1D3A] dark:text-white">
+              <h3 className="font-bold text-base text-[#0B1D3A] dark:text-white">
                 {language === 'ar' ? 'استفسار خاص عن العقار' : 'Private Property Inquiry'}
               </h3>
-              <button type="button" onClick={() => setInquiryTarget(null)} className="p-1.5 rounded-full bg-stone-100 dark:bg-slate-800">
+              <button type="button" onClick={() => setInquiryTarget(null)} className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200">
                 <X className="w-4 h-4" />
               </button>
             </div>
             {inqSuccess ? (
-              <div className="p-4 rounded-2xl bg-emerald-50 text-emerald-800 text-xs font-bold flex items-center gap-2">
+              <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 text-sm font-bold flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>{language === 'ar' ? 'تم إرسال استفسارك للمكتب العقاري!' : 'Inquiry sent securely!'}</span>
               </div>
@@ -586,7 +586,7 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
                   value={inqName}
                   onChange={(e) => setInqName(e.target.value)}
                   placeholder={language === 'ar' ? 'الاسم' : 'Your Name'}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
                 <input
                   type="email"
@@ -594,13 +594,13 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
                   value={inqEmail}
                   onChange={(e) => setInqEmail(e.target.value)}
                   placeholder="Email"
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
                 <input
                   value={inqPhone}
                   onChange={(e) => setInqPhone(e.target.value)}
                   placeholder={language === 'ar' ? 'رقم الهاتف (اختياري)' : 'Phone (optional)'}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
                 <textarea
                   required
@@ -610,9 +610,9 @@ export const BahrainPropertiesSection: React.FC<BahrainPropertiesSectionProps> =
                   value={inqMsg}
                   onChange={(e) => setInqMsg(e.target.value)}
                   placeholder={language === 'ar' ? 'تفاصيل المعاينة أو الاستفسار...' : 'Viewing request or inquiry...'}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
-                <button type="submit" className="w-full py-2.5 rounded-xl bg-[#C8102E] text-white font-bold text-sm">
+                <button type="submit" className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white font-bold text-sm">
                   {language === 'ar' ? 'إرسال الاستفسار' : 'Send Inquiry'}
                 </button>
               </>

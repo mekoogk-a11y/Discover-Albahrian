@@ -14,19 +14,19 @@ export const TimelineSection: React.FC<TimelineSectionProps> = ({ events }) => {
   const activeEvent = events.find((e) => e.id === selectedEventId) || events[0];
 
   return (
-    <section id="history" className="py-16 bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EE] to-[#FAF8F5] text-stone-900 border-b border-stone-200/80">
+    <section id="history" className="py-14 sm:py-16 bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EE] to-[#FAF8F5] dark:from-[#071327] dark:via-[#081730] dark:to-[#071327] text-stone-900 dark:text-white border-b border-stone-200/80 dark:border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C8102E] mb-2 px-3 py-1 rounded-full bg-red-100/80 border border-red-200 shadow-xs">
-            <Clock className="w-4 h-4 text-[#C8102E]" />
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#FF8A9D] mb-2 px-3 py-1 rounded-full bg-red-100/80 dark:bg-rose-950/60 border border-red-200 dark:border-rose-900 shadow-xs">
+            <Clock className="w-4 h-4 shrink-0" />
             <span>{t('history')}</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-black font-display tracking-tight text-stone-950">
+          <h2 className="text-2xl sm:text-4xl font-black font-display tracking-tight text-stone-950 dark:text-white">
             {t('historyAcrossTime')}
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-stone-600">
+          <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 leading-relaxed">
             {language === 'ar'
               ? 'تسلسل زمني يوثق المحطات الكبرى والموثقة في تاريخ البحرين الممتد لأكثر من 5,000 عام.'
               : 'A chronological journey across definitive milestones defining Bahrain’s 5,000-year civilizational legacy.'}
@@ -34,8 +34,8 @@ export const TimelineSection: React.FC<TimelineSectionProps> = ({ events }) => {
         </div>
 
         {/* Timeline Horizontal Navigation Rail */}
-        <div className="relative mb-12">
-          <div className="flex items-center justify-between overflow-x-auto pb-4 gap-4 scrollbar-none border-b border-stone-200">
+        <div className="relative mb-10 sm:mb-12">
+          <div className="flex items-stretch justify-between overflow-x-auto pb-4 gap-3 sm:gap-4 scrollbar-none border-b border-stone-200 dark:border-slate-800">
             {events.map((event, idx) => {
               const isSelected = event.id === activeEvent.id;
               const era = language === 'ar' ? event.eraAr : event.eraEn;
@@ -45,19 +45,19 @@ export const TimelineSection: React.FC<TimelineSectionProps> = ({ events }) => {
                 <button
                   key={event.id}
                   onClick={() => setSelectedEventId(event.id)}
-                  className={`flex-1 min-w-[200px] text-right p-4 rounded-2xl transition-all border ${
+                  className={`flex-1 min-w-[200px] text-start p-4 rounded-2xl transition-all border ${
                     isSelected
-                      ? 'bg-white border-[#C8102E] ring-2 ring-[#C8102E]/25 shadow-md shadow-stone-200/50'
-                      : 'bg-white/80 border-stone-200 hover:bg-white text-stone-600 shadow-xs'
+                      ? 'bg-white dark:bg-[#0E2448] border-[#C8102E] ring-2 ring-[#C8102E]/25 shadow-md shadow-stone-200/50 dark:shadow-none'
+                      : 'bg-white/80 dark:bg-[#0B1D3A] border-stone-200 dark:border-slate-800 hover:bg-white dark:hover:bg-[#10264C] text-stone-600 dark:text-slate-300 shadow-xs'
                   }`}
                 >
-                  <div className="flex items-center gap-2 text-xs font-mono text-stone-500 mb-1">
-                    <span className="w-5 h-5 rounded-full flex items-center justify-center bg-stone-100 text-stone-700 text-[10px] font-bold">
+                  <div className="flex items-center gap-2 text-xs font-mono text-stone-500 dark:text-slate-400 mb-1.5">
+                    <span className="w-6 h-6 rounded-full flex items-center justify-center bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200 text-xs font-bold shrink-0">
                       {idx + 1}
                     </span>
-                    <span className="text-[#C8102E] font-bold">{dateLabel}</span>
+                    <span className="text-[#C8102E] dark:text-[#FF8A9D] font-bold">{dateLabel}</span>
                   </div>
-                  <h4 className={`text-sm font-bold font-display line-clamp-1 ${isSelected ? 'text-stone-950' : 'text-stone-700'}`}>
+                  <h4 className={`text-sm font-bold font-display line-clamp-1 ${isSelected ? 'text-stone-950 dark:text-white' : 'text-stone-700 dark:text-slate-200'}`}>
                     {era}
                   </h4>
                 </button>
@@ -68,10 +68,10 @@ export const TimelineSection: React.FC<TimelineSectionProps> = ({ events }) => {
 
         {/* Featured Milestone Card */}
         {activeEvent && (
-          <div className="bg-white rounded-3xl overflow-hidden border border-stone-200 shadow-xl shadow-stone-200/50 grid grid-cols-1 lg:grid-cols-12">
+          <div className="bg-white dark:bg-[#0B1D3A] rounded-3xl overflow-hidden border border-stone-200 dark:border-slate-800 shadow-xl shadow-stone-200/50 dark:shadow-none grid grid-cols-1 lg:grid-cols-12">
             
             {/* Visual Column */}
-            <div className="lg:col-span-5 relative aspect-16/10 lg:aspect-auto">
+            <div className="lg:col-span-5 relative aspect-16/10 lg:aspect-auto min-h-[240px]">
               <img
                 src={activeEvent.image}
                 alt={language === 'ar' ? `محطة من تاريخ البحرين: ${activeEvent.titleAr} (${activeEvent.dateLabelAr})` : `Bahrain history milestone: ${activeEvent.titleEn} (${activeEvent.dateLabelEn})`}
@@ -80,48 +80,48 @@ export const TimelineSection: React.FC<TimelineSectionProps> = ({ events }) => {
                 decoding="async"
                 referrerPolicy="no-referrer"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-              <div className="absolute bottom-4 right-4 bg-white/95 backdrop-blur-md px-3.5 py-1 rounded-full text-xs font-mono text-[#C8102E] font-bold shadow-md">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+              <div className="absolute bottom-4 start-4 bg-white/95 dark:bg-slate-950/90 backdrop-blur-md px-3.5 py-1 rounded-full text-xs font-mono text-[#C8102E] dark:text-[#FF8A9D] font-bold shadow-md">
                 {language === 'ar' ? activeEvent.dateLabelAr : activeEvent.dateLabelEn}
               </div>
             </div>
 
             {/* Narrative Column */}
-            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6">
+            <div className="lg:col-span-7 p-5 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6">
               <div className="space-y-3">
-                <div className="text-xs font-bold text-[#C8102E] uppercase tracking-wider">
+                <div className="text-xs sm:text-sm font-bold text-[#C8102E] dark:text-[#FF8A9D] uppercase tracking-wider">
                   {language === 'ar' ? activeEvent.eraAr : activeEvent.eraEn}
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-black font-display text-stone-950 leading-snug">
+                <h3 className="text-2xl sm:text-3xl font-black font-display text-stone-950 dark:text-white leading-snug">
                   {language === 'ar' ? activeEvent.titleAr : activeEvent.titleEn}
                 </h3>
-                <p className="text-base sm:text-lg text-stone-700 leading-relaxed font-sans">
+                <p className="text-base sm:text-lg text-stone-700 dark:text-slate-200 leading-relaxed font-sans">
                   {language === 'ar' ? activeEvent.descriptionAr : activeEvent.descriptionEn}
                 </p>
               </div>
 
               {/* Historical Significance Callout */}
-              <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-xs sm:text-sm text-stone-800">
-                <span className="font-bold text-amber-950 block mb-1">
+              <div className="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-800/60 text-sm text-stone-800 dark:text-amber-100 leading-relaxed">
+                <span className="font-bold text-amber-950 dark:text-[#E6C567] block mb-1">
                   {language === 'ar' ? 'الأهمية التاريخية والحضارية:' : 'Historical Significance:'}
                 </span>
-                <p>{activeEvent.significanceAr}</p>
+                <p>{language === 'ar' ? activeEvent.significanceAr : (activeEvent.significanceEn || activeEvent.significanceAr)}</p>
               </div>
 
               {/* Source Attribution */}
-              <div className="pt-4 border-t border-stone-200 flex items-center justify-between text-xs text-stone-500">
+              <div className="pt-4 border-t border-stone-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-stone-600 dark:text-slate-300">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-stone-700 font-semibold">{t('source')}:</span>
+                  <span className="text-stone-800 dark:text-white font-semibold">{t('source')}:</span>
                   <span>{language === 'ar' ? activeEvent.source.nameAr : activeEvent.source.nameEn}</span>
                 </div>
                 <a
                   href={activeEvent.source.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:underline flex items-center gap-1 text-[#C8102E] font-semibold"
+                  className="hover:underline flex items-center gap-1.5 text-[#C8102E] dark:text-[#FF8A9D] font-semibold py-1"
                 >
                   <span>{t('officialWebsite')}</span>
-                  <ExternalLink className="w-3 h-3" />
+                  <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
 

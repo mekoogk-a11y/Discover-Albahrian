@@ -209,24 +209,24 @@ export const LiveNewsTicker: React.FC<LiveNewsTickerProps> = ({
         aria-label={language === 'ar' ? 'شريط الأخبار والإعلانات المباشر' : 'Live News and Advertising Ticker'}
         className="bg-stone-950 text-white border-b border-stone-800"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5">
           {/* Controls Row */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-stone-800/80">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 mb-1.5 border-b border-stone-800/80">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-amber-400 shrink-0 whitespace-nowrap">
                 <Radio className="w-3.5 h-3.5" />
                 <span>{language === 'ar' ? 'اكتشف البحرين لايف' : 'Discover Bahrain Live'}</span>
               </span>
-              <span className="text-stone-600">·</span>
-              <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
+              <span className="text-stone-600 shrink-0" aria-hidden="true">·</span>
+              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
                 {categoryChips.map((chip) => (
                   <button
                     key={chip.id}
                     onClick={() => setSelectedCategory(chip.id)}
-                    className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[32px] ${
                       selectedCategory === chip.id
                         ? 'bg-[#C8102E] text-white'
-                        : 'text-stone-400 hover:text-white hover:bg-stone-800'
+                        : 'text-stone-300 hover:text-white hover:bg-stone-800'
                     }`}
                   >
                     {language === 'ar' ? chip.labelAr : chip.labelEn}
@@ -235,10 +235,10 @@ export const LiveNewsTicker: React.FC<LiveNewsTickerProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center justify-end gap-2 shrink-0">
               <button
                 onClick={fetchLiveFeed}
-                className="p-1.5 rounded-md text-stone-400 hover:text-white hover:bg-stone-800 transition-colors"
+                className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center rounded-lg text-stone-300 hover:text-white hover:bg-stone-800 transition-colors"
                 title={language === 'ar' ? 'تحديث الشريط' : 'Refresh ticker'}
                 aria-label="Refresh ticker"
               >
@@ -246,9 +246,9 @@ export const LiveNewsTicker: React.FC<LiveNewsTickerProps> = ({
               </button>
               <button
                 onClick={() => setIsPaused((p) => !p)}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-stone-900 hover:bg-stone-800 border border-stone-700 text-[11px] font-semibold text-stone-200 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[34px] rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700 text-xs font-semibold text-stone-100 transition-colors whitespace-nowrap"
               >
-                {isPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+                {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
                 <span>
                   {isPaused
                     ? language === 'ar'
@@ -261,18 +261,18 @@ export const LiveNewsTicker: React.FC<LiveNewsTickerProps> = ({
               </button>
               <button
                 onClick={onOpenAdvertise}
-                className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-[11px] font-bold text-amber-300 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[34px] rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs font-bold text-amber-300 transition-colors whitespace-nowrap"
               >
-                <Megaphone className="w-3 h-3" />
+                <Megaphone className="w-3.5 h-3.5" />
                 <span>{language === 'ar' ? 'أعلن معنا' : 'Advertise'}</span>
               </button>
             </div>
           </div>
 
           {/* Continuous Ticker Viewport */}
-          <div className="relative overflow-hidden py-1" dir={dir}>
+          <div className="relative overflow-hidden py-1.5" dir={dir}>
             {filteredItems.length === 0 ? (
-              <div className="text-xs text-stone-400 py-1 flex items-center justify-between">
+              <div className="text-xs sm:text-sm text-stone-300 py-1 flex flex-wrap items-center justify-between gap-2">
                 <span>
                   {language === 'ar'
                     ? 'لا توجد عناصر منشورة في هذا التصنيف حالياً.'
@@ -302,18 +302,18 @@ export const LiveNewsTicker: React.FC<LiveNewsTickerProps> = ({
                   <button
                     key={`${item.id}-${idx}`}
                     onClick={() => handleOpenItem(item)}
-                    className="inline-flex items-center gap-2 text-xs sm:text-sm text-stone-100 hover:text-amber-300 transition-colors whitespace-nowrap shrink-0 py-0.5"
+                    className="inline-flex items-center gap-2 text-sm text-stone-100 hover:text-amber-300 transition-colors whitespace-nowrap shrink-0 py-0.5"
                   >
                     {getCategoryIcon(item.category)}
                     {item.isSponsored && (
-                      <span className="px-1.5 py-0.5 rounded bg-amber-500 text-stone-950 text-[10px] font-extrabold uppercase tracking-wide">
+                      <span className="px-2 py-0.5 rounded bg-amber-500 text-stone-950 text-xs font-extrabold tracking-wide">
                         {language === 'ar' ? 'إعلان مدفوع' : 'Sponsored'}
                       </span>
                     )}
-                    <span className="font-medium">
+                    <span className="font-semibold">
                       {language === 'ar' ? item.titleAr : item.titleEn}
                     </span>
-                    <span className="text-stone-500 text-[11px]">
+                    <span className="text-stone-400 text-xs">
                       — {item.sourceName}
                     </span>
                     <span className="text-stone-700 px-2" aria-hidden="true">|</span>
@@ -344,46 +344,46 @@ export const LiveNewsTicker: React.FC<LiveNewsTickerProps> = ({
           onClick={() => setSelectedItem(null)}
         >
           <div
-            className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 space-y-4"
+            className="bg-white dark:bg-[#0E2448] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-4 text-stone-900 dark:text-slate-100"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
                 {selectedItem.isSponsored ? (
-                  <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold">
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 text-xs font-bold">
                     {language === 'ar' ? 'إعلان مدفوع / Sponsored' : 'Sponsored Advertisement'}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>{language === 'ar' ? 'مصدر موثق ومعتمد' : 'Verified Source'}</span>
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 text-xs text-stone-500">
+                <span className="inline-flex items-center gap-1 text-xs text-stone-600 dark:text-slate-300">
                   <Calendar className="w-3.5 h-3.5" />
                   <span>{selectedItem.publishedDate}</span>
                 </span>
               </div>
               <button
                 onClick={() => setSelectedItem(null)}
-                className="p-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600"
+                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <h3 className="text-lg sm:text-xl font-bold font-display text-stone-900 leading-snug">
+            <h3 className="text-lg sm:text-xl font-bold font-display text-stone-900 dark:text-white leading-snug">
               {language === 'ar' ? selectedItem.titleAr : selectedItem.titleEn}
             </h3>
 
-            <p className="text-sm text-stone-700 leading-relaxed">
+            <p className="text-sm sm:text-base text-stone-700 dark:text-slate-200 leading-relaxed">
               {language === 'ar' ? selectedItem.summaryAr : selectedItem.summaryEn}
             </p>
 
-            <div className="p-3 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-600 space-y-1">
+            <div className="p-3.5 rounded-xl bg-stone-50 dark:bg-[#122B54] border border-stone-200 dark:border-slate-700 text-xs sm:text-sm text-stone-700 dark:text-slate-200 space-y-1">
               <div>
-                <strong className="text-stone-900">
+                <strong className="text-stone-900 dark:text-white">
                   {language === 'ar' ? 'الجهة / المصدر:' : 'Source / Advertiser:'}{' '}
                 </strong>
                 <span>{selectedItem.sourceName}</span>
@@ -396,7 +396,7 @@ export const LiveNewsTicker: React.FC<LiveNewsTickerProps> = ({
                   href={selectedItem.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white text-xs font-bold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white text-xs sm:text-sm font-bold transition-colors"
                 >
                   <span>{language === 'ar' ? 'فتح رابط المصدر الأصلي' : 'Open Verified Link'}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -409,7 +409,7 @@ export const LiveNewsTicker: React.FC<LiveNewsTickerProps> = ({
                     setSelectedItem(null);
                     onNavigateSection(sec);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-stone-900 dark:bg-slate-800 hover:bg-stone-800 text-white text-xs sm:text-sm font-bold transition-colors"
                 >
                   <span>{language === 'ar' ? 'الانتقال للقسم داخل المنصة' : 'Go to Section'}</span>
                 </button>

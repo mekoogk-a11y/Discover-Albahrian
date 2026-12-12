@@ -526,7 +526,8 @@ export const TIMELINE_DATA: TimelineEvent[] = [
       url: 'https://culture.gov.bh',
       verifiedOrganization: 'UNESCO'
     },
-    significanceAr: 'نشوء أول نظام تجاري ومدفني ملكي منظم في الخليج العربي.'
+    significanceAr: 'نشوء أول نظام تجاري ومدفني ملكي منظم في الخليج العربي.',
+    significanceEn: 'Emergence of the Arabian Gulf’s earliest organized maritime trade network and royal burial tradition.'
   },
   {
     id: 'tylos-era',
@@ -546,7 +547,8 @@ export const TIMELINE_DATA: TimelineEvent[] = [
       url: 'https://culture.gov.bh',
       verifiedOrganization: 'BACA'
     },
-    significanceAr: 'دخول اسم البحرين وسمعتها في تجارة اللؤلؤ إلى مصادر التاريخ الروماني والإغريقي.'
+    significanceAr: 'دخول اسم البحرين وسمعتها في تجارة اللؤلؤ إلى مصادر التاريخ الروماني والإغريقي.',
+    significanceEn: 'Entered Greek and Roman historical records as a premier center of natural pearl trade.'
   },
   {
     id: 'islamic-era',
@@ -566,7 +568,8 @@ export const TIMELINE_DATA: TimelineEvent[] = [
       url: 'https://culture.gov.bh',
       verifiedOrganization: 'BACA'
     },
-    significanceAr: 'ترسيخ الهوية الإسلامية العربية المستمرة في البحرين.'
+    significanceAr: 'ترسيخ الهوية الإسلامية العربية المستمرة في البحرين.',
+    significanceEn: 'Established Bahrain’s enduring Arab-Islamic identity and scholarly heritage.'
   },
   {
     id: 'al-khalifa-era',
@@ -586,7 +589,8 @@ export const TIMELINE_DATA: TimelineEvent[] = [
       url: 'https://icc.gov.bh',
       verifiedOrganization: 'Isa Cultural Centre'
     },
-    significanceAr: 'تأسيس الحكم الرشيد والسيادة الوطنية لمملكة البحرين.'
+    significanceAr: 'تأسيس الحكم الرشيد والسيادة الوطنية لمملكة البحرين.',
+    significanceEn: 'Founded the sovereign modern state and stable maritime governance of Bahrain.'
   },
   {
     id: 'modern-kingdom',
@@ -606,7 +610,8 @@ export const TIMELINE_DATA: TimelineEvent[] = [
       url: 'https://mia.gov.bh',
       verifiedOrganization: 'Official Gazette'
     },
-    significanceAr: 'تحول البحرين إلى مملكة دستورية رائدة بنهضة شاملة.'
+    significanceAr: 'تحول البحرين إلى مملكة دستورية رائدة بنهضة شاملة.',
+    significanceEn: 'Transformed Bahrain into a modern constitutional monarchy with comprehensive institutional reform.'
   }
 ];
 

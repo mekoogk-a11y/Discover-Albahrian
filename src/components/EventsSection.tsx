@@ -191,28 +191,28 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent" />
 
-                  <div className="absolute top-3 right-3 bg-[#C8102E] text-white px-3.5 py-1.5 rounded-full text-xs font-bold shadow-md flex items-center gap-1.5">
+                  <div className="absolute top-3 start-3 bg-[#C8102E] text-white px-3.5 py-1.5 rounded-full text-xs font-bold shadow-md flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5" />
                     <span>{dateStr}</span>
                   </div>
 
                   <button
                     onClick={() => onShare(title, desc)}
-                    className="absolute top-3 left-3 p-2 rounded-full bg-black/40 text-white hover:bg-white hover:text-stone-900 backdrop-blur-md transition-colors"
+                    className="absolute top-3 end-3 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-black/50 text-white hover:bg-white hover:text-stone-900 backdrop-blur-md transition-colors"
                     aria-label="Share"
                   >
                     <Share2 className="w-4 h-4" />
                   </button>
 
-                  <div className="absolute bottom-3 right-3 left-3 text-white">
-                    <div className="flex items-center gap-1 text-xs text-stone-200 font-medium">
-                      <MapPin className="w-3.5 h-3.5 text-amber-300" />
-                      <span>{venue}</span>
+                  <div className="absolute bottom-3 start-3 end-3 text-white">
+                    <div className="flex items-center gap-1 text-xs sm:text-sm text-stone-100 font-medium">
+                      <MapPin className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                      <span className="truncate">{venue}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
                   <div>
                     <h3 className="text-xl font-bold font-display text-[#0B1D3A] dark:text-white group-hover:text-[#C8102E] dark:group-hover:text-[#E6C567] transition-colors leading-snug">
                       {title}
@@ -221,18 +221,18 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                       {desc}
                     </p>
 
-                    <div className="mt-3 flex items-center gap-2 text-xs text-stone-500 dark:text-slate-400 font-medium">
-                      <Clock className="w-3.5 h-3.5 text-[#C8102E] dark:text-[#E6C567]" />
+                    <div className="mt-3 flex items-center gap-2 text-xs sm:text-sm text-stone-500 dark:text-slate-300 font-medium">
+                      <Clock className="w-3.5 h-3.5 text-[#C8102E] dark:text-[#E6C567] shrink-0" />
                       <span>{time}</span>
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-stone-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                  <div className="pt-4 border-t border-stone-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
                     <a
                       href={calHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#0B1D3A] hover:bg-[#C8102E] text-white transition-all shadow-2xs"
+                      className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#0B1D3A] hover:bg-[#C8102E] text-white transition-all shadow-2xs"
                     >
                       <CalendarPlus className="w-3.5 h-3.5" />
                       <span>{language === 'ar' ? 'إضافة إلى التقويم' : 'Add to Calendar'}</span>
@@ -243,20 +243,21 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                         href={evt.officialUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 text-stone-800 dark:text-slate-200 transition-colors"
+                        className="min-h-[40px] inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 text-stone-800 dark:text-slate-200 transition-colors"
                       >
                         <span>{language === 'ar' ? 'الموقع الرسمي' : 'Official Page'}</span>
-                        <ExternalLink className="w-3 h-3 text-stone-500" />
+                        <ExternalLink className="w-3 h-3 text-stone-500 dark:text-slate-300" />
                       </a>
 
                       <a
                         href={`https://www.google.com/maps/search/?api=1&query=${evt.coordinates[0]},${evt.coordinates[1]}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-[#0B1D3A] text-stone-700 dark:text-slate-200 hover:text-white transition-colors"
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-[#0B1D3A] text-stone-700 dark:text-slate-200 hover:text-white transition-colors"
                         title={language === 'ar' ? 'الموقع على الخريطة' : 'Map'}
+                        aria-label={language === 'ar' ? 'الموقع على الخريطة' : 'Map'}
                       >
-                        <MapPin className="w-3.5 h-3.5" />
+                        <MapPin className="w-4 h-4" />
                       </a>
                     </div>
                   </div>
@@ -285,16 +286,16 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                     key={sub.id}
                     className="bg-white dark:bg-[#0D1E3A] rounded-2xl p-5 border border-stone-200 dark:border-slate-800 space-y-3"
                   >
-                    <div className="flex items-center justify-between text-[11px] font-bold">
-                      <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span className="px-2.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
                         {sub.category}
                       </span>
                       <span className="text-[#C8102E] dark:text-[#E6C567] tabular-nums">{sub.dateISO}</span>
                     </div>
                     <h4 className="font-bold text-base text-[#0B1D3A] dark:text-white">{title}</h4>
-                    <p className="text-xs text-stone-600 dark:text-slate-300 line-clamp-2">{desc}</p>
-                    <div className="text-[11px] text-stone-500 flex items-center gap-1">
-                      <MapPin className="w-3 h-3" />
+                    <p className="text-sm text-stone-600 dark:text-slate-300 line-clamp-2">{desc}</p>
+                    <div className="text-xs text-stone-500 dark:text-slate-300 flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 shrink-0" />
                       <span>
                         {venue} · {sub.organizerName}
                       </span>
@@ -331,24 +332,24 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
       {/* Propose Event Modal */}
       {proposeOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs overflow-y-auto"
           onClick={() => setProposeOpen(false)}
         >
           <form
             onSubmit={handleSubmitProposal}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3 my-auto"
+            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3 my-auto max-h-[92dvh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-base text-[#0B1D3A] dark:text-white">
                 {language === 'ar' ? 'اقتراح فعالية للمراجعة الإدارية' : 'Submit Event Proposal'}
               </h3>
-              <button type="button" onClick={() => setProposeOpen(false)} className="p-1.5 rounded-full bg-stone-100 dark:bg-slate-800">
+              <button type="button" onClick={() => setProposeOpen(false)} className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200">
                 <X className="w-4 h-4" />
               </button>
             </div>
             {submitSuccess ? (
-              <div className="p-4 rounded-2xl bg-emerald-50 text-emerald-800 text-xs font-bold flex items-center gap-2">
+              <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 text-sm font-bold flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>
                   {language === 'ar'
@@ -358,23 +359,23 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
               </div>
             ) : (
               <>
-                {submitError && <p className="text-xs text-rose-600">{submitError}</p>}
+                {submitError && <p className="text-sm text-rose-600 dark:text-rose-400">{submitError}</p>}
                 <input
                   required
                   minLength={2}
                   value={orgName}
                   onChange={(e) => setOrgName(e.target.value)}
                   placeholder={language === 'ar' ? 'الجهة المنظمة' : 'Organizer Name'}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <input
                     required
                     minLength={3}
                     value={titleAr}
                     onChange={(e) => setTitleAr(e.target.value)}
                     placeholder={language === 'ar' ? 'عنوان الفعالية بالعربية' : 'Arabic Title'}
-                    className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                    className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                   />
                   <input
                     required
@@ -383,27 +384,27 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                     onChange={(e) => setTitleEn(e.target.value)}
                     placeholder="English Title"
                     dir="ltr"
-                    className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                    className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                   />
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <input
                     type="date"
                     required
                     value={dateISO}
                     onChange={(e) => setDateISO(e.target.value)}
-                    className="px-2.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                    className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                   />
                   <input
                     value={timeLabel}
                     onChange={(e) => setTimeLabel(e.target.value)}
                     placeholder={language === 'ar' ? 'الوقت' : 'Time'}
-                    className="px-2.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                    className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                   />
                   <select
                     value={evtCategory}
                     onChange={(e) => setEvtCategory(e.target.value as EventSubmission['category'])}
-                    className="px-2.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                    className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                   >
                     <option value="cultural">cultural</option>
                     <option value="tourism">tourism</option>
@@ -412,14 +413,14 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                     <option value="festival">festival</option>
                   </select>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <input
                     required
                     minLength={2}
                     value={venueAr}
                     onChange={(e) => setVenueAr(e.target.value)}
                     placeholder={language === 'ar' ? 'المكان بالعربية' : 'Venue (AR)'}
-                    className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                    className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                   />
                   <input
                     required
@@ -428,7 +429,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                     onChange={(e) => setVenueEn(e.target.value)}
                     placeholder="Venue (EN)"
                     dir="ltr"
-                    className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                    className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                   />
                 </div>
                 <textarea
@@ -438,7 +439,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                   value={descAr}
                   onChange={(e) => setDescAr(e.target.value)}
                   placeholder={language === 'ar' ? 'وصف الفعالية بالعربية (10 أحرف فأكثر)' : 'Arabic description'}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
                 <textarea
                   required
@@ -448,7 +449,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                   onChange={(e) => setDescEn(e.target.value)}
                   placeholder="English description (min 10 chars)"
                   dir="ltr"
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
                 <input
                   type="url"
@@ -456,9 +457,9 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                   onChange={(e) => setOfficialUrl(e.target.value)}
                   placeholder="Official URL (optional)"
                   dir="ltr"
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
-                <button type="submit" className="w-full py-2.5 rounded-xl bg-[#C8102E] text-white font-bold text-sm">
+                <button type="submit" className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white font-bold text-sm transition-colors">
                   {language === 'ar' ? 'إرسال للموافقة' : 'Submit Event'}
                 </button>
               </>

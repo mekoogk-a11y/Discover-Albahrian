@@ -146,48 +146,51 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 dark:bg-black/80 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
       onClick={handleResetAndClose}
     >
       <div
-        className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden my-4 sm:my-8 flex flex-col max-h-[90vh]"
+        className="w-full max-w-2xl bg-white dark:bg-[#0B1D3A] rounded-3xl shadow-2xl border border-stone-200 dark:border-slate-700 overflow-hidden my-auto flex flex-col max-h-[92dvh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-5 sm:p-6 border-b border-stone-100 flex items-center justify-between bg-stone-50/80">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C8102E]">
-              <Building2 className="w-4 h-4" />
-              <span>{language === 'ar' ? 'بوابة الدليل التجاري المعتمد' : 'Verified Business Directory Portal'}</span>
+        <div className="p-4 sm:p-6 border-b border-stone-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-stone-50/80 dark:bg-[#091730] shrink-0">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#FF8A9D]">
+              <Building2 className="w-4 h-4 shrink-0" />
+              <span className="truncate">{language === 'ar' ? 'بوابة الدليل التجاري المعتمد' : 'Verified Business Directory Portal'}</span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold font-display text-stone-900 mt-1">
+            <h3 className="text-lg sm:text-2xl font-bold font-display text-stone-900 dark:text-white mt-1 leading-snug">
               {language === 'ar' ? 'تقديم طلب إضافة منشأة للدليل' : 'Submit Business for Admin Approval'}
             </h3>
           </div>
           <button
+            type="button"
             onClick={handleResetAndClose}
-            className="p-2 rounded-full bg-white text-stone-600 hover:text-stone-900 border border-stone-200"
+            aria-label={language === 'ar' ? 'إغلاق' : 'Close'}
+            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full bg-white dark:bg-[#0B1D3A] text-stone-600 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white border border-stone-200 dark:border-slate-700 shrink-0 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 sm:p-8 overflow-y-auto flex-1">
+        <div className="p-5 sm:p-8 overflow-y-auto flex-1">
           {submittedSuccess ? (
             <div className="text-center py-8 space-y-4">
-              <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+              <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-10 h-10" />
               </div>
-              <h4 className="text-2xl font-bold font-display text-stone-900">
+              <h4 className="text-xl sm:text-2xl font-bold font-display text-stone-900 dark:text-white">
                 {language === 'ar' ? 'تم حفظ طلبك بانتظار موافقة الإدارة' : 'Application Saved — Pending Admin Review'}
               </h4>
-              <p className="text-stone-600 max-w-md mx-auto text-sm leading-relaxed">
+              <p className="text-stone-600 dark:text-slate-300 max-w-md mx-auto text-sm leading-relaxed">
                 {language === 'ar'
                   ? 'لا يتم نشر أي منشأة تلقائياً. سيراجع فريق الإدارة طلبك والتحقق من صحته قبل نشره في الدليل العام.'
                   : 'All business listings wait for administrative verification before public listing.'}
               </p>
               <button
+                type="button"
                 onClick={handleResetAndClose}
-                className="px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-[#C8102E] hover:bg-[#A50D25]"
+                className="min-h-[44px] px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-[#C8102E] hover:bg-[#A50D25] transition-colors"
               >
                 {language === 'ar' ? 'إغلاق' : 'Close'}
               </button>
@@ -195,8 +198,8 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
               {!user && (
-                <div className="p-4 rounded-2xl bg-stone-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <span className="text-xs leading-relaxed">
+                <div className="p-4 rounded-2xl bg-stone-900 dark:bg-[#091730] border border-transparent dark:border-slate-700 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <span className="text-xs sm:text-sm leading-relaxed">
                     {language === 'ar'
                       ? 'يتطلب إرسال الطلب توثيق الحساب لضمان موثوقية بيانات المنشآت.'
                       : 'Sign in with Google to verify your submission ownership.'}
@@ -204,7 +207,7 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
                   <button
                     type="button"
                     onClick={signInWithGoogle}
-                    className="px-4 py-2 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-xs font-bold shrink-0"
+                    className="min-h-[40px] px-4 py-2 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-xs sm:text-sm font-bold shrink-0 transition-colors"
                   >
                     {language === 'ar' ? 'دخول سريع عبر Google' : 'Sign In with Google'}
                   </button>
@@ -212,14 +215,14 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
               )}
 
               {errorMessage && (
-                <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+                <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs sm:text-sm flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{errorMessage}</span>
                 </div>
               )}
 
               <div>
-                <label className="text-xs font-bold text-stone-800 block mb-2">
+                <label className="text-xs sm:text-sm font-bold text-stone-800 dark:text-slate-100 block mb-2">
                   {language === 'ar' ? 'تصنيف المنشأة *' : 'Business Category *'}
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -228,10 +231,10 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
                       type="button"
                       key={cat.id}
                       onClick={() => setCategory(cat.id)}
-                      className={`flex items-center justify-center gap-1.5 p-2.5 rounded-xl border text-xs font-bold transition-colors ${
+                      className={`min-h-[44px] flex items-center justify-center gap-1.5 p-2.5 rounded-xl border text-xs font-bold transition-colors ${
                         category === cat.id
                           ? 'bg-[#C8102E] text-white border-[#C8102E]'
-                          : 'bg-stone-50 border-stone-200 text-stone-700 hover:bg-stone-100'
+                          : 'bg-stone-50 dark:bg-[#091730] border-stone-200 dark:border-slate-700 text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-[#10264C]'
                       }`}
                     >
                       {cat.icon}
@@ -243,7 +246,7 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-stone-700 block mb-1">
+                  <label className="text-xs font-bold text-stone-700 dark:text-slate-200 block mb-1">
                     {language === 'ar' ? 'اسم المنشأة *' : 'Business Name *'}
                   </label>
                   <input
@@ -253,11 +256,11 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
                     maxLength={120}
                     value={businessName}
                     onChange={(e) => setBusinessName(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#091730] text-stone-900 dark:text-white text-sm"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-stone-700 block mb-1">
+                  <label className="text-xs font-bold text-stone-700 dark:text-slate-200 block mb-1">
                     {language === 'ar' ? 'اسم المسؤول *' : 'Contact Person *'}
                   </label>
                   <input
@@ -267,14 +270,14 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
                     maxLength={100}
                     value={contactPerson}
                     onChange={(e) => setContactPerson(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#091730] text-stone-900 dark:text-white text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-stone-700 block mb-1">
+                  <label className="text-xs font-bold text-stone-700 dark:text-slate-200 block mb-1">
                     {language === 'ar' ? 'الهاتف *' : 'Phone *'}
                   </label>
                   <input
@@ -285,11 +288,11 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     dir="ltr"
-                    className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#091730] text-stone-900 dark:text-white text-sm"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-stone-700 block mb-1">
+                  <label className="text-xs font-bold text-stone-700 dark:text-slate-200 block mb-1">
                     {language === 'ar' ? 'واتساب' : 'WhatsApp'}
                   </label>
                   <input
@@ -298,11 +301,11 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
                     dir="ltr"
-                    className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#091730] text-stone-900 dark:text-white text-sm"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-stone-700 block mb-1">
+                  <label className="text-xs font-bold text-stone-700 dark:text-slate-200 block mb-1">
                     {language === 'ar' ? 'البريد الرسمي *' : 'Official Email *'}
                   </label>
                   <input
@@ -312,20 +315,20 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     dir="ltr"
-                    className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#091730] text-stone-900 dark:text-white text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-stone-700 block mb-1">
+                  <label className="text-xs font-bold text-stone-700 dark:text-slate-200 block mb-1">
                     {language === 'ar' ? 'المدينة *' : 'City *'}
                   </label>
                   <select
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm bg-white"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 text-sm bg-white dark:bg-[#091730] text-stone-900 dark:text-white"
                   >
                     <option value="Manama">المنامة (Manama)</option>
                     <option value="Muharraq">المحرق (Muharraq)</option>
@@ -336,7 +339,7 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-stone-700 block mb-1">
+                  <label className="text-xs font-bold text-stone-700 dark:text-slate-200 block mb-1">
                     {language === 'ar' ? 'المنطقة' : 'Area'}
                   </label>
                   <input
@@ -344,11 +347,11 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
                     maxLength={100}
                     value={area}
                     onChange={(e) => setArea(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#091730] text-stone-900 dark:text-white text-sm"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-stone-700 block mb-1">
+                  <label className="text-xs font-bold text-stone-700 dark:text-slate-200 block mb-1">
                     {language === 'ar' ? 'ساعات العمل' : 'Hours'}
                   </label>
                   <input
@@ -356,13 +359,13 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
                     maxLength={120}
                     value={workingHours}
                     onChange={(e) => setWorkingHours(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#091730] text-stone-900 dark:text-white text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-bold text-stone-700 block mb-1">
+                <label className="text-xs font-bold text-stone-700 dark:text-slate-200 block mb-1">
                   {language === 'ar' ? 'وصف المنشأة والخدمات (10 أحرف فأكثر) *' : 'Description (min 10 chars) *'}
                 </label>
                 <textarea
@@ -372,52 +375,52 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
                   maxLength={1200}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#091730] text-stone-900 dark:text-white text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-stone-700 block mb-1">Website</label>
+                  <label className="text-xs font-bold text-stone-700 dark:text-slate-200 block mb-1">Website</label>
                   <input
                     type="url"
                     maxLength={400}
                     value={websiteUrl}
                     onChange={(e) => setWebsiteUrl(e.target.value)}
                     dir="ltr"
-                    className="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#091730] text-stone-900 dark:text-white text-sm"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-stone-700 block mb-1">Instagram</label>
+                  <label className="text-xs font-bold text-stone-700 dark:text-slate-200 block mb-1">Instagram</label>
                   <input
                     type="url"
                     maxLength={400}
                     value={instagramUrl}
                     onChange={(e) => setInstagramUrl(e.target.value)}
                     dir="ltr"
-                    className="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#091730] text-stone-900 dark:text-white text-sm"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-stone-700 block mb-1">Image URL</label>
+                  <label className="text-xs font-bold text-stone-700 dark:text-slate-200 block mb-1">Image URL</label>
                   <input
                     type="url"
                     maxLength={500}
                     value={imageUrl}
                     onChange={(e) => setImageUrl(e.target.value)}
                     dir="ltr"
-                    className="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs"
+                    className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#091730] text-stone-900 dark:text-white text-sm"
                   />
                 </div>
               </div>
 
-              <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer text-xs text-stone-800">
+              <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 cursor-pointer text-xs sm:text-sm text-stone-800 dark:text-amber-100 leading-relaxed">
                 <input
                   type="checkbox"
                   checked={agreedTerms}
                   onChange={(e) => setAgreedTerms(e.target.checked)}
-                  className="mt-0.5 rounded text-[#C8102E]"
+                  className="mt-1 w-4 h-4 rounded accent-[#C8102E]"
                 />
                 <span>
                   {language === 'ar'
@@ -426,18 +429,18 @@ export const BusinessSubmissionModal: React.FC<BusinessSubmissionModalProps> = (
                 </span>
               </label>
 
-              <div className="flex justify-end gap-3">
+              <div className="flex flex-wrap justify-end gap-3 pt-1">
                 <button
                   type="button"
                   onClick={handleResetAndClose}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold bg-stone-100 text-stone-700"
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-stone-700 dark:text-slate-200 transition-colors"
                 >
                   {language === 'ar' ? 'إلغاء' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-6 py-2.5 rounded-xl text-xs font-bold bg-[#C8102E] hover:bg-[#A50D25] text-white disabled:opacity-50"
+                  className="min-h-[44px] px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#C8102E] hover:bg-[#A50D25] text-white disabled:opacity-50 transition-colors"
                 >
                   {submitting
                     ? '...'

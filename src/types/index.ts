@@ -97,6 +97,7 @@ export interface TimelineEvent {
   image: string;
   source: SourceReference;
   significanceAr: string;
+  significanceEn?: string;
 }
 
 export type HeritageCategory =

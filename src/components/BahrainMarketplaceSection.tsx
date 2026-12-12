@@ -242,11 +242,11 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                 {inquiries.map((inq) => (
                   <div
                     key={inq.id}
-                    className="p-3.5 rounded-2xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs space-y-1"
+                    className="p-3.5 rounded-2xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs sm:text-sm space-y-1"
                   >
                     <div className="font-bold text-stone-900 dark:text-white">{inq.targetTitle}</div>
                     <div className="text-stone-600 dark:text-slate-300">{inq.message}</div>
-                    <div className="text-[11px] text-stone-500">
+                    <div className="text-xs text-stone-500 dark:text-slate-400">
                       {inq.senderName} · {inq.senderEmail} {inq.senderPhone ? `· ${inq.senderPhone}` : ''}
                     </div>
                   </div>
@@ -342,7 +342,7 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                       </div>
                     )}
                     <div className="p-5 space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold">
                         <span className="px-2.5 py-0.5 rounded-lg bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200">
                           {categoryOptions.find((c) => c.id === item.category)?.[language === 'ar' ? 'ar' : 'en']}
                         </span>
@@ -351,21 +351,21 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                         </span>
                       </div>
 
-                      <h3 className="font-bold text-base text-[#0B1D3A] dark:text-white line-clamp-1">
+                      <h3 className="font-bold text-base sm:text-lg text-[#0B1D3A] dark:text-white line-clamp-1">
                         {title}
                       </h3>
-                      <p className="text-xs text-stone-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                      <p className="text-sm text-stone-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
                         {desc}
                       </p>
 
-                      <div className="flex items-center justify-between text-[11px] text-stone-500 dark:text-slate-400 pt-1">
-                        <span className="flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-[#C8102E]" />
-                          {language === 'ar' ? item.cityAr : item.cityEn}
+                      <div className="flex items-center justify-between text-xs text-stone-500 dark:text-slate-300 pt-1 gap-2">
+                        <span className="flex items-center gap-1 truncate">
+                          <MapPin className="w-3.5 h-3.5 text-[#C8102E] shrink-0" />
+                          <span className="truncate">{language === 'ar' ? item.cityAr : item.cityEn}</span>
                         </span>
-                        <span className="flex items-center gap-1">
-                          <Tag className="w-3 h-3" />
-                          {item.sellerName}
+                        <span className="flex items-center gap-1 truncate">
+                          <Tag className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">{item.sellerName}</span>
                         </span>
                       </div>
                     </div>
@@ -379,7 +379,7 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                             await firestoreService.updateMarketplaceStatus(item.id, 'sold');
                             await loadData();
                           }}
-                          className="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold"
+                          className="min-h-[40px] px-3.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-bold"
                         >
                           {language === 'ar' ? 'تحديد كمُباع' : 'Mark Sold'}
                         </button>
@@ -388,16 +388,17 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                             await firestoreService.deleteMarketplaceListing(item.id);
                             await loadData();
                           }}
-                          className="p-2 rounded-xl bg-rose-50 text-rose-700"
+                          className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300"
                           title="Delete"
+                          aria-label="Delete"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     ) : (
                       <button
                         onClick={() => (user ? setInquiryTarget(item) : onOpenAuthModal())}
-                        className="w-full py-2 rounded-xl bg-[#0B1D3A] dark:bg-[#C8102E] hover:opacity-90 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                        className="w-full min-h-[42px] py-2 rounded-xl bg-[#0B1D3A] dark:bg-[#C8102E] hover:opacity-90 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5"
                       >
                         <MessageSquare className="w-3.5 h-3.5" />
                         <span>{language === 'ar' ? 'تواصل مع البائع' : 'Contact Seller'}</span>
@@ -414,23 +415,23 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
       {/* Create Listing Modal */}
       {createOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs overflow-y-auto"
           onClick={() => setCreateOpen(false)}
         >
           <form
             onSubmit={handleCreate}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3 my-auto"
+            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3 my-auto max-h-[92dvh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-base text-[#0B1D3A] dark:text-white">
                 {language === 'ar' ? 'نشر إعلان في سوق البحرين' : 'Publish Marketplace Listing'}
               </h3>
-              <button type="button" onClick={() => setCreateOpen(false)} className="p-1.5 rounded-full bg-stone-100 dark:bg-slate-800">
+              <button type="button" onClick={() => setCreateOpen(false)} className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200">
                 <X className="w-4 h-4" />
               </button>
             </div>
-            {formError && <p className="text-xs text-rose-600">{formError}</p>}
+            {formError && <p className="text-sm text-rose-600 dark:text-rose-400">{formError}</p>}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input
@@ -440,7 +441,7 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                 value={titleAr}
                 onChange={(e) => setTitleAr(e.target.value)}
                 placeholder={language === 'ar' ? 'العنوان بالعربية' : 'Arabic Title'}
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
               <input
                 required
@@ -450,15 +451,15 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                 onChange={(e) => setTitleEn(e.target.value)}
                 placeholder="English Title"
                 dir="ltr"
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as MarketplaceCategory)}
-                className="px-2.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               >
                 {categoryOptions.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -469,7 +470,7 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
               <select
                 value={condition}
                 onChange={(e) => setCondition(e.target.value as 'new' | 'used' | 'service')}
-                className="px-2.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               >
                 <option value="new">{language === 'ar' ? 'جديد' : 'New'}</option>
                 <option value="used">{language === 'ar' ? 'مستعمل' : 'Used'}</option>
@@ -483,11 +484,11 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                 value={priceBhd}
                 onChange={(e) => setPriceBhd(e.target.value)}
                 placeholder="BHD"
-                className="px-2.5 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input
                 required
                 minLength={2}
@@ -495,7 +496,7 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder={language === 'ar' ? 'المدينة' : 'City'}
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
               <input
                 type="url"
@@ -504,7 +505,7 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                 onChange={(e) => setImageUrl(e.target.value)}
                 placeholder="HTTPS Image URL (optional)"
                 dir="ltr"
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
             </div>
 
@@ -516,7 +517,7 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
               value={descAr}
               onChange={(e) => setDescAr(e.target.value)}
               placeholder={language === 'ar' ? 'الوصف بالعربية (دون أرقام هواتف)' : 'Arabic description (no phone/email)'}
-              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
             />
             <textarea
               required
@@ -527,10 +528,10 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
               onChange={(e) => setDescEn(e.target.value)}
               placeholder="English description (min 5 chars, no phone/email)"
               dir="ltr"
-              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
             />
 
-            <label className="flex items-center gap-2 text-xs text-stone-700 dark:text-slate-300">
+            <label className="flex items-center gap-2 text-sm text-stone-700 dark:text-slate-300">
               <input
                 type="checkbox"
                 checked={negotiable}
@@ -542,7 +543,7 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 rounded-xl bg-[#C8102E] text-white font-bold text-sm"
+              className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white font-bold text-sm"
             >
               {submitting ? '...' : language === 'ar' ? 'نشر الإعلان الآن' : 'Publish Listing'}
             </button>
@@ -553,24 +554,24 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
       {/* Protected Inquiry Modal */}
       {inquiryTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs"
           onClick={() => setInquiryTarget(null)}
         >
           <form
             onSubmit={handleSendInquiry}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3"
+            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3 max-h-[92dvh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-[#0B1D3A] dark:text-white">
+              <h3 className="font-bold text-base text-[#0B1D3A] dark:text-white">
                 {language === 'ar' ? 'إرسال استفسار محمي للبائع' : 'Send Private Inquiry to Seller'}
               </h3>
-              <button type="button" onClick={() => setInquiryTarget(null)} className="p-1.5 rounded-full bg-stone-100 dark:bg-slate-800">
+              <button type="button" onClick={() => setInquiryTarget(null)} className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200">
                 <X className="w-4 h-4" />
               </button>
             </div>
             {inqSuccess ? (
-              <div className="p-4 rounded-2xl bg-emerald-50 text-emerald-800 text-xs font-bold flex items-center gap-2">
+              <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 text-sm font-bold flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>{language === 'ar' ? 'تم إرسال استفسارك بأمان!' : 'Inquiry sent securely!'}</span>
               </div>
@@ -582,7 +583,7 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                   value={inqName}
                   onChange={(e) => setInqName(e.target.value)}
                   placeholder={language === 'ar' ? 'الاسم الكامل' : 'Your Name'}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
                 <input
                   type="email"
@@ -590,13 +591,13 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                   value={inqEmail}
                   onChange={(e) => setInqEmail(e.target.value)}
                   placeholder={language === 'ar' ? 'بريدك الإلكتروني' : 'Email'}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
                 <input
                   value={inqPhone}
                   onChange={(e) => setInqPhone(e.target.value)}
                   placeholder={language === 'ar' ? 'رقم الهاتف / واتساب (اختياري)' : 'Phone (optional)'}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
                 <textarea
                   required
@@ -606,11 +607,11 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                   value={inqMsg}
                   onChange={(e) => setInqMsg(e.target.value)}
                   placeholder={language === 'ar' ? 'رسالتك حول المنتج...' : 'Your message to the seller...'}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-xl bg-[#C8102E] text-white font-bold text-sm"
+                  className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white font-bold text-sm"
                 >
                   {language === 'ar' ? 'إرسال الاستفسار' : 'Send Inquiry'}
                 </button>

@@ -564,12 +564,12 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                 <button
                   key={st.id}
                   onClick={() => setViewingStory(st)}
-                  className={`shrink-0 w-36 h-24 rounded-2xl p-3 text-start text-white bg-gradient-to-br ${storyGradient(
+                  className={`shrink-0 w-36 sm:w-40 min-h-[100px] rounded-2xl p-3 text-start text-white bg-gradient-to-br ${storyGradient(
                     st.accentTheme
                   )} flex flex-col justify-between shadow-sm hover:scale-[1.02] transition-transform`}
                 >
-                  <div className="text-[11px] font-bold truncate opacity-95">{st.authorName}</div>
-                  <div className="text-[11px] line-clamp-2 opacity-90">{st.caption}</div>
+                  <div className="text-xs font-bold truncate opacity-95">{st.authorName}</div>
+                  <div className="text-xs line-clamp-2 opacity-90 leading-snug">{st.caption}</div>
                 </button>
               ))
             )}
@@ -661,11 +661,11 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                   className="w-full p-3.5 rounded-2xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#C8102E]"
                 />
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <select
                     value={postCategory}
                     onChange={(e) => setPostCategory(e.target.value as CommunityPostCategory)}
-                    className="px-3 py-2 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs font-medium text-stone-800 dark:text-slate-100"
+                    className="px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-sm font-medium text-stone-800 dark:text-slate-100"
                   >
                     <option value="experience">{language === 'ar' ? 'تجربة' : 'Experience'}</option>
                     <option value="photo">{language === 'ar' ? 'صورة' : 'Photo'}</option>
@@ -682,7 +682,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                       value={postLocation}
                       onChange={(e) => setPostLocation(e.target.value)}
                       placeholder={language === 'ar' ? 'المكان (اختياري)' : 'Location (opt)'}
-                      className="w-full ps-8 pe-2.5 py-2 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs text-stone-900 dark:text-white"
+                      className="w-full ps-8 pe-2.5 py-2.5 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-sm text-stone-900 dark:text-white"
                     />
                   </div>
                 </div>
@@ -695,7 +695,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                     value={postImageUrl}
                     onChange={(e) => setPostImageUrl(e.target.value)}
                     placeholder={language === 'ar' ? 'رابط صورة HTTPS (اختياري)' : 'Optional HTTPS image URL'}
-                    className="w-full ps-9 pe-3 py-2 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs text-stone-900 dark:text-white"
+                    className="w-full ps-9 pe-3 py-2.5 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-sm text-stone-900 dark:text-white"
                     dir="ltr"
                   />
                 </div>
@@ -712,12 +712,12 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                         ? 'رابط فيديو YouTube أو MP4 (اختياري)'
                         : 'Optional YouTube or HTTPS MP4 video URL'
                     }
-                    className="w-full ps-9 pe-3 py-2 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs text-stone-900 dark:text-white"
+                    className="w-full ps-9 pe-3 py-2.5 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-sm text-stone-900 dark:text-white"
                     dir="ltr"
                   />
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-[11px] text-amber-900 dark:text-amber-200 flex items-start gap-2">
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2 leading-relaxed">
                   <ShieldAlert className="w-4 h-4 shrink-0 text-amber-700 dark:text-amber-400 mt-0.5" />
                   <span>
                     {language === 'ar'
@@ -838,7 +838,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                         >
                           <div className="space-y-2">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="px-2.5 py-0.5 rounded-lg bg-[#0B1D3A]/10 dark:bg-slate-800 text-[#0B1D3A] dark:text-[#E6C567] text-[10px] font-bold">
+                              <span className="px-2.5 py-0.5 rounded-lg bg-[#0B1D3A]/10 dark:bg-slate-800 text-[#0B1D3A] dark:text-[#E6C567] text-xs font-bold">
                                 {grp.groupType === 'business_page'
                                   ? language === 'ar'
                                     ? 'صفحة أعمال'
@@ -848,7 +848,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                                     : 'Community Group'}
                               </span>
                               {grp.isVerified && (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 dark:text-sky-300">
+                                <span className="inline-flex items-center gap-1 text-xs font-bold text-sky-700 dark:text-sky-300">
                                   <CheckCircle2 className="w-3.5 h-3.5" />
                                   <span>{language === 'ar' ? 'موثقة' : 'Verified'}</span>
                                 </span>
@@ -857,7 +857,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                             <h4 className="font-bold text-base text-stone-900 dark:text-white">
                               {language === 'ar' ? grp.nameAr : grp.nameEn}
                             </h4>
-                            <p className="text-xs text-stone-600 dark:text-slate-300 line-clamp-3">
+                            <p className="text-sm text-stone-600 dark:text-slate-300 line-clamp-3">
                               {language === 'ar' ? grp.descriptionAr : grp.descriptionEn}
                             </p>
                           </div>
@@ -984,7 +984,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                                     <CheckCircle2 className="w-3.5 h-3.5 text-sky-500" />
                                   )}
                                   {authorObj?.accountType === 'business' && (
-                                    <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-[10px] font-bold">
+                                    <span className="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 text-xs font-bold">
                                       {language === 'ar' ? 'أعمال' : 'Business'}
                                     </span>
                                   )}
@@ -1010,7 +1010,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                                 <>
                                   <button
                                     onClick={() => handleToggleFollow(post.authorId)}
-                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
+                                    className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                                       isFollowingAuthor
                                         ? 'bg-stone-200 dark:bg-slate-700 text-stone-800 dark:text-white'
                                         : 'bg-[#FDF2F4] dark:bg-slate-800 text-[#C8102E] dark:text-[#E6C567] hover:bg-[#C8102E] hover:text-white'
@@ -1263,7 +1263,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                             <div className="text-xs text-stone-500 dark:text-slate-400 truncate">
                               @{member.handle}
                             </div>
-                            <div className="text-[11px] text-stone-400">
+                            <div className="text-xs text-stone-500 dark:text-slate-400">
                               {member.followersCount} {language === 'ar' ? 'متابع' : 'followers'}
                             </div>
                           </div>
@@ -1321,13 +1321,13 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
       {/* Add 24h Story Modal */}
       {storyComposerOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs"
           onClick={() => setStoryComposerOpen(false)}
         >
           <form
             onSubmit={handleCreateStory}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-4"
+            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-4 max-h-[92dvh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-base text-stone-900 dark:text-white">
@@ -1336,7 +1336,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
               <button
                 type="button"
                 onClick={() => setStoryComposerOpen(false)}
-                className="p-1.5 rounded-full bg-stone-100 dark:bg-slate-800"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1356,10 +1356,10 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
               value={storyImageUrl}
               onChange={(e) => setStoryImageUrl(e.target.value)}
               placeholder={language === 'ar' ? 'رابط صورة اختياري HTTPS' : 'Optional HTTPS image URL'}
-              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               dir="ltr"
             />
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex items-center gap-2 text-xs sm:text-sm">
               <span className="font-bold text-stone-700 dark:text-slate-300">
                 {language === 'ar' ? 'اللون:' : 'Theme:'}
               </span>
@@ -1368,7 +1368,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                   key={th}
                   type="button"
                   onClick={() => setStoryTheme(th)}
-                  className={`px-3 py-1 rounded-lg font-bold capitalize border ${
+                  className={`min-h-[38px] px-3 py-1.5 rounded-lg font-bold capitalize border ${
                     storyTheme === th
                       ? 'bg-[#0B1D3A] text-white border-[#C9A227]'
                       : 'bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-300 border-transparent'
@@ -1380,7 +1380,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
             </div>
             <button
               type="submit"
-              className="w-full py-2.5 rounded-xl bg-[#C8102E] text-white font-bold text-sm"
+              className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white font-bold text-sm"
             >
               {language === 'ar' ? 'نشر القصة' : 'Publish Story'}
             </button>
@@ -1391,17 +1391,17 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
       {/* Story Viewer Modal */}
       {viewingStory && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm"
           onClick={() => setViewingStory(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`max-w-md w-full rounded-3xl p-6 text-white bg-gradient-to-br ${storyGradient(
+            className={`max-w-md w-full rounded-3xl p-5 sm:p-6 text-white bg-gradient-to-br ${storyGradient(
               viewingStory.accentTheme
-            )} shadow-2xl space-y-4`}
+            )} shadow-2xl space-y-4 max-h-[92dvh] overflow-y-auto`}
           >
             <div className="flex items-center justify-between">
-              <div className="font-bold text-sm">{viewingStory.authorName}</div>
+              <div className="font-bold text-sm sm:text-base">{viewingStory.authorName}</div>
               <div className="flex items-center gap-2">
                 {user?.uid === viewingStory.authorId && (
                   <button
@@ -1410,7 +1410,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                       setViewingStory(null);
                       await loadCommunityData();
                     }}
-                    className="p-1.5 rounded-full bg-white/15 hover:bg-rose-600"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-white/15 hover:bg-rose-600"
                     title="Delete Story"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -1418,7 +1418,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                 )}
                 <button
                   onClick={() => setViewingStory(null)}
-                  className="p-1.5 rounded-full bg-white/15 hover:bg-white/25"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1440,13 +1440,13 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
       {/* Create Social Group / Business Page Modal */}
       {groupModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs"
           onClick={() => setGroupModalOpen(false)}
         >
           <form
             onSubmit={handleCreateGroup}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3"
+            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3 max-h-[92dvh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-base text-stone-900 dark:text-white">
@@ -1455,7 +1455,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
               <button
                 type="button"
                 onClick={() => setGroupModalOpen(false)}
-                className="p-1.5 rounded-full bg-stone-100 dark:bg-slate-800"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1463,7 +1463,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
             <select
               value={groupType}
               onChange={(e) => setGroupType(e.target.value as 'community' | 'business_page')}
-              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs font-bold text-stone-900 dark:text-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm font-bold text-stone-900 dark:text-white"
             >
               <option value="community">
                 {language === 'ar' ? 'مجموعة مجتمعية' : 'Community Group'}
@@ -1481,7 +1481,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                 value={groupNameAr}
                 onChange={(e) => setGroupNameAr(e.target.value)}
                 placeholder={language === 'ar' ? 'الاسم بالعربية' : 'Arabic Name'}
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
               <input
                 type="text"
@@ -1491,7 +1491,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                 value={groupNameEn}
                 onChange={(e) => setGroupNameEn(e.target.value)}
                 placeholder="English Name"
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 dir="ltr"
               />
             </div>
@@ -1503,7 +1503,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
               value={groupDescAr}
               onChange={(e) => setGroupDescAr(e.target.value)}
               placeholder={language === 'ar' ? 'الوصف بالعربية (5 أحرف فأكثر)' : 'Arabic description'}
-              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
             />
             <textarea
               required
@@ -1513,10 +1513,10 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
               value={groupDescEn}
               onChange={(e) => setGroupDescEn(e.target.value)}
               placeholder="English description (min 5 chars)"
-              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               dir="ltr"
             />
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input
                 type="text"
                 required
@@ -1525,7 +1525,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                 value={groupCat}
                 onChange={(e) => setGroupCat(e.target.value)}
                 placeholder="Category"
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
               <input
                 type="text"
@@ -1533,7 +1533,7 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
                 value={groupCity}
                 onChange={(e) => setGroupCity(e.target.value)}
                 placeholder="City"
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
             </div>
             <input
@@ -1542,12 +1542,12 @@ export const BahrainCommunitySection: React.FC<BahrainCommunitySectionProps> = (
               value={groupWeb}
               onChange={(e) => setGroupWeb(e.target.value)}
               placeholder="Website URL (optional)"
-              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               dir="ltr"
             />
             <button
               type="submit"
-              className="w-full py-2.5 rounded-xl bg-[#C8102E] text-white font-bold text-sm"
+              className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white font-bold text-sm"
             >
               {language === 'ar' ? 'إنشاء ونشر' : 'Create & Publish'}
             </button>

@@ -68,7 +68,7 @@ function renderFormattedInline(text: string): React.ReactNode[] {
   return tokens.map((token, idx) => {
     if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
       return (
-        <strong key={idx} className="font-bold text-stone-900">
+        <strong key={idx} className="font-bold text-stone-900 dark:text-white">
           {token.slice(2, -2)}
         </strong>
       );
@@ -82,7 +82,7 @@ function renderFormattedInline(text: string): React.ReactNode[] {
             href={cleanUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#C8102E] underline underline-offset-2 hover:text-[#A50D25] break-all font-medium"
+            className="text-[#C8102E] dark:text-[#FF8A9D] underline underline-offset-2 hover:text-[#A50D25] dark:hover:text-[#FFB3BF] break-all font-medium"
           >
             {cleanUrl}
           </a>
@@ -105,9 +105,9 @@ function FormattedReplyText({ text }: { text: string }) {
   const flushBullets = (keyPrefix: string) => {
     if (bulletBuffer.length === 0) return;
     blocks.push(
-      <ul key={keyPrefix} className="space-y-1.5 my-2 ps-4 list-disc marker:text-[#C8102E]">
+      <ul key={keyPrefix} className="space-y-1.5 my-2 ps-4 list-disc marker:text-[#C8102E] dark:marker:text-[#FF8A9D]">
         {bulletBuffer.map((item, idx) => (
-          <li key={idx} className="text-sm leading-relaxed text-stone-800">
+          <li key={idx} className="text-sm leading-relaxed text-stone-800 dark:text-slate-200">
             {renderFormattedInline(item)}
           </li>
         ))}
@@ -137,7 +137,7 @@ function FormattedReplyText({ text }: { text: string }) {
 
     if (/^#{1,3}\s+/.test(line)) {
       blocks.push(
-        <h4 key={`h-${index}`} className="text-sm font-bold text-[#C8102E] mt-2.5 mb-1">
+        <h4 key={`h-${index}`} className="text-sm font-bold text-[#C8102E] dark:text-[#FF8A9D] mt-2.5 mb-1">
           {renderFormattedInline(line.replace(/^#{1,3}\s+/, ''))}
         </h4>
       );
@@ -145,7 +145,7 @@ function FormattedReplyText({ text }: { text: string }) {
     }
 
     blocks.push(
-      <p key={`p-${index}`} className="text-sm leading-relaxed text-stone-800 mb-2 last:mb-0">
+      <p key={`p-${index}`} className="text-sm leading-relaxed text-stone-800 dark:text-slate-200 mb-2 last:mb-0">
         {renderFormattedInline(line)}
       </p>
     );
@@ -515,7 +515,7 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
       aria-modal="true"
       aria-label={language === 'ar' ? 'مساعد اكتشف البحرين الذكي' : 'Discover Bahrain AI'}
     >
-      <div className="relative w-full max-w-4xl h-[92dvh] sm:h-[86dvh] sm:max-h-[780px] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-stone-200">
+      <div className="relative w-full max-w-4xl h-[92dvh] sm:h-[86dvh] sm:max-h-[780px] bg-white dark:bg-[#0B1D3A] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-stone-200 dark:border-slate-700">
         {/* Kingdom of Bahrain Official Red Modal Header */}
         <div className="relative bg-[#C8102E] text-white px-4 py-3.5 sm:px-6 sm:py-4 shrink-0 overflow-hidden">
           {/* Authentic 5-triangle Kingdom of Bahrain serrated hoist motif */}
@@ -540,7 +540,7 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                   <h2 className="text-base sm:text-xl font-bold text-white truncate">
                     {language === 'ar' ? 'مساعد اكتشف البحرين الذكي' : 'Discover Bahrain AI'}
                   </h2>
-                  <span className="text-[11px] font-semibold tracking-wider uppercase text-white/90 bg-white/15 border border-white/25 px-2 py-0.5 rounded-md">
+                  <span className="text-xs font-semibold tracking-wider uppercase text-white/95 bg-white/15 border border-white/25 px-2 py-0.5 rounded-md">
                     Gemini AI
                   </span>
                 </div>
@@ -557,7 +557,7 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                 <button
                   onClick={handleNewConversation}
                   disabled={loading}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-2 min-h-[40px] rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/25 transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/25 transition-colors disabled:opacity-50"
                   title={language === 'ar' ? 'محادثة جديدة' : 'New Conversation'}
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -577,10 +577,10 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
           </div>
 
           {/* Crisp White/Red Tab Bar */}
-          <div className="relative flex items-center gap-2 mt-3 ps-2">
+          <div className="relative flex flex-wrap items-center gap-2 mt-3 ps-2">
             <button
               onClick={() => setActiveTab('chat')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-bold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-bold transition-all ${
                 activeTab === 'chat'
                   ? 'bg-white text-[#C8102E] shadow-sm'
                   : 'bg-white/15 text-white hover:bg-white/25'
@@ -591,7 +591,7 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
             </button>
             <button
               onClick={() => setActiveTab('itinerary')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-bold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-bold transition-all ${
                 activeTab === 'itinerary'
                   ? 'bg-white text-[#C8102E] shadow-sm'
                   : 'bg-white/15 text-white hover:bg-white/25'
@@ -606,19 +606,19 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
         {/* CHAT TAB */}
         {activeTab === 'chat' ? (
           <>
-            <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5 space-y-4 bg-white">
+            <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5 space-y-4 bg-white dark:bg-[#091730]">
               {messages.length === 0 ? (
                 <div className="max-w-2xl mx-auto py-3 space-y-5">
-                  <div className="p-4 sm:p-5 rounded-2xl bg-[#FDF2F4]/70 border border-[#C8102E]/15 text-center space-y-2.5">
+                  <div className="p-4 sm:p-5 rounded-2xl bg-[#FDF2F4]/70 dark:bg-[#10264C] border border-[#C8102E]/15 dark:border-slate-700 text-center space-y-2.5">
                     <div className="flex justify-center">
                       <BahrainFlagAiIcon size="lg" animated />
                     </div>
-                    <h3 className="text-base sm:text-lg font-bold text-stone-900">
+                    <h3 className="text-base sm:text-lg font-bold text-stone-900 dark:text-white">
                       {language === 'ar'
                         ? 'أهلاً بك في مساعد اكتشف البحرين الذكي'
                         : 'Welcome to Discover Bahrain Smart Assistant'}
                     </h3>
-                    <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-stone-600 dark:text-slate-200 leading-relaxed">
                       {language === 'ar'
                         ? 'اسألني عن المعالم التاريخية ومواقع اليونسكو، الفنادق والمطاعم، المجمعات والأسواق، مطار البحرين الدولي والمواصلات، الفعاليات، الاستثمار في البحرين، أو آخر الأخبار الموثوقة.'
                         : 'Ask me about UNESCO heritage & landmarks, verified hotels & restaurants, malls & traditional souqs, Bahrain Airport & transport, events, business investment, or verified Bahrain news.'}
@@ -626,7 +626,7 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                   </div>
 
                   <div>
-                    <p className="text-xs font-bold text-stone-500 mb-2.5">
+                    <p className="text-xs font-bold text-stone-500 dark:text-slate-300 mb-2.5">
                       {language === 'ar' ? 'أسئلة جاهزة للبدء السريع:' : 'Suggested questions to start:'}
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -635,7 +635,7 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                           key={qp}
                           onClick={() => sendQuestion(qp)}
                           disabled={loading}
-                          className="text-start p-3 min-h-[44px] rounded-xl bg-white hover:bg-[#FDF2F4] border border-stone-200 hover:border-[#C8102E]/40 text-xs font-semibold text-stone-800 transition-colors shadow-2xs"
+                          className="text-start p-3 min-h-[44px] rounded-xl bg-white dark:bg-[#10264C] hover:bg-[#FDF2F4] dark:hover:bg-[#153161] border border-stone-200 dark:border-slate-700 hover:border-[#C8102E]/40 dark:hover:border-[#FF8A9D]/50 text-xs sm:text-sm font-semibold text-stone-800 dark:text-slate-100 transition-colors shadow-2xs leading-relaxed"
                         >
                           {qp}
                         </button>
@@ -654,8 +654,8 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                         msg.role === 'user'
                           ? 'bg-[#C8102E] text-white shadow-sm rounded-be-sm'
                           : msg.isError
-                          ? 'bg-[#FDF2F4] border border-[#C8102E]/35 text-[#8E0B20] shadow-xs'
-                          : 'bg-white border border-stone-200 border-s-4 border-s-[#C8102E] text-stone-800 shadow-xs'
+                          ? 'bg-[#FDF2F4] dark:bg-rose-950/50 border border-[#C8102E]/35 dark:border-rose-800 text-[#8E0B20] dark:text-rose-200 shadow-xs'
+                          : 'bg-white dark:bg-[#10264C] border border-stone-200 dark:border-slate-700 border-s-4 border-s-[#C8102E] text-stone-800 dark:text-slate-100 shadow-xs'
                       }`}
                     >
                       {msg.role === 'user' ? (
@@ -663,7 +663,7 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                       ) : msg.isError ? (
                         <div className="space-y-3">
                           <div className="flex items-start gap-2.5">
-                            <AlertCircle className="w-4 h-4 text-[#C8102E] shrink-0 mt-0.5" />
+                            <AlertCircle className="w-4 h-4 text-[#C8102E] dark:text-rose-400 shrink-0 mt-0.5" />
                             <span className="text-xs sm:text-sm font-medium">{msg.text}</span>
                           </div>
                           {msg.failedQuery && (
@@ -685,8 +685,8 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
 
                           {/* Grounding Sources (when Google Search grounding returned URLs) */}
                           {msg.sources && msg.sources.length > 0 && (
-                            <div className="mt-3 pt-2.5 border-t border-stone-100 space-y-1.5">
-                              <div className="text-[11px] font-bold text-stone-500">
+                            <div className="mt-3 pt-2.5 border-t border-stone-100 dark:border-slate-700/80 space-y-1.5">
+                              <div className="text-xs font-bold text-stone-500 dark:text-slate-300">
                                 {language === 'ar' ? 'مصادر ومراجع رسمية:' : 'Verified References:'}
                               </div>
                               <div className="flex flex-wrap gap-2">
@@ -696,9 +696,9 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                                     href={src.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C8102E] hover:text-[#A50D25] underline underline-offset-2"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#C8102E] dark:text-[#FF8A9D] hover:text-[#A50D25] dark:hover:text-[#FFB3BF] underline underline-offset-2"
                                   >
-                                    <span className="max-w-[200px] truncate">{src.title}</span>
+                                    <span className="max-w-[220px] truncate">{src.title}</span>
                                     <ExternalLink className="w-3 h-3 shrink-0" />
                                   </a>
                                 ))}
@@ -707,7 +707,7 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                           )}
 
                           {/* Section Jump Actions & Copy Button Footer */}
-                          <div className="mt-3 pt-2.5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
+                          <div className="mt-3 pt-2.5 border-t border-stone-100 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
                             <div className="flex flex-wrap gap-1.5">
                               {onNavigateSection &&
                                 msg.suggestedSectionIds &&
@@ -721,10 +721,10 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                                         onNavigateSection(secId);
                                         onClose();
                                       }}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FDF2F4] hover:bg-[#C8102E] text-[#C8102E] hover:text-white border border-[#C8102E]/20 text-[11px] font-bold transition-colors"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-lg bg-[#FDF2F4] dark:bg-[#091730] hover:bg-[#C8102E] dark:hover:bg-[#C8102E] text-[#C8102E] dark:text-[#FF8A9D] hover:text-white dark:hover:text-white border border-[#C8102E]/20 dark:border-slate-700 text-xs font-bold transition-colors"
                                     >
                                       <span>{language === 'ar' ? sec.titleAr : sec.titleEn}</span>
-                                      <ArrowUpRight className="w-3 h-3" />
+                                      <ArrowUpRight className="w-3.5 h-3.5" />
                                     </button>
                                   );
                                 })}
@@ -732,13 +732,13 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
 
                             <button
                               onClick={() => handleCopyMessage(msg)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-stone-500 hover:text-stone-900 hover:bg-stone-100 transition-colors"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg text-xs font-semibold text-stone-500 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-[#091730] transition-colors"
                               aria-label={language === 'ar' ? 'نسخ الإجابة' : 'Copy answer'}
                             >
                               {copiedId === msg.id ? (
                                 <>
-                                  <Check className="w-3.5 h-3.5 text-emerald-600" />
-                                  <span className="text-emerald-700">
+                                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                  <span className="text-emerald-700 dark:text-emerald-300">
                                     {language === 'ar' ? 'تم النسخ' : 'Copied'}
                                   </span>
                                 </>
@@ -759,7 +759,7 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
 
               {loading && (
                 <div className="flex justify-start">
-                  <div className="inline-flex items-center gap-3 bg-white border border-stone-200 border-s-4 border-s-[#C8102E] rounded-2xl px-4 py-3 text-xs font-semibold text-stone-700 shadow-xs">
+                  <div className="inline-flex items-center gap-3 bg-white dark:bg-[#10264C] border border-stone-200 dark:border-slate-700 border-s-4 border-s-[#C8102E] rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold text-stone-700 dark:text-slate-200 shadow-xs">
                     <span className="inline-flex items-center gap-1" aria-hidden="true">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#C8102E] animate-bounce [animation-delay:-0.2s]" />
                       <span className="w-1.5 h-1.5 rounded-full bg-[#C8102E] animate-bounce [animation-delay:-0.1s]" />
@@ -783,7 +783,7 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                 e.preventDefault();
                 sendQuestion();
               }}
-              className="p-3 sm:p-4 bg-white border-t border-stone-200 flex items-center gap-2 shrink-0"
+              className="p-3 sm:p-4 bg-white dark:bg-[#0B1D3A] border-t border-stone-200 dark:border-slate-800 flex items-center gap-2 shrink-0"
             >
               <input
                 ref={inputRef}
@@ -796,12 +796,12 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                     ? 'اكتب سؤالك عن البحرين (السياحة، الفنادق، المطاعم، المطار، الاستثمار...)'
                     : 'Ask about Bahrain (tourism, hotels, dining, airport, investment...)'
                 }
-                className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:bg-white focus:border-[#C8102E] focus:outline-none text-sm text-stone-900 placeholder:text-stone-400"
+                className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-stone-50 dark:bg-[#10264C] border border-stone-200 dark:border-slate-700 focus:bg-white dark:focus:bg-[#091730] focus:border-[#C8102E] focus:outline-none text-sm text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-slate-400"
               />
               <button
                 type="submit"
                 disabled={loading || !query.trim()}
-                className="min-w-[44px] min-h-[44px] px-4 py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 disabled:opacity-45 transition-colors shadow-xs"
+                className="min-w-[44px] min-h-[44px] px-4 py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 disabled:opacity-45 transition-colors shadow-xs"
               >
                 <Send className="w-4 h-4" />
                 <span className="hidden sm:inline">{language === 'ar' ? 'إرسال' : 'Send'}</span>
@@ -810,10 +810,10 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
           </>
         ) : (
           /* DAY-BY-DAY VERIFIED ITINERARY PLANNER TAB (PRESERVED) */
-          <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 bg-white">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-stone-50 p-4 rounded-2xl border border-stone-200">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 bg-white dark:bg-[#091730]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-stone-50 dark:bg-[#10264C] p-4 rounded-2xl border border-stone-200 dark:border-slate-700">
               <div>
-                <label className="block text-xs font-bold text-stone-600 mb-2">
+                <label className="block text-xs font-bold text-stone-600 dark:text-slate-300 mb-2">
                   {language === 'ar' ? 'مدة الزيارة' : 'Trip Duration'}
                 </label>
                 <div className="flex gap-2">
@@ -824,7 +824,7 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                       className={`flex-1 py-2 min-h-[40px] rounded-xl text-sm font-bold border transition-all ${
                         days === d
                           ? 'bg-[#C8102E] text-white border-[#C8102E] shadow-sm'
-                          : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400'
+                          : 'bg-white dark:bg-[#091730] text-stone-700 dark:text-slate-200 border-stone-200 dark:border-slate-700 hover:border-stone-400'
                       }`}
                     >
                       {d} {language === 'ar' ? (d === 1 ? 'يوم' : 'أيام') : d === 1 ? 'Day' : 'Days'}
@@ -834,7 +834,7 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-stone-600 mb-2">
+                <label className="block text-xs font-bold text-stone-600 dark:text-slate-300 mb-2">
                   {language === 'ar' ? 'أسلوب الرحلة المفضل' : 'Travel Style'}
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -848,10 +848,10 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                     <button
                       key={opt.id}
                       onClick={() => setInterest(opt.id)}
-                      className={`px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold border transition-all ${
+                      className={`px-3 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-bold border transition-all ${
                         interest === opt.id
                           ? 'bg-[#C8102E] text-white border-[#C8102E]'
-                          : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'
+                          : 'bg-white dark:bg-[#091730] text-stone-700 dark:text-slate-200 border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-[#153161]'
                       }`}
                     >
                       {language === 'ar' ? opt.ar : opt.en}
@@ -865,11 +865,11 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
               {itinerary.map((dayPlan) => (
                 <div
                   key={dayPlan.day}
-                  className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs"
+                  className="bg-white dark:bg-[#10264C] rounded-2xl border border-stone-200 dark:border-slate-700 overflow-hidden shadow-xs"
                 >
-                  <div className="bg-[#FDF2F4] px-5 py-3.5 border-b border-[#C8102E]/15 flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-bold text-stone-900 flex items-center gap-2">
-                      <Compass className="w-5 h-5 text-[#C8102E]" />
+                  <div className="bg-[#FDF2F4] dark:bg-[#0B1D3A] px-4 sm:px-5 py-3.5 border-b border-[#C8102E]/15 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-bold text-sm sm:text-base text-stone-900 dark:text-white flex items-center gap-2">
+                      <Compass className="w-5 h-5 text-[#C8102E] dark:text-[#FF8A9D] shrink-0" />
                       <span>{language === 'ar' ? dayPlan.titleAr : dayPlan.titleEn}</span>
                     </h3>
                     <button
@@ -877,7 +877,7 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                         onSelectHotel(dayPlan.suggestedHotel);
                         onClose();
                       }}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C8102E] bg-white px-3 py-1.5 rounded-lg border border-[#C8102E]/25 hover:bg-[#C8102E] hover:text-white transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C8102E] dark:text-[#FF8A9D] bg-white dark:bg-[#10264C] px-3 py-1.5 min-h-[38px] rounded-lg border border-[#C8102E]/25 dark:border-slate-700 hover:bg-[#C8102E] dark:hover:bg-[#C8102E] hover:text-white dark:hover:text-white transition-colors"
                     >
                       <HotelIcon className="w-3.5 h-3.5" />
                       <span>
@@ -888,22 +888,22 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                     </button>
                   </div>
 
-                  <div className="divide-y divide-stone-100">
+                  <div className="divide-y divide-stone-100 dark:divide-slate-700/70">
                     {dayPlan.stops.map((stop, idx) => (
                       <div
                         key={idx}
-                        className="p-4 flex items-start gap-4 hover:bg-stone-50/70 transition-colors"
+                        className="p-4 flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4 hover:bg-stone-50/70 dark:hover:bg-[#14305F]/60 transition-colors"
                       >
-                        <div className="shrink-0 w-20 text-xs font-bold text-[#C8102E] flex items-center gap-1 pt-1">
+                        <div className="shrink-0 sm:w-20 text-xs font-bold text-[#C8102E] dark:text-[#FF8A9D] flex items-center gap-1 sm:pt-1">
                           <Clock className="w-3.5 h-3.5" />
                           <span>{stop.time}</span>
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
                             {stop.type === 'restaurant' ? (
-                              <Utensils className="w-4 h-4 text-[#C8102E]" />
+                              <Utensils className="w-4 h-4 text-[#C8102E] dark:text-[#FF8A9D] shrink-0" />
                             ) : (
-                              <MapPin className="w-4 h-4 text-emerald-700" />
+                              <MapPin className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                             )}
                             <button
                               onClick={() => {
@@ -914,12 +914,12 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                                 }
                                 onClose();
                               }}
-                              className="font-bold text-stone-900 hover:text-[#C8102E] transition-colors text-start"
+                              className="font-bold text-sm sm:text-base text-stone-900 dark:text-white hover:text-[#C8102E] dark:hover:text-[#FF8A9D] transition-colors text-start"
                             >
                               {language === 'ar' ? stop.item.nameAr : stop.item.nameEn}
                             </button>
                           </div>
-                          <p className="text-xs text-stone-600 leading-relaxed">
+                          <p className="text-xs sm:text-sm text-stone-600 dark:text-slate-300 leading-relaxed">
                             {language === 'ar' ? stop.noteAr : stop.noteEn}
                           </p>
                         </div>

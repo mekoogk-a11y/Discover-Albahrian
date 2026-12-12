@@ -115,21 +115,21 @@ export const MapView: React.FC<MapViewProps> = ({
         const cityName = language === 'ar' ? l.cityNameAr : l.cityNameEn;
 
         const popupContent = `
-          <div style="width: 260px; font-family: sans-serif; direction: ${language === 'ar' ? 'rtl' : 'ltr'}; text-align: ${language === 'ar' ? 'right' : 'left'};">
-            <div style="height: 120px; width: 100%; overflow: hidden; background: #eee;">
+          <div style="width: 240px; max-width: 72vw; font-family: sans-serif; direction: ${language === 'ar' ? 'rtl' : 'ltr'}; text-align: ${language === 'ar' ? 'right' : 'left'};">
+            <div style="height: 112px; width: 100%; overflow: hidden; background: #eee;">
               <img src="${l.image}" style="width: 100%; height: 100%; object-fit: cover;" alt="${language === 'ar' ? `معلم ${l.nameAr} في ${cityName} - البحرين` : `${l.nameEn} in ${cityName}, Bahrain`}" loading="lazy" />
             </div>
             <div style="padding: 12px;">
-              <span style="font-size: 10px; font-weight: 700; color: #C8102E; text-transform: uppercase;">${cityName}</span>
+              <span style="font-size: 11px; font-weight: 700; color: #C8102E; text-transform: uppercase;">${cityName}</span>
               <h4 style="margin: 3px 0 6px; font-size: 14px; font-weight: 700; color: #111;">${name}</h4>
-              <p style="margin: 0 0 10px; font-size: 11px; color: #555; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${overview}</p>
+              <p style="margin: 0 0 10px; font-size: 12px; color: #444; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${overview}</p>
               <button id="btn-landmark-${l.id}" style="
                 width: 100%;
                 background: #C8102E;
                 color: #fff;
                 border: none;
-                padding: 6px 12px;
-                font-size: 11px;
+                padding: 8px 12px;
+                font-size: 12px;
                 font-weight: 700;
                 border-radius: 8px;
                 cursor: pointer;
@@ -160,21 +160,21 @@ export const MapView: React.FC<MapViewProps> = ({
         const description = language === 'ar' ? c.descriptionAr : c.descriptionEn;
 
         const popupContent = `
-          <div style="width: 260px; font-family: sans-serif; direction: ${language === 'ar' ? 'rtl' : 'ltr'}; text-align: ${language === 'ar' ? 'right' : 'left'};">
-            <div style="height: 120px; width: 100%; overflow: hidden; background: #eee;">
+          <div style="width: 240px; max-width: 72vw; font-family: sans-serif; direction: ${language === 'ar' ? 'rtl' : 'ltr'}; text-align: ${language === 'ar' ? 'right' : 'left'};">
+            <div style="height: 112px; width: 100%; overflow: hidden; background: #eee;">
               <img src="${c.image}" style="width: 100%; height: 100%; object-fit: cover;" alt="${language === 'ar' ? `مدينة ${c.nameAr} - البحرين` : `${c.nameEn} city, Bahrain`}" loading="lazy" />
             </div>
             <div style="padding: 12px;">
-              <span style="font-size: 10px; font-weight: 700; color: #1F2937; text-transform: uppercase;">${language === 'ar' ? c.governorateAr : c.governorateEn}</span>
+              <span style="font-size: 11px; font-weight: 700; color: #1F2937; text-transform: uppercase;">${language === 'ar' ? c.governorateAr : c.governorateEn}</span>
               <h4 style="margin: 3px 0 6px; font-size: 14px; font-weight: 700; color: #111;">${name}</h4>
-              <p style="margin: 0 0 10px; font-size: 11px; color: #555; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${description}</p>
+              <p style="margin: 0 0 10px; font-size: 12px; color: #444; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${description}</p>
               <button id="btn-city-${c.id}" style="
                 width: 100%;
                 background: #1F2937;
                 color: #fff;
                 border: none;
-                padding: 6px 12px;
-                font-size: 11px;
+                padding: 8px 12px;
+                font-size: 12px;
                 font-weight: 700;
                 border-radius: 8px;
                 cursor: pointer;
@@ -205,21 +205,21 @@ export const MapView: React.FC<MapViewProps> = ({
         const description = language === 'ar' ? m.descriptionAr : m.descriptionEn;
 
         const popupContent = `
-          <div style="width: 260px; font-family: sans-serif; direction: ${language === 'ar' ? 'rtl' : 'ltr'}; text-align: ${language === 'ar' ? 'right' : 'left'};">
-            <div style="height: 120px; width: 100%; overflow: hidden; background: #eee;">
+          <div style="width: 240px; max-width: 72vw; font-family: sans-serif; direction: ${language === 'ar' ? 'rtl' : 'ltr'}; text-align: ${language === 'ar' ? 'right' : 'left'};">
+            <div style="height: 112px; width: 100%; overflow: hidden; background: #eee;">
               <img src="${m.image}" style="width: 100%; height: 100%; object-fit: cover;" alt="${language === 'ar' ? `متحف ${m.nameAr} - البحرين` : `${m.nameEn} museum, Bahrain`}" loading="lazy" />
             </div>
             <div style="padding: 12px;">
-              <span style="font-size: 10px; font-weight: 700; color: #831843; text-transform: uppercase;">${t('museums')}</span>
+              <span style="font-size: 11px; font-weight: 700; color: #831843; text-transform: uppercase;">${t('museums')}</span>
               <h4 style="margin: 3px 0 6px; font-size: 14px; font-weight: 700; color: #111;">${name}</h4>
-              <p style="margin: 0 0 10px; font-size: 11px; color: #555; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${description}</p>
+              <p style="margin: 0 0 10px; font-size: 12px; color: #444; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${description}</p>
               <button id="btn-museum-${m.id}" style="
                 width: 100%;
                 background: #831843;
                 color: #fff;
                 border: none;
-                padding: 6px 12px;
-                font-size: 11px;
+                padding: 8px 12px;
+                font-size: 12px;
                 font-weight: 700;
                 border-radius: 8px;
                 cursor: pointer;
@@ -242,20 +242,20 @@ export const MapView: React.FC<MapViewProps> = ({
   }, [filterType, landmarks, cities, museums, language, t, onSelectLandmark, onSelectCity, onSelectMuseum]);
 
   return (
-    <section id="map" className="py-16 bg-[#FAF8F5]">
+    <section id="map" className="py-14 sm:py-16 bg-[#FAF8F5] dark:bg-[#081730] border-b border-stone-200/80 dark:border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C8102E] mb-2">
-              <Compass className="w-4 h-4 text-[#C8102E]" />
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#FF8A9D] mb-2">
+              <Compass className="w-4 h-4 shrink-0" />
               <span>{t('map')}</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-bold font-display text-stone-900 tracking-tight">
+            <h2 className="text-2xl sm:text-4xl font-bold font-display text-stone-900 dark:text-white tracking-tight">
               {t('discoverOnMap')}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-stone-600">
+            <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 leading-relaxed">
               {language === 'ar'
                 ? 'خريطة جغرافية تفاعلية توضح مواقع المدن والمعالم الأثرية والمتاحف في كافة أرجاء مملكة البحرين.'
                 : 'Interactive geographical map identifying archaeological ruins, UNESCO trails, and museums across Bahrain.'}
@@ -263,43 +263,43 @@ export const MapView: React.FC<MapViewProps> = ({
           </div>
 
           {/* Filter Segmented Controls */}
-          <div className="flex items-center gap-1.5 p-1 bg-white rounded-2xl border border-stone-200/80 shadow-xs">
+          <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-white dark:bg-[#0B1D3A] rounded-2xl border border-stone-200/80 dark:border-slate-800 shadow-xs self-start sm:self-auto">
             <button
               onClick={() => setFilterType('all')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors ${
+              className={`px-3.5 py-2 min-h-[38px] text-xs sm:text-sm font-semibold rounded-xl transition-colors ${
                 filterType === 'all'
                   ? 'bg-[#C8102E] text-white shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
+                  : 'text-stone-700 dark:text-slate-200 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-slate-800'
               }`}
             >
               {t('all')}
             </button>
             <button
               onClick={() => setFilterType('landmarks')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors ${
+              className={`px-3.5 py-2 min-h-[38px] text-xs sm:text-sm font-semibold rounded-xl transition-colors ${
                 filterType === 'landmarks'
                   ? 'bg-[#C8102E] text-white shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
+                  : 'text-stone-700 dark:text-slate-200 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-slate-800'
               }`}
             >
               {t('landmarks')}
             </button>
             <button
               onClick={() => setFilterType('cities')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors ${
+              className={`px-3.5 py-2 min-h-[38px] text-xs sm:text-sm font-semibold rounded-xl transition-colors ${
                 filterType === 'cities'
                   ? 'bg-[#C8102E] text-white shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
+                  : 'text-stone-700 dark:text-slate-200 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-slate-800'
               }`}
             >
               {t('cities')}
             </button>
             <button
               onClick={() => setFilterType('museums')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors ${
+              className={`px-3.5 py-2 min-h-[38px] text-xs sm:text-sm font-semibold rounded-xl transition-colors ${
                 filterType === 'museums'
                   ? 'bg-[#C8102E] text-white shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
+                  : 'text-stone-700 dark:text-slate-200 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-slate-800'
               }`}
             >
               {t('museums')}
@@ -308,26 +308,25 @@ export const MapView: React.FC<MapViewProps> = ({
         </div>
 
         {/* Map Container */}
-        <div className="relative rounded-3xl overflow-hidden shadow-xl border border-stone-200 bg-stone-100 z-10">
+        <div className="relative rounded-3xl overflow-hidden shadow-xl border border-stone-200 dark:border-slate-700 bg-stone-100 dark:bg-[#0B1D3A] z-10">
           <div
             ref={mapContainerRef}
-            className="w-full h-[450px] sm:h-[550px]"
-            style={{ minHeight: '450px' }}
+            className="w-full h-[380px] sm:h-[540px]"
           />
 
           {/* Map Legend Overlay */}
-          <div className="absolute bottom-4 right-4 z-20 bg-white/95 backdrop-blur-md p-3 rounded-2xl border border-stone-200 shadow-md text-xs space-y-1.5 pointer-events-none">
+          <div className="absolute bottom-4 end-4 z-20 bg-white/95 dark:bg-[#0B1D3A]/95 backdrop-blur-md p-3 rounded-2xl border border-stone-200 dark:border-slate-700 shadow-md text-xs space-y-1.5 pointer-events-none">
             <div className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-full bg-[#C8102E]" />
-              <span className="font-medium text-stone-800">{t('landmarks')}</span>
+              <span className="font-medium text-stone-800 dark:text-slate-100">{t('landmarks')}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-[#1F2937]" />
-              <span className="font-medium text-stone-800">{t('cities')}</span>
+              <span className="w-3 h-3 rounded-full bg-[#1F2937] dark:bg-slate-400" />
+              <span className="font-medium text-stone-800 dark:text-slate-100">{t('cities')}</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-full bg-[#831843]" />
-              <span className="font-medium text-stone-800">{t('museums')}</span>
+              <span className="font-medium text-stone-800 dark:text-slate-100">{t('museums')}</span>
             </div>
           </div>
         </div>

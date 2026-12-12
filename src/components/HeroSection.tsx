@@ -60,9 +60,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onOpenAssi
       </div>
 
       {/* Hero Content */}
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 text-center">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 text-center">
         {/* Emblem */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0B1D3A]/70 backdrop-blur-md border border-[#C9A227]/50 text-white text-xs sm:text-sm font-semibold mb-5 shadow-md animate-fade-in">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0B1D3A]/75 backdrop-blur-md border border-[#C9A227]/50 text-white text-xs sm:text-sm font-semibold mb-5 shadow-md animate-fade-in">
           <span className="text-base" aria-hidden="true">🇧🇭</span>
           <span className="tracking-wide text-[#FAF8F5]">
             {language === 'ar'
@@ -72,79 +72,79 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onOpenAssi
         </div>
 
         {/* Single H1 */}
-        <h1 className="text-4xl sm:text-5xl md:text-6xl font-black font-display tracking-tight text-white leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)] max-w-4xl mx-auto text-balance">
+        <h1 className="text-3xl sm:text-5xl md:text-6xl font-black font-display tracking-tight text-white leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)] max-w-4xl mx-auto text-balance">
           {t('appTitle')}
         </h1>
 
         {/* Subtitle */}
-        <p className="mt-3 text-xl sm:text-2xl md:text-3xl font-bold text-[#E6C567] font-display drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+        <p className="mt-3 text-lg sm:text-2xl md:text-3xl font-bold text-[#E6C567] font-display drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
           «{t('appSubtitle')}»
         </p>
 
         {/* Narrative */}
-        <p className="mt-3.5 text-sm sm:text-base md:text-lg text-stone-100 max-w-3xl mx-auto leading-relaxed font-medium drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]">
+        <p className="mt-4 text-base sm:text-lg text-stone-100 max-w-3xl mx-auto leading-relaxed font-medium drop-shadow-[0_1px_4px_rgba(0,0,0,0.7)]">
           {language === 'ar'
             ? 'البوابة الرقمية الشاملة لمملكة البحرين: السياحة والتراث، التواصل الاجتماعي، الأخبار الموثوقة، دليل الأعمال، السوق، الوظائف، العقارات، الفعاليات، والذكاء الاصطناعي.'
             : 'The unified digital destination for Bahrain: tourism & heritage, social community, verified news, business directory, marketplace, jobs, real estate, events, and Bahrain AI.'}
         </p>
 
         {/* Primary Action Buttons */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-8 grid grid-cols-1 sm:flex sm:flex-wrap items-center justify-center gap-3 max-w-md sm:max-w-none mx-auto">
           <button
             onClick={() => onNavigate('investment')}
-            className="flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-sm sm:text-base text-[#0B1D3A] bg-gradient-to-r from-[#E6C567] via-[#D4AF37] to-[#C9A227] hover:brightness-105 shadow-xl transition-all duration-200 hover:-translate-y-0.5"
+            className="flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl font-bold text-sm sm:text-base text-[#0B1D3A] bg-gradient-to-r from-[#E6C567] via-[#D4AF37] to-[#C9A227] hover:brightness-105 shadow-xl transition-all duration-200 hover:-translate-y-0.5"
           >
-            <Briefcase className="w-4 h-4 sm:w-5 sm:h-5" />
+            <Briefcase className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
             <span>{language === 'ar' ? 'الاستثمار في البحرين' : 'Invest in Bahrain'}</span>
           </button>
 
           <button
             onClick={() => onNavigate('video-tour')}
-            className="flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-sm sm:text-base text-white bg-[#C8102E] hover:bg-[#A50D25] shadow-lg transition-all duration-200 hover:-translate-y-0.5 ring-1 ring-white/25"
+            className="flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl font-bold text-sm sm:text-base text-white bg-[#C8102E] hover:bg-[#A50D25] shadow-lg transition-all duration-200 hover:-translate-y-0.5 ring-1 ring-white/25"
           >
-            <Video className="w-4 h-4 sm:w-5 sm:h-5" />
+            <Video className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
             <span>{language === 'ar' ? 'فيديو مدن البحرين' : 'Bahrain Video'}</span>
           </button>
 
           <button
             onClick={() => onNavigate('landmarks')}
-            className="flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm sm:text-base text-[#0B1D3A] bg-[#FAF8F5] hover:bg-white shadow-md transition-all duration-200 hover:-translate-y-0.5"
+            className="flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl font-semibold text-sm sm:text-base text-[#0B1D3A] bg-[#FAF8F5] hover:bg-white shadow-md transition-all duration-200 hover:-translate-y-0.5"
           >
-            <Compass className="w-4 h-4 sm:w-5 sm:h-5 text-[#C8102E]" />
+            <Compass className="w-4 h-4 sm:w-5 sm:h-5 text-[#C8102E] shrink-0" />
             <span>{t('exploreNow')}</span>
           </button>
 
           <button
             onClick={() => onNavigate('map')}
-            className="flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm sm:text-base text-white bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 transition-all"
+            className="flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl font-semibold text-sm sm:text-base text-white bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 transition-all"
           >
-            <MapPin className="w-4 h-4 sm:w-5 sm:h-5" />
+            <MapPin className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
             <span>{t('map')}</span>
           </button>
 
           {onOpenAssistant && (
             <button
               onClick={onOpenAssistant}
-              className="flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm sm:text-base text-[#FAF8F5] bg-[#0B1D3A]/85 hover:bg-[#122B54] backdrop-blur-md border border-[#C9A227]/50 transition-all"
+              className="flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] rounded-xl font-semibold text-sm sm:text-base text-[#FAF8F5] bg-[#0B1D3A]/85 hover:bg-[#122B54] backdrop-blur-md border border-[#C9A227]/50 transition-all"
             >
-              <Bot className="w-4 h-4 sm:w-5 sm:h-5 text-[#E6C567]" />
+              <Bot className="w-4 h-4 sm:w-5 sm:h-5 text-[#E6C567] shrink-0" />
               <span>{language === 'ar' ? 'اسأل الذكاء الاصطناعي' : 'Ask Bahrain AI'}</span>
             </button>
           )}
         </div>
 
         {/* Unified 8-Module Quick Access Dock */}
-        <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 max-w-5xl mx-auto">
+        <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3 max-w-5xl mx-auto">
           {ecosystemQuickCards.map((item) => {
             const Icon = item.icon;
             return (
               <button
                 key={item.id}
                 onClick={() => onNavigate(item.id)}
-                className="group flex flex-col items-center justify-center gap-1.5 px-2.5 py-3 rounded-2xl bg-[#0B1D3A]/75 hover:bg-[#122B54] backdrop-blur-md border border-white/15 hover:border-[#C9A227]/70 text-white transition-all shadow-sm hover:-translate-y-0.5"
+                className="group flex flex-col items-center justify-center gap-2 px-3 py-3 min-h-[60px] rounded-2xl bg-[#0B1D3A]/80 hover:bg-[#122B54] backdrop-blur-md border border-white/20 hover:border-[#C9A227]/70 text-white transition-all shadow-sm hover:-translate-y-0.5"
               >
-                <Icon className="w-4 h-4 text-[#E6C567] group-hover:scale-110 transition-transform" />
-                <span className="text-[11px] font-bold whitespace-nowrap">
+                <Icon className="w-4.5 h-4.5 text-[#E6C567] group-hover:scale-110 transition-transform" />
+                <span className="text-xs sm:text-sm font-bold whitespace-nowrap">
                   {language === 'ar' ? item.labelAr : item.labelEn}
                 </span>
               </button>
@@ -156,7 +156,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onOpenAssi
         <div className="mt-8 flex justify-center">
           <button
             onClick={() => onNavigate('news')}
-            className="p-2 text-stone-300 hover:text-white transition-colors animate-bounce"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-stone-300 hover:text-white transition-colors animate-bounce"
             aria-label="Scroll to discover"
           >
             <ArrowDown className="w-5 h-5" />

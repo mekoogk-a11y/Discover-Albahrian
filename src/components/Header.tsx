@@ -103,20 +103,20 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 dark:bg-[#0B1D3A]/95 backdrop-blur-md border-b border-stone-200/80 dark:border-slate-800 transition-colors duration-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2.5">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Zone 1: Brand Identity */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 min-w-0 shrink-0">
           <button
             onClick={() => handleNavClick('hero')}
-            className="flex items-center gap-2 text-right font-display text-base sm:text-lg font-bold tracking-tight text-[#0B1D3A] dark:text-white hover:text-[#C8102E] dark:hover:text-[#D4AF37] transition-colors"
+            className="flex items-center gap-2 text-start font-display text-base sm:text-lg font-extrabold tracking-tight text-[#0B1D3A] dark:text-white hover:text-[#C8102E] dark:hover:text-[#D4AF37] transition-colors min-h-[44px]"
           >
-            <span className="text-xl" aria-hidden="true">🇧🇭</span>
+            <span className="text-xl shrink-0" aria-hidden="true">🇧🇭</span>
             <span className="whitespace-nowrap">{t('appTitle')}</span>
           </button>
         </div>
 
         {/* Zone 2: Concise Desktop Links + Ecosystem More Dropdown */}
-        <nav className="hidden lg:flex items-center gap-4 text-sm font-medium text-stone-700 dark:text-slate-200">
+        <nav className="hidden lg:flex items-center gap-5 text-sm font-semibold text-stone-700 dark:text-slate-200">
           {desktopNavLinks.map((link) => {
             const isActive =
               link.id === 'digital-transformation-bahrain'
@@ -126,7 +126,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 key={link.id}
                 onClick={() => handleNavClick(link.id)}
-                className={`relative py-1 transition-colors whitespace-nowrap ${
+                className={`relative py-1.5 transition-colors whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'text-[#C8102E] dark:text-[#D4AF37] font-bold'
                     : 'hover:text-[#0B1D3A] dark:hover:text-white'
@@ -144,40 +144,45 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={() => setHubMenuOpen((prev) => !prev)}
-              className="inline-flex items-center gap-1 py-1 px-2 rounded-lg hover:bg-stone-200/60 dark:hover:bg-slate-800 text-xs font-bold text-[#0B1D3A] dark:text-[#D4AF37]"
+              aria-expanded={hubMenuOpen}
+              className="inline-flex items-center gap-1 py-1.5 px-2.5 rounded-lg hover:bg-stone-200/60 dark:hover:bg-slate-800 text-sm font-bold text-[#0B1D3A] dark:text-[#D4AF37] whitespace-nowrap shrink-0"
             >
               <span>{language === 'ar' ? 'المزيد' : 'More'}</span>
-              <ChevronDown className="w-3.5 h-3.5" />
+              <ChevronDown className="w-4 h-4" />
             </button>
             {hubMenuOpen && (
-              <div
-                className="absolute top-full mt-2 end-0 w-56 bg-white dark:bg-[#0E2448] rounded-2xl shadow-xl border border-stone-200 dark:border-slate-700 py-2 z-50"
-                onMouseLeave={() => setHubMenuOpen(false)}
-              >
-                {ecosystemMoreLinks.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => handleNavClick(item.id)}
-                      className="w-full px-3.5 py-2 text-start text-xs font-semibold text-stone-700 dark:text-slate-200 hover:bg-[#FAF8F5] dark:hover:bg-slate-800 hover:text-[#C8102E] dark:hover:text-[#D4AF37] flex items-center gap-2"
-                    >
-                      <Icon className="w-3.5 h-3.5 text-[#C8102E] dark:text-[#D4AF37]" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setHubMenuOpen(false)}
+                  aria-hidden="true"
+                />
+                <div className="absolute top-full mt-2 end-0 w-60 bg-white dark:bg-[#0E2448] rounded-2xl shadow-xl border border-stone-200 dark:border-slate-700 py-2 z-50">
+                  {ecosystemMoreLinks.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => handleNavClick(item.id)}
+                        className="w-full px-4 py-2.5 text-start text-sm font-semibold text-stone-700 dark:text-slate-200 hover:bg-[#FAF8F5] dark:hover:bg-slate-800 hover:text-[#C8102E] dark:hover:text-[#D4AF37] flex items-center gap-2.5"
+                      >
+                        <Icon className="w-4 h-4 text-[#C8102E] dark:text-[#D4AF37] shrink-0" />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </div>
         </nav>
 
         {/* Zone 3: Actions */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          {/* Discover Bahrain AI Assistant */}
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {/* Discover Bahrain AI Assistant (Desktop & Tablet) */}
           <button
             onClick={onOpenAssistant}
-            className="hidden sm:inline-flex items-center gap-2 px-2.5 py-1.5 text-xs font-bold text-white bg-[#C8102E] hover:bg-[#A50D25] rounded-xl shadow-xs border border-[#C8102E] transition-all whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8102E]"
+            className="hidden sm:inline-flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-bold text-white bg-[#C8102E] hover:bg-[#A50D25] rounded-xl shadow-xs border border-[#C8102E] transition-all whitespace-nowrap min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8102E]"
             title={language === 'ar' ? 'مساعد اكتشف البحرين الذكي — Gemini AI' : 'Discover Bahrain AI — Gemini AI'}
           >
             <BahrainFlagAiIcon size="sm" animated={false} className="w-5 h-5" />
@@ -190,33 +195,33 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Theme Toggle (Light / Dark) */}
           <button
             onClick={toggleTheme}
-            className="p-2 text-stone-600 dark:text-amber-300 hover:text-[#0B1D3A] dark:hover:text-amber-200 hover:bg-stone-200/60 dark:hover:bg-slate-800 rounded-lg transition-colors"
+            className="min-w-[40px] min-h-[40px] sm:min-w-[42px] sm:min-h-[42px] inline-flex items-center justify-center text-stone-700 dark:text-amber-300 hover:text-[#0B1D3A] dark:hover:text-amber-200 hover:bg-stone-200/60 dark:hover:bg-slate-800 rounded-xl transition-colors"
             title={theme === 'dark' ? (language === 'ar' ? 'الوضع النهاري' : 'Light Mode') : (language === 'ar' ? 'الوضع الليلي' : 'Dark Mode')}
             aria-label="Toggle Theme"
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {theme === 'dark' ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
           </button>
 
           {/* Quick Search */}
           <button
             onClick={onOpenSearch}
-            className="p-2 text-stone-600 dark:text-slate-300 hover:text-[#0B1D3A] dark:hover:text-white hover:bg-stone-200/60 dark:hover:bg-slate-800 rounded-lg transition-colors"
+            className="min-w-[40px] min-h-[40px] sm:min-w-[42px] sm:min-h-[42px] inline-flex items-center justify-center text-stone-700 dark:text-slate-200 hover:text-[#0B1D3A] dark:hover:text-white hover:bg-stone-200/60 dark:hover:bg-slate-800 rounded-xl transition-colors"
             title={t('searchPlaceholder')}
             aria-label="Search"
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-4.5 h-4.5" />
           </button>
 
-          {/* Favorites */}
+          {/* Favorites (Tablet & Desktop; accessible in Mobile Drawer on < sm) */}
           <button
             onClick={onOpenFavorites}
-            className="relative p-2 text-stone-600 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#D4AF37] hover:bg-stone-200/60 dark:hover:bg-slate-800 rounded-lg transition-colors"
+            className="hidden sm:inline-flex relative min-w-[42px] min-h-[42px] items-center justify-center text-stone-700 dark:text-slate-200 hover:text-[#C8102E] dark:hover:text-[#D4AF37] hover:bg-stone-200/60 dark:hover:bg-slate-800 rounded-xl transition-colors"
             title={t('favorites')}
             aria-label="Favorites"
           >
-            <Heart className="w-4 h-4" />
+            <Heart className="w-4.5 h-4.5" />
             {favoritesCount > 0 && (
-              <span className="absolute top-1 right-1 flex items-center justify-center w-4 h-4 text-[10px] font-bold text-white bg-[#C8102E] rounded-full ring-2 ring-white dark:ring-[#0B1D3A]">
+              <span className="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold text-white bg-[#C8102E] rounded-full ring-2 ring-white dark:ring-[#0B1D3A] tabular-nums">
                 {favoritesCount}
               </span>
             )}
@@ -225,30 +230,30 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Language Switch */}
           <button
             onClick={toggleLanguage}
-            className="flex items-center gap-1 px-2 py-1.5 text-xs font-semibold text-stone-700 dark:text-slate-200 hover:text-[#C8102E] dark:hover:text-[#D4AF37] hover:bg-stone-100 dark:hover:bg-slate-800 border border-stone-200 dark:border-slate-700 rounded-lg transition-colors"
+            className="inline-flex items-center justify-center gap-1 px-2.5 min-h-[40px] sm:min-h-[42px] text-xs sm:text-sm font-bold text-stone-800 dark:text-slate-100 hover:text-[#C8102E] dark:hover:text-[#D4AF37] hover:bg-stone-100 dark:hover:bg-slate-800 border border-stone-200 dark:border-slate-700 rounded-xl transition-colors whitespace-nowrap"
             title={language === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
           >
-            <Globe className="w-3.5 h-3.5 text-stone-500 dark:text-slate-400" />
+            <Globe className="w-4 h-4 text-stone-600 dark:text-slate-300 shrink-0" />
             <span>{language === 'ar' ? 'EN' : 'عربي'}</span>
           </button>
 
-          {/* Auth / Profile */}
+          {/* Auth / Profile (Tablet & Desktop; accessible in Mobile Drawer on < sm) */}
           <button
             onClick={onOpenAuth}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#122B54] hover:bg-stone-100 dark:hover:bg-slate-800 text-[#0B1D3A] dark:text-white transition-colors whitespace-nowrap"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 min-h-[42px] text-xs sm:text-sm font-bold rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#122B54] hover:bg-stone-100 dark:hover:bg-slate-800 text-[#0B1D3A] dark:text-white transition-colors whitespace-nowrap"
             title={user ? (profile?.displayName || user.email || '') : (language === 'ar' ? 'تسجيل الدخول' : 'Sign In')}
           >
             {profile?.photoURL ? (
               <img
                 src={profile.photoURL}
                 alt={profile.displayName}
-                className="w-4 h-4 rounded-full object-cover"
+                className="w-5 h-5 rounded-full object-cover"
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <UserIcon className="w-3.5 h-3.5 text-[#C8102E] dark:text-[#D4AF37]" />
+              <UserIcon className="w-4 h-4 text-[#C8102E] dark:text-[#D4AF37]" />
             )}
-            <span className="hidden sm:inline max-w-[90px] truncate">
+            <span className="max-w-[100px] truncate">
               {user
                 ? profile?.displayName || (language === 'ar' ? 'حسابي' : 'Profile')
                 : language === 'ar'
@@ -261,18 +266,19 @@ export const Header: React.FC<HeaderProps> = ({
           {isAdmin && (
             <button
               onClick={onOpenAdmin}
-              className="hidden md:inline-flex items-center gap-1 px-2 py-1.5 text-xs font-bold rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-colors"
+              className="hidden md:inline-flex items-center justify-center min-w-[42px] min-h-[42px] px-2.5 text-xs font-bold rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition-colors"
               title={t('adminDashboard')}
             >
-              <ShieldCheck className="w-3.5 h-3.5" />
+              <ShieldCheck className="w-4 h-4" />
             </button>
           )}
 
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-stone-600 dark:text-slate-300 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+            className="lg:hidden min-w-[42px] min-h-[42px] inline-flex items-center justify-center text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white hover:bg-stone-200/60 dark:hover:bg-slate-800 rounded-xl transition-colors"
             aria-label="Toggle Navigation Menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -281,16 +287,52 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-stone-200 dark:border-slate-800 bg-white dark:bg-[#0B1D3A] px-4 pt-3 pb-6 space-y-3 shadow-lg animate-fade-in">
-          <nav aria-label="التنقل الرئيسي للهاتف" className="grid grid-cols-2 sm:grid-cols-3 gap-2 pb-3 border-b border-stone-100 dark:border-slate-800">
+        <div className="lg:hidden border-t border-stone-200 dark:border-slate-800 bg-white dark:bg-[#0B1D3A] px-4 pt-4 pb-6 space-y-4 shadow-xl max-h-[calc(100dvh-4rem)] overflow-y-auto animate-fade-in">
+          {/* Quick Account & Favorites Bar for Phone */}
+          <div className="grid grid-cols-2 gap-2.5 sm:hidden">
+            <button
+              onClick={() => {
+                onOpenAuth();
+                setMobileMenuOpen(false);
+              }}
+              className="flex items-center justify-center gap-2 px-3 py-2.5 min-h-[44px] rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#122B54] text-[#0B1D3A] dark:text-white text-sm font-bold"
+            >
+              <UserIcon className="w-4 h-4 text-[#C8102E] dark:text-[#D4AF37] shrink-0" />
+              <span className="truncate">
+                {user
+                  ? profile?.displayName || (language === 'ar' ? 'حسابي' : 'Profile')
+                  : language === 'ar'
+                  ? 'تسجيل الدخول'
+                  : 'Sign In'}
+              </span>
+            </button>
+
+            <button
+              onClick={() => {
+                onOpenFavorites();
+                setMobileMenuOpen(false);
+              }}
+              className="flex items-center justify-center gap-2 px-3 py-2.5 min-h-[44px] rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#122B54] text-[#0B1D3A] dark:text-white text-sm font-bold"
+            >
+              <Heart className="w-4 h-4 text-[#C8102E] shrink-0" />
+              <span>{t('favorites')}</span>
+              {favoritesCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-[#C8102E] text-white text-xs tabular-nums">
+                  {favoritesCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          <nav aria-label="التنقل الرئيسي للهاتف" className="grid grid-cols-2 sm:grid-cols-3 gap-2 pb-4 border-b border-stone-200/80 dark:border-slate-800">
             {mobileNavLinks.map((link) => (
               <button
                 key={link.id}
                 onClick={() => handleNavClick(link.id)}
-                className={`flex items-center justify-start p-2.5 rounded-xl text-sm font-medium text-start transition-colors ${
+                className={`flex items-center justify-start px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold text-start transition-colors ${
                   activeSection === link.id
                     ? 'bg-[#FDF2F4] dark:bg-slate-800 text-[#C8102E] dark:text-[#D4AF37] font-bold'
-                    : 'text-stone-700 dark:text-slate-200 hover:bg-stone-50 dark:hover:bg-slate-800'
+                    : 'text-stone-800 dark:text-slate-100 hover:bg-stone-100 dark:hover:bg-slate-800'
                 }`}
               >
                 {link.label}
@@ -298,13 +340,13 @@ export const Header: React.FC<HeaderProps> = ({
             ))}
           </nav>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
             <button
               onClick={() => {
                 onOpenAssistant();
                 setMobileMenuOpen(false);
               }}
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#C8102E] text-white text-xs font-bold shadow-xs"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#C8102E] text-white text-sm font-bold shadow-xs"
             >
               <BahrainFlagAiIcon size="sm" animated={false} className="w-5 h-5" />
               <span>{language === 'ar' ? 'مساعد اكتشف البحرين الذكي' : 'Discover Bahrain AI'}</span>
@@ -314,9 +356,9 @@ export const Header: React.FC<HeaderProps> = ({
                 onOpenAdvertise();
                 setMobileMenuOpen(false);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FDF2F4] dark:bg-slate-800 text-[#C8102E] dark:text-[#D4AF37] text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-xl bg-[#FDF2F4] dark:bg-slate-800 text-[#C8102E] dark:text-[#D4AF37] text-sm font-bold"
             >
-              <Megaphone className="w-3.5 h-3.5" />
+              <Megaphone className="w-4 h-4" />
               <span>{language === 'ar' ? 'أعلن معنا' : 'Advertise'}</span>
             </button>
             <button
@@ -324,7 +366,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onOpenAbout();
                 setMobileMenuOpen(false);
               }}
-              className="text-xs font-medium text-stone-600 dark:text-slate-300 hover:text-stone-900"
+              className="px-3 py-2 min-h-[44px] text-sm font-semibold text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white"
             >
               {t('about')}
             </button>
@@ -333,9 +375,9 @@ export const Header: React.FC<HeaderProps> = ({
                 onOpenAdmin();
                 setMobileMenuOpen(false);
               }}
-              className="flex items-center gap-1 text-xs font-medium text-stone-500 dark:text-slate-400 hover:text-[#C8102E]"
+              className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] text-sm font-semibold text-stone-700 dark:text-slate-200 hover:text-[#C8102E]"
             >
-              <ShieldCheck className="w-3.5 h-3.5" />
+              <ShieldCheck className="w-4 h-4" />
               <span>{t('adminDashboard')}</span>
             </button>
             <PWAInstallButton />

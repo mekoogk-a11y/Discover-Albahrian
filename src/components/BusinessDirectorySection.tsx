@@ -218,35 +218,35 @@ export const BusinessDirectorySection: React.FC<BusinessDirectorySectionProps> =
                         </div>
                       )}
                       {item.isFeatured && (
-                        <span className="absolute top-3 start-3 px-2.5 py-1 rounded-lg bg-[#D4AF37] text-[#0B1D3A] text-[11px] font-bold">
+                        <span className="absolute top-3 start-3 px-2.5 py-1 rounded-lg bg-[#D4AF37] text-[#0B1D3A] text-xs font-bold">
                           {language === 'ar' ? 'إعلان مميز' : 'Featured'}
                         </span>
                       )}
-                      <span className="absolute top-3 end-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">
-                        <CheckCircle2 className="w-3 h-3" />
+                      <span className="absolute top-3 end-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>{language === 'ar' ? 'موثق' : 'Verified'}</span>
                       </span>
                     </div>
 
                     <div className="p-5 space-y-2.5">
-                      <span className="text-[11px] font-bold text-[#C8102E] dark:text-[#D4AF37]">
+                      <span className="text-xs font-bold text-[#C8102E] dark:text-[#E6C567]">
                         {getCategoryName(item.category)}
                       </span>
                       <h3 className="text-lg font-bold font-display text-stone-900 dark:text-white leading-snug">
                         {title}
                       </h3>
-                      <p className="text-xs text-stone-600 dark:text-slate-300 line-clamp-3 leading-relaxed">{desc}</p>
+                      <p className="text-sm text-stone-600 dark:text-slate-300 line-clamp-3 leading-relaxed">{desc}</p>
                     </div>
                   </div>
 
-                  <div className="px-5 pb-5 pt-3 border-t border-stone-200/70 dark:border-white/10 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1 text-xs text-stone-500 dark:text-slate-300 truncate">
-                      <MapPin className="w-3.5 h-3.5 text-[#C8102E] shrink-0" />
+                  <div className="px-5 pb-5 pt-3 border-t border-stone-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1 text-xs sm:text-sm text-stone-600 dark:text-slate-300 min-w-0 truncate">
+                      <MapPin className="w-3.5 h-3.5 text-[#C8102E] dark:text-[#FF8A9D] shrink-0" />
                       <span className="truncate">{city}</span>
                     </div>
                     <button
                       onClick={() => setSelectedListing(item)}
-                      className="px-3.5 py-1.5 rounded-xl bg-[#0B1D3A] hover:bg-[#C8102E] text-white text-xs font-bold transition-colors shrink-0"
+                      className="min-h-[40px] px-4 py-2 rounded-xl bg-[#0B1D3A] dark:bg-[#1B3A6B] hover:bg-[#C8102E] dark:hover:bg-[#C8102E] text-white text-xs font-bold transition-colors shrink-0"
                     >
                       {language === 'ar' ? 'صفحة المنشأة' : 'View Profile'}
                     </button>
@@ -261,15 +261,15 @@ export const BusinessDirectorySection: React.FC<BusinessDirectorySectionProps> =
       {/* Dedicated Verified Listing Profile Modal */}
       {selectedListing && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs overflow-y-auto"
           onClick={() => setSelectedListing(null)}
         >
           <div
-            className="bg-white dark:bg-[#0D2142] rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-stone-200 dark:border-white/10 my-auto text-stone-900 dark:text-white"
+            className="bg-white dark:bg-[#0D2142] rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-stone-200 dark:border-slate-700 my-auto text-stone-900 dark:text-white max-h-[92dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {selectedListing.imageUrl && (
-              <div className="relative h-48 bg-stone-200">
+              <div className="relative h-48 sm:h-56 bg-stone-200 dark:bg-[#071327]">
                 <img
                   src={selectedListing.imageUrl}
                   alt={language === 'ar' ? selectedListing.nameAr : selectedListing.nameEn}
@@ -278,62 +278,64 @@ export const BusinessDirectorySection: React.FC<BusinessDirectorySectionProps> =
                 />
                 <button
                   onClick={() => setSelectedListing(null)}
-                  className="absolute top-3 end-3 p-2 rounded-full bg-black/50 text-white hover:bg-black"
+                  className="absolute top-3 end-3 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-black/60 text-white hover:bg-black"
+                  aria-label="Close"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             )}
-            <div className="p-6 space-y-4">
+            <div className="p-5 sm:p-6 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-xs font-bold text-[#C8102E]">
+                  <span className="text-xs font-bold text-[#C8102E] dark:text-[#FF8A9D]">
                     {getCategoryName(selectedListing.category)}
                   </span>
-                  <h3 className="text-xl font-bold font-display text-stone-900 mt-0.5">
+                  <h3 className="text-xl font-bold font-display text-stone-900 dark:text-white mt-0.5">
                     {language === 'ar' ? selectedListing.nameAr : selectedListing.nameEn}
                   </h3>
                 </div>
                 {!selectedListing.imageUrl && (
                   <button
                     onClick={() => setSelectedListing(null)}
-                    className="p-1.5 rounded-full bg-stone-100"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200"
+                    aria-label="Close"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 )}
               </div>
 
-              <p className="text-sm text-stone-700 leading-relaxed">
+              <p className="text-sm sm:text-base text-stone-700 dark:text-slate-200 leading-relaxed">
                 {language === 'ar' ? selectedListing.descriptionAr : selectedListing.descriptionEn}
               </p>
 
-              <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2 text-xs text-stone-700">
+              <div className="p-4 rounded-2xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 space-y-2.5 text-sm text-stone-700 dark:text-slate-200">
                 <div className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-[#C8102E]" />
+                  <MapPin className="w-4 h-4 text-[#C8102E] dark:text-[#FF8A9D] shrink-0" />
                   <span>{language === 'ar' ? selectedListing.cityAr : selectedListing.cityEn}</span>
                 </div>
                 {selectedListing.verifiedPhone && (
                   <div className="flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-emerald-700" />
+                    <Phone className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <span dir="ltr">{selectedListing.verifiedPhone}</span>
                   </div>
                 )}
                 {selectedListing.verifiedEmail && (
                   <div className="flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-blue-700" />
-                    <span dir="ltr">{selectedListing.verifiedEmail}</span>
+                    <Mail className="w-4 h-4 text-blue-700 dark:text-sky-400 shrink-0" />
+                    <span dir="ltr" className="break-all">{selectedListing.verifiedEmail}</span>
                   </div>
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2.5">
                 {selectedListing.websiteUrl && (
                   <a
                     href={selectedListing.websiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#C8102E] text-white text-xs font-bold"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white text-xs sm:text-sm font-bold transition-colors"
                   >
                     <span>{language === 'ar' ? 'الموقع الرسمي' : 'Official Website'}</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -344,7 +346,7 @@ export const BusinessDirectorySection: React.FC<BusinessDirectorySectionProps> =
                     href={selectedListing.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-bold"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-stone-900 dark:bg-[#1B3A6B] hover:opacity-90 text-white text-xs sm:text-sm font-bold transition-opacity"
                   >
                     <span>Instagram</span>
                     <ExternalLink className="w-3.5 h-3.5" />

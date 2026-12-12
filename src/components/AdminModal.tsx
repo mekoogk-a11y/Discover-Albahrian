@@ -519,36 +519,36 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto animate-fade-in">
-      <div className="w-full max-w-6xl bg-white dark:bg-[#0D2142] rounded-3xl shadow-2xl border border-stone-200 dark:border-white/10 overflow-hidden my-4 flex flex-col max-h-[92vh]">
+      <div className="w-full max-w-6xl bg-white dark:bg-[#0D2142] rounded-3xl shadow-2xl border border-stone-200 dark:border-white/10 overflow-hidden my-3 sm:my-4 flex flex-col max-h-[92dvh]">
         {/* Header */}
-        <div className="p-5 border-b border-stone-100 dark:border-white/10 flex items-center justify-between bg-[#0B1D3A] text-white shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-[#D4AF37]/20 border border-[#D4AF37]/40">
+        <div className="p-4 sm:p-5 border-b border-stone-100 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 bg-[#0B1D3A] text-white shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2 rounded-xl bg-[#D4AF37]/20 border border-[#D4AF37]/40 shrink-0">
               <ShieldCheck className="w-5 h-5 text-[#D4AF37]" />
             </div>
-            <div>
-              <h3 className="text-lg font-bold font-display">
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-bold font-display truncate">
                 {language === 'ar'
                   ? 'لوحة الإدارة العالمية — اكتشف البحرين'
                   : 'Global Admin Console — Discover Bahrain'}
               </h3>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-slate-300 truncate">
                 {user?.email || (language === 'ar' ? 'التحقق من الصلاحيات مطلوب' : 'Administrator authentication required')}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={toggleLanguage}
-              className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1"
+              className="px-3 py-1.5 min-h-[40px] rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1 transition-colors"
             >
               <Globe className="w-3.5 h-3.5" />
               <span>{language === 'ar' ? 'EN' : 'عربي'}</span>
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-white/10"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
               aria-label="Close"
             >
               <X className="w-5 h-5" />
@@ -655,7 +655,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as AdminTab)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl whitespace-nowrap transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] text-xs font-bold rounded-xl whitespace-nowrap transition-colors ${
                     activeTab === tab.id
                       ? 'bg-[#C8102E] text-white shadow-xs'
                       : 'bg-white dark:bg-[#13294B] text-stone-700 dark:text-slate-200 hover:bg-stone-200 dark:hover:bg-[#1A3561]'
@@ -668,13 +668,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
             </div>
 
             {/* Main Scroll Body */}
-            <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-5 text-stone-900 dark:text-slate-100">
+            <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-5 text-stone-900 dark:text-slate-100">
               {feedbackMsg && (
                 <div
-                  className={`p-3 rounded-xl border text-xs font-bold flex items-center gap-2 ${
+                  className={`p-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-2 ${
                     feedbackMsg.type === 'ok'
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                      : 'bg-rose-50 border-rose-200 text-rose-800'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+                      : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
                   }`}
                 >
                   {feedbackMsg.type === 'ok' ? (
@@ -712,7 +712,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                     <button
                       onClick={handleSyncRssWithGemini}
                       disabled={syncingRss}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B1D3A] hover:bg-[#C8102E] text-white text-xs font-bold disabled:opacity-60"
+                      className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-xl bg-[#0B1D3A] hover:bg-[#C8102E] text-white text-xs font-bold disabled:opacity-60 transition-colors"
                     >
                       {syncingRss ? (
                         <RefreshCw className="w-4 h-4 animate-spin" />
@@ -742,7 +742,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                         value={manualSourceName}
                         onChange={(e) => setManualSourceName(e.target.value)}
                         placeholder={language === 'ar' ? 'اسم الجهة أو المصدر' : 'Source Name (e.g. BTEA)'}
-                        className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
+                        className="px-3 py-2 min-h-[40px] text-sm rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
                       />
                       <input
                         type="url"
@@ -751,14 +751,14 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                         onChange={(e) => setManualSourceUrl(e.target.value)}
                         placeholder="https://..."
                         dir="ltr"
-                        className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
+                        className="px-3 py-2 min-h-[40px] text-sm rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
                       />
                       <input
                         type="date"
                         value={manualPublishedDate}
                         onChange={(e) => setManualPublishedDate(e.target.value)}
                         dir="ltr"
-                        className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
+                        className="px-3 py-2 min-h-[40px] text-sm rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
                       />
                     </div>
                     <textarea
@@ -767,12 +767,12 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       value={manualRawText}
                       onChange={(e) => setManualRawText(e.target.value)}
                       placeholder={language === 'ar' ? 'الصق نص البيان الرسمي أو الخبر هنا...' : 'Paste verified source text here...'}
-                      className="w-full p-2.5 text-xs rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
+                      className="w-full p-3 text-sm rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
                     />
                     <button
                       type="submit"
                       disabled={summarizingAi}
-                      className="px-4 py-2 rounded-xl bg-[#C8102E] text-white text-xs font-bold inline-flex items-center gap-1.5"
+                      className="px-4 py-2 min-h-[40px] rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>
@@ -790,7 +790,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                   {/* News Queue */}
                   <div className="space-y-3">
                     {newsItems.length === 0 ? (
-                      <p className="text-xs text-stone-500 text-center py-6">
+                      <p className="text-xs sm:text-sm text-stone-500 dark:text-slate-400 text-center py-6">
                         {language === 'ar' ? 'لا توجد أخبار محفوظة بعد. استخدم زر المزامنة أعلاه.' : 'No news items stored yet.'}
                       </p>
                     ) : (
@@ -798,31 +798,31 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                         <div key={item.id} className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] space-y-2">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span
-                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                              className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                 item.status === 'published'
-                                  ? 'bg-emerald-100 text-emerald-800'
+                                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200'
                                   : item.status === 'rejected'
-                                  ? 'bg-rose-100 text-rose-800'
-                                  : 'bg-amber-100 text-amber-800'
+                                  ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200'
+                                  : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200'
                               }`}
                             >
                               {item.status.toUpperCase()} · {item.category}
                             </span>
-                            <div className="flex items-center gap-2 text-[11px] text-stone-500 dark:text-slate-300">
+                            <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-slate-300">
                               <span>{item.sourceName}</span>
                               <span>·</span>
                               <span dir="ltr">{item.publishedDate}</span>
                               {item.sourceUrl && (
-                                <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500 inline-flex items-center gap-0.5">
-                                  <ExternalLink className="w-3 h-3" />
+                                <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500 dark:text-blue-400 inline-flex items-center gap-0.5">
+                                  <ExternalLink className="w-3.5 h-3.5" />
                                 </a>
                               )}
                             </div>
                           </div>
-                          <h5 className="font-bold text-sm">
+                          <h5 className="font-bold text-sm sm:text-base">
                             {language === 'ar' ? item.titleAr : item.titleEn}
                           </h5>
-                          <p className="text-xs text-stone-600 dark:text-slate-300">
+                          <p className="text-xs sm:text-sm text-stone-600 dark:text-slate-300 leading-relaxed">
                             {language === 'ar' ? item.summaryAr : item.summaryEn}
                           </p>
                           <div className="pt-2 flex flex-wrap items-center gap-2">
@@ -834,7 +834,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 });
                                 await loadAdminData();
                               }}
-                              className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+                              className="px-3 py-1.5 min-h-[36px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
                             >
                               {language === 'ar' ? 'اعتماد ونشر بالشريط' : 'Approve & Publish'}
                             </button>
@@ -845,7 +845,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 });
                                 await loadAdminData();
                               }}
-                              className="px-3 py-1 rounded-lg bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-white text-xs font-bold inline-flex items-center gap-1"
+                              className="px-3 py-1.5 min-h-[36px] rounded-lg bg-stone-100 dark:bg-white/10 text-stone-800 dark:text-white text-xs font-bold inline-flex items-center gap-1"
                             >
                               {item.showInTicker ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                               <span>{item.showInTicker ? (language === 'ar' ? 'ظاهر بالشريط' : 'In Ticker') : (language === 'ar' ? 'مخفي من الشريط' : 'Hidden')}</span>
@@ -858,7 +858,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 });
                                 await loadAdminData();
                               }}
-                              className="px-3 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold"
+                              className="px-3 py-1.5 min-h-[36px] rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 text-xs font-bold"
                             >
                               {language === 'ar' ? 'رفض' : 'Reject'}
                             </button>
@@ -867,7 +867,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 await firestoreService.deleteNewsItemAdmin(item.id);
                                 await loadAdminData();
                               }}
-                              className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                              className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                               title="Delete"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -891,7 +891,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                     </p>
                     <button
                       onClick={handleSeedDefaultSources}
-                      className="px-3.5 py-2 rounded-xl bg-[#0B1D3A] text-white text-xs font-bold"
+                      className="px-3.5 py-2 min-h-[40px] rounded-xl bg-[#0B1D3A] text-white text-xs font-bold"
                     >
                       {language === 'ar' ? '+ تفعيل المصادر الافتراضية الموثوقة' : '+ Seed Verified Default Feeds'}
                     </button>
@@ -903,7 +903,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       value={newSrcNameAr}
                       onChange={(e) => setNewSrcNameAr(e.target.value)}
                       placeholder={language === 'ar' ? 'الاسم بالعربية' : 'Arabic Name'}
-                      className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
+                      className="px-3 py-2 min-h-[40px] text-sm rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
                     />
                     <input
                       type="text"
@@ -911,7 +911,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       value={newSrcNameEn}
                       onChange={(e) => setNewSrcNameEn(e.target.value)}
                       placeholder={language === 'ar' ? 'الاسم بالإنجليزية' : 'English Name'}
-                      className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
+                      className="px-3 py-2 min-h-[40px] text-sm rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
                     />
                     <input
                       type="url"
@@ -920,20 +920,20 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       onChange={(e) => setNewSrcUrl(e.target.value)}
                       placeholder="https://example.com/rss.xml"
                       dir="ltr"
-                      className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
+                      className="px-3 py-2 min-h-[40px] text-sm rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
                     />
                     <div className="flex gap-2">
                       <select
                         value={newSrcCat}
                         onChange={(e) => setNewSrcCat(e.target.value as LiveNewsCategory)}
-                        className="flex-1 p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
+                        className="flex-1 px-3 py-2 min-h-[40px] text-sm rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
                       >
                         <option value="news">News</option>
                         <option value="tourism">Tourism</option>
                         <option value="events">Events</option>
                         <option value="offers">Offers</option>
                       </select>
-                      <button type="submit" className="px-3 py-2 rounded-xl bg-[#C8102E] text-white text-xs font-bold">
+                      <button type="submit" className="px-3.5 py-2 min-h-[40px] rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white text-xs font-bold transition-colors">
                         {language === 'ar' ? 'إضافة' : 'Add'}
                       </button>
                     </div>
@@ -956,8 +956,10 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                               await firestoreService.toggleNewsSourceAdmin(src.id, !src.isActive);
                               await loadAdminData();
                             }}
-                            className={`px-3 py-1 rounded-lg text-xs font-bold ${
-                              src.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-600'
+                            className={`px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold ${
+                              src.isActive
+                                ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200'
+                                : 'bg-stone-100 dark:bg-white/10 text-stone-600 dark:text-slate-300'
                             }`}
                           >
                             {src.isActive ? (language === 'ar' ? 'نشط' : 'Active') : (language === 'ar' ? 'متوقف' : 'Paused')}
@@ -967,7 +969,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                               await firestoreService.deleteNewsSourceAdmin(src.id);
                               await loadAdminData();
                             }}
-                            className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"
+                            className="min-w-[36px] min-h-[36px] flex items-center justify-center text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -1002,7 +1004,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       <select
                         value={revSourceType}
                         onChange={(e) => setRevSourceType(e.target.value as typeof revSourceType)}
-                        className="p-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white"
+                        className="px-3 py-2 min-h-[40px] rounded-xl bg-white/10 border border-white/20 text-sm text-white"
                       >
                         <option value="advertising" className="text-stone-900">Advertising</option>
                         <option value="subscription" className="text-stone-900">Subscription</option>
@@ -1015,7 +1017,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                         value={revBusinessName}
                         onChange={(e) => setRevBusinessName(e.target.value)}
                         placeholder={language === 'ar' ? 'اسم الشركة' : 'Business Name'}
-                        className="p-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder:text-slate-300"
+                        className="px-3 py-2 min-h-[40px] rounded-xl bg-white/10 border border-white/20 text-sm text-white placeholder:text-slate-300"
                       />
                       <input
                         type="number"
@@ -1026,7 +1028,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                         onChange={(e) => setRevAmountBhd(e.target.value)}
                         placeholder={language === 'ar' ? 'المبلغ (د.ب)' : 'Amount (BHD)'}
                         dir="ltr"
-                        className="p-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder:text-slate-300"
+                        className="px-3 py-2 min-h-[40px] rounded-xl bg-white/10 border border-white/20 text-sm text-white placeholder:text-slate-300"
                       />
                       <div className="flex gap-2">
                         <input
@@ -1034,12 +1036,12 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                           value={revNotes}
                           onChange={(e) => setRevNotes(e.target.value)}
                           placeholder={language === 'ar' ? 'رقم المرجع / ملاحظة' : 'Invoice / Notes'}
-                          className="flex-1 p-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white placeholder:text-slate-300"
+                          className="flex-1 px-3 py-2 min-h-[40px] rounded-xl bg-white/10 border border-white/20 text-sm text-white placeholder:text-slate-300"
                         />
                         <button
                           type="submit"
                           disabled={addingRevenue}
-                          className="px-3 py-2 rounded-xl bg-[#D4AF37] text-[#0B1D3A] text-xs font-bold shrink-0"
+                          className="px-3.5 py-2 min-h-[40px] rounded-xl bg-[#D4AF37] text-[#0B1D3A] text-xs font-bold shrink-0"
                         >
                           {language === 'ar' ? 'تسجيل' : 'Log'}
                         </button>
@@ -1081,18 +1083,18 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                         {subscriptions.map((sub) => (
                           <div key={sub.id} className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] flex flex-wrap items-center justify-between gap-3">
                             <div>
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <h5 className="font-bold text-sm">{sub.businessName}</h5>
-                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#0B1D3A] text-[#D4AF37]">
+                                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#0B1D3A] text-[#D4AF37]">
                                   {sub.planTier.toUpperCase()} · {sub.billingCycle}
                                 </span>
                                 <span
-                                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                                  className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                                     sub.status === 'active'
-                                      ? 'bg-emerald-100 text-emerald-800'
+                                      ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200'
                                       : sub.status === 'cancelled'
-                                      ? 'bg-rose-100 text-rose-800'
-                                      : 'bg-amber-100 text-amber-800'
+                                      ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200'
+                                      : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200'
                                   }`}
                                 >
                                   {sub.status.toUpperCase()}
@@ -1102,13 +1104,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 {sub.amountBhd} BHD
                               </p>
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <button
                                 onClick={async () => {
                                   await firestoreService.updateSubscriptionStatusAdmin(sub.id, 'active');
                                   await loadAdminData();
                                 }}
-                                className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+                                className="px-3 py-1.5 min-h-[36px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
                               >
                                 {language === 'ar' ? 'تفعيل' : 'Activate'}
                               </button>
@@ -1117,7 +1119,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                   await firestoreService.updateSubscriptionStatusAdmin(sub.id, 'cancelled');
                                   await loadAdminData();
                                 }}
-                                className="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold"
+                                className="px-3 py-1.5 min-h-[36px] rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-200 text-xs font-bold"
                               >
                                 {language === 'ar' ? 'إلغاء' : 'Cancel'}
                               </button>
@@ -1134,32 +1136,32 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       {language === 'ar' ? `حملات الإعلانات (${adCampaigns.length})` : `Ad Campaigns (${adCampaigns.length})`}
                     </h4>
                     {adCampaigns.length === 0 ? (
-                      <p className="text-xs text-stone-500 text-center py-4">
+                      <p className="text-xs sm:text-sm text-stone-500 dark:text-slate-400 text-center py-4">
                         {language === 'ar' ? 'لا توجد طلبات إعلانات حالياً.' : 'No advertising campaigns submitted yet.'}
                       </p>
                     ) : (
                       adCampaigns.map((ad) => (
                         <div key={ad.id} className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] space-y-2">
-                          <div className="flex items-center justify-between">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-xs font-bold text-stone-500 dark:text-slate-300">
                               {ad.businessName} · {ad.placement}
                             </span>
                             <span
-                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                              className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                 ad.status === 'approved'
-                                  ? 'bg-emerald-100 text-emerald-800'
+                                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200'
                                   : ad.status === 'rejected'
-                                  ? 'bg-rose-100 text-rose-800'
-                                  : 'bg-amber-100 text-amber-800'
+                                  ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200'
+                                  : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200'
                               }`}
                             >
                               {ad.status.toUpperCase()}
                             </span>
                           </div>
-                          <h5 className="font-bold text-sm">
+                          <h5 className="font-bold text-sm sm:text-base">
                             {language === 'ar' ? ad.titleAr : ad.titleEn}
                           </h5>
-                          <p className="text-xs text-stone-600 dark:text-slate-300">
+                          <p className="text-xs sm:text-sm text-stone-600 dark:text-slate-300 leading-relaxed">
                             {language === 'ar' ? ad.summaryAr : ad.summaryEn}
                           </p>
                           <div className="pt-2 flex flex-wrap items-center gap-2">
@@ -1169,7 +1171,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 await loadAdminData();
                                 onDataUpdated();
                               }}
-                              className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+                              className="px-3 py-1.5 min-h-[36px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
                             >
                               {language === 'ar' ? 'اعتماد وتشغيل' : 'Approve & Activate'}
                             </button>
@@ -1179,7 +1181,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 await loadAdminData();
                                 onDataUpdated();
                               }}
-                              className="px-3 py-1 rounded-lg bg-stone-100 text-stone-700 text-xs font-bold"
+                              className="px-3 py-1.5 min-h-[36px] rounded-lg bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-slate-200 text-xs font-bold"
                             >
                               {language === 'ar' ? 'إيقاف مؤقت' : 'Pause'}
                             </button>
@@ -1188,7 +1190,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 await firestoreService.updateAdStatusAdmin(ad.id, 'rejected');
                                 await loadAdminData();
                               }}
-                              className="px-3 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold"
+                              className="px-3 py-1.5 min-h-[36px] rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 text-xs font-bold"
                             >
                               {language === 'ar' ? 'رفض' : 'Reject'}
                             </button>
@@ -1197,7 +1199,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 await firestoreService.deleteAdAdmin(ad.id);
                                 await loadAdminData();
                               }}
-                              className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"
+                              className="min-w-[36px] min-h-[36px] flex items-center justify-center text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -1237,19 +1239,19 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                               </span>
                             </div>
                             <span
-                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                              className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                 sub.status === 'approved'
-                                  ? 'bg-emerald-100 text-emerald-800'
+                                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200'
                                   : sub.status === 'rejected'
-                                  ? 'bg-rose-100 text-rose-800'
-                                  : 'bg-amber-100 text-amber-800'
+                                  ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200'
+                                  : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200'
                               }`}
                             >
                               {sub.status.toUpperCase()}
                             </span>
                           </div>
-                          <p className="text-xs text-stone-600 dark:text-slate-300">{sub.description}</p>
-                          <div className="text-[11px] text-stone-500 dark:text-slate-300 flex flex-wrap gap-3" dir="ltr">
+                          <p className="text-xs sm:text-sm text-stone-600 dark:text-slate-300 leading-relaxed">{sub.description}</p>
+                          <div className="text-xs text-stone-500 dark:text-slate-300 flex flex-wrap gap-3" dir="ltr">
                             <span>📞 {sub.phone}</span>
                             <span>✉️ {sub.email}</span>
                           </div>
@@ -1261,7 +1263,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                   await loadAdminData();
                                   notify('ok', language === 'ar' ? 'تم اعتماد ونشر المنشأة في الدليل.' : 'Business approved & published.');
                                 }}
-                                className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+                                className="px-3 py-1.5 min-h-[36px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
                               >
                                 {language === 'ar' ? 'موافقة ونشر' : 'Approve & Publish'}
                               </button>
@@ -1271,7 +1273,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                   await loadAdminData();
                                   notify('ok', language === 'ar' ? 'تم نشر المنشأة كمنشأة مميزة.' : 'Approved as Featured.');
                                 }}
-                                className="px-3 py-1 rounded-lg bg-amber-500 text-white text-xs font-bold"
+                                className="px-3 py-1.5 min-h-[36px] rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-colors"
                               >
                                 {language === 'ar' ? 'نشر كمميزة' : 'Approve Featured'}
                               </button>
@@ -1280,7 +1282,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                   await firestoreService.rejectSubmissionAdmin(sub.id, 'Incomplete verification details');
                                   await loadAdminData();
                                 }}
-                                className="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold"
+                                className="px-3 py-1.5 min-h-[36px] rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-200 text-xs font-bold"
                               >
                                 {language === 'ar' ? 'رفض' : 'Reject'}
                               </button>
@@ -1302,7 +1304,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       </span>
                     </h4>
                     {eventSubmissions.length === 0 ? (
-                      <p className="text-xs text-stone-500 text-center py-4">
+                      <p className="text-xs sm:text-sm text-stone-500 dark:text-slate-400 text-center py-4">
                         {language === 'ar' ? 'لا توجد مقترحات فعاليات حالياً.' : 'No organizer event proposals submitted yet.'}
                       </p>
                     ) : (
@@ -1310,7 +1312,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                         <div key={ev.id} className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] space-y-2">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                              <h5 className="font-bold text-sm">
+                              <h5 className="font-bold text-sm sm:text-base">
                                 {language === 'ar' ? ev.titleAr : ev.titleEn}
                               </h5>
                               <span className="text-xs text-stone-500 dark:text-slate-300">
@@ -1318,18 +1320,18 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                               </span>
                             </div>
                             <span
-                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                              className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                 ev.status === 'approved'
-                                  ? 'bg-emerald-100 text-emerald-800'
+                                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200'
                                   : ev.status === 'rejected'
-                                  ? 'bg-rose-100 text-rose-800'
-                                  : 'bg-amber-100 text-amber-800'
+                                  ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200'
+                                  : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200'
                               }`}
                             >
                               {ev.status.toUpperCase()}
                             </span>
                           </div>
-                          <p className="text-xs text-stone-600 dark:text-slate-300">
+                          <p className="text-xs sm:text-sm text-stone-600 dark:text-slate-300 leading-relaxed">
                             {language === 'ar' ? ev.descriptionAr : ev.descriptionEn}
                           </p>
                           <div className="flex flex-wrap gap-2 pt-1">
@@ -1340,7 +1342,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                   await loadAdminData();
                                   onDataUpdated();
                                 }}
-                                className="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+                                className="px-3 py-1.5 min-h-[36px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
                               >
                                 {language === 'ar' ? 'اعتماد ونشر' : 'Approve Event'}
                               </button>
@@ -1351,7 +1353,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                   await firestoreService.moderateEventSubmissionAdmin(ev.id, 'rejected');
                                   await loadAdminData();
                                 }}
-                                className="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold"
+                                className="px-3 py-1.5 min-h-[36px] rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-200 text-xs font-bold"
                               >
                                 {language === 'ar' ? 'رفض' : 'Reject'}
                               </button>
@@ -1394,7 +1396,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                   await firestoreService.updateReportStatusAdmin(rep.id, 'action_taken');
                                   await loadAdminData();
                                 }}
-                                className="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold"
+                                className="px-3 py-1.5 min-h-[36px] rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors"
                               >
                                 {language === 'ar' ? 'إزالة المنشور المخالف' : 'Remove Reported Post'}
                               </button>
@@ -1404,7 +1406,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 await firestoreService.updateReportStatusAdmin(rep.id, 'dismissed');
                                 await loadAdminData();
                               }}
-                              className="px-3 py-1 rounded-lg bg-stone-100 dark:bg-white/10 text-xs font-bold"
+                              className="px-3 py-1.5 min-h-[36px] rounded-lg bg-stone-100 dark:bg-white/10 text-xs font-bold"
                             >
                               {language === 'ar' ? 'تجاهل البلاغ' : 'Dismiss'}
                             </button>
@@ -1426,11 +1428,11 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       {users.map((u) => (
                         <div key={u.uid} className="p-3.5 bg-white dark:bg-[#13294B] flex flex-wrap items-center justify-between gap-3 text-xs">
                           <div>
-                            <div className="flex items-center gap-1.5 font-bold">
+                            <div className="flex flex-wrap items-center gap-1.5 font-bold">
                               <span>{u.displayName}</span>
                               {u.isVerified && <BadgeCheck className="w-4 h-4 text-[#D4AF37]" />}
                               {u.accountType && (
-                                <span className="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-white/10 text-[10px]">
+                                <span className="px-2 py-0.5 rounded bg-stone-100 dark:bg-white/10 text-xs">
                                   {u.accountType}
                                 </span>
                               )}
@@ -1445,8 +1447,10 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 await firestoreService.setUserVerifiedAdmin(u.uid, !u.isVerified);
                                 await loadAdminData();
                               }}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-bold ${
-                                u.isVerified ? 'bg-amber-100 text-amber-900' : 'bg-stone-100 text-stone-700'
+                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-lg font-bold ${
+                                u.isVerified
+                                  ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200'
+                                  : 'bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-slate-200'
                               }`}
                             >
                               <BadgeCheck className="w-3.5 h-3.5" />
@@ -1461,7 +1465,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 );
                                 await loadAdminData();
                               }}
-                              className="px-2.5 py-1.5 rounded-lg bg-[#0B1D3A] text-white font-bold"
+                              className="px-2.5 py-1.5 min-h-[36px] rounded-lg bg-[#0B1D3A] text-white font-bold"
                             >
                               {u.accountType === 'official'
                                 ? language === 'ar'
@@ -1476,10 +1480,10 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 await firestoreService.setUserSuspensionAdmin(u.uid, !u.isSuspended);
                                 await loadAdminData();
                               }}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-bold ${
+                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-lg font-bold ${
                                 u.isSuspended
-                                  ? 'bg-emerald-50 text-emerald-700'
-                                  : 'bg-rose-50 text-rose-700'
+                                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-200'
+                                  : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-200'
                               }`}
                             >
                               {u.isSuspended ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Ban className="w-3.5 h-3.5" />}
@@ -1509,7 +1513,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       </h4>
                       <div className="divide-y divide-stone-100 dark:divide-white/10 border border-stone-200 dark:border-white/10 rounded-2xl overflow-hidden">
                         {socialGroups.map((grp) => (
-                          <div key={grp.id} className="p-3 bg-white dark:bg-[#13294B] flex items-center justify-between gap-2 text-xs">
+                          <div key={grp.id} className="p-3.5 bg-white dark:bg-[#13294B] flex flex-wrap items-center justify-between gap-2 text-xs">
                             <div>
                               <span className="font-bold">
                                 {language === 'ar' ? grp.nameAr : grp.nameEn}
@@ -1523,8 +1527,10 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                 await firestoreService.setGroupVerifiedAdmin(grp.id, !grp.isVerified);
                                 await loadAdminData();
                               }}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold ${
-                                grp.isVerified ? 'bg-amber-100 text-amber-900' : 'bg-stone-100 text-stone-700'
+                              className={`inline-flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-lg font-bold ${
+                                grp.isVerified
+                                  ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200'
+                                  : 'bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-slate-200'
                               }`}
                             >
                               <BadgeCheck className="w-3.5 h-3.5" />
@@ -1542,7 +1548,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       <UserPlus className="w-4 h-4 text-[#C8102E]" />
                       <span>{language === 'ar' ? 'فريق الإدارة والصلاحيات' : 'Platform Admin Team & Roles'}</span>
                     </h4>
-                    <form onSubmit={handleAddAdminRole} className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                    <form onSubmit={handleAddAdminRole} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                       <input
                         type="text"
                         required
@@ -1550,7 +1556,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                         onChange={(e) => setNewAdminUid(e.target.value)}
                         placeholder="Firebase User UID"
                         dir="ltr"
-                        className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
+                        className="px-3 py-2 min-h-[40px] text-sm rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
                       />
                       <input
                         type="email"
@@ -1559,12 +1565,12 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                         onChange={(e) => setNewAdminEmail(e.target.value)}
                         placeholder="admin@email.com"
                         dir="ltr"
-                        className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
+                        className="px-3 py-2 min-h-[40px] text-sm rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
                       />
                       <select
                         value={newAdminRole}
                         onChange={(e) => setNewAdminRole(e.target.value as AdminRole)}
-                        className="p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
+                        className="px-3 py-2 min-h-[40px] text-sm rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A]"
                       >
                         <option value="moderator">Moderator</option>
                         <option value="editor">Editor</option>
@@ -1573,7 +1579,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       <button
                         type="submit"
                         disabled={addingAdmin}
-                        className="px-3 py-2 rounded-xl bg-[#0B1D3A] text-white text-xs font-bold"
+                        className="px-3.5 py-2 min-h-[40px] rounded-xl bg-[#0B1D3A] text-white text-xs font-bold"
                       >
                         {language === 'ar' ? 'إضافة مشرف' : 'Assign Role'}
                       </button>
@@ -1662,7 +1668,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'إعلان علوي عام بالعربية (اختياري)' : 'Global Announcement AR (optional)'}
                         </label>
                         <input
@@ -1671,11 +1677,11 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                           value={settingsForm.announcementAr || ''}
                           onChange={(e) => setSettingsForm({ ...settingsForm, announcementAr: e.target.value })}
                           placeholder={language === 'ar' ? 'اتركه فارغاً لإخفاء الشريط...' : 'Leave empty to hide...'}
-                          className="w-full p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
+                          className="w-full px-3 py-2 min-h-[40px] text-sm rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'إعلان علوي عام بالإنجليزية (اختياري)' : 'Global Announcement EN (optional)'}
                         </label>
                         <input
@@ -1685,7 +1691,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                           value={settingsForm.announcementEn || ''}
                           onChange={(e) => setSettingsForm({ ...settingsForm, announcementEn: e.target.value })}
                           placeholder="Optional platform-wide banner..."
-                          className="w-full p-2 text-xs rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
+                          className="w-full px-3 py-2 min-h-[40px] text-sm rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A]"
                         />
                       </div>
                     </div>
@@ -1699,7 +1705,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       ].map((item) => (
                         <label
                           key={item.key}
-                          className="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50 dark:bg-[#0B1D3A] border border-stone-200 dark:border-white/10 cursor-pointer"
+                          className="flex items-center gap-2 p-3 min-h-[42px] rounded-xl bg-stone-50 dark:bg-[#0B1D3A] border border-stone-200 dark:border-white/10 cursor-pointer"
                         >
                           <input
                             type="checkbox"
@@ -1718,7 +1724,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       <button
                         type="submit"
                         disabled={savingSettings}
-                        className="px-4 py-2 rounded-xl bg-[#0B1D3A] hover:bg-[#C8102E] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+                        className="px-4 py-2 min-h-[40px] rounded-xl bg-[#0B1D3A] hover:bg-[#C8102E] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
                       >
                         <Save className="w-3.5 h-3.5" />
                         <span>{language === 'ar' ? 'حفظ الإعدادات' : 'Save Platform Settings'}</span>
@@ -1732,7 +1738,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       <h5 className="font-bold text-sm">
                         {language === 'ar' ? 'النسخ الاحتياطي الكامل لقاعدة البيانات (JSON Backup)' : 'Export Full Firestore Backup (JSON)'}
                       </h5>
-                      <p className="text-xs text-slate-300">
+                      <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
                         {language === 'ar'
                           ? 'تصدير جميع الأخبار والمصادر والإعلانات والدليل والسوق والوظائف والعقارات والمجتمع والفعاليات والإيرادات.'
                           : 'Downloads complete snapshot of all 14 platform collections.'}
@@ -1740,7 +1746,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                     </div>
                     <button
                       onClick={handleExportJsonBackup}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white text-xs font-bold"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white text-xs font-bold transition-colors"
                     >
                       <Download className="w-4 h-4" />
                       <span>{language === 'ar' ? 'تنزيل نسخة JSON' : 'Export JSON Backup'}</span>
@@ -1762,10 +1768,10 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                         return (
                           <div key={m.id} className="p-3.5 bg-white dark:bg-[#13294B] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                             <div className="flex items-center gap-3">
-                              <img src={m.image} alt={m.nameAr} className="w-10 h-10 rounded-lg object-cover" />
+                              <img src={m.image} alt={m.nameAr} className="w-10 h-10 rounded-lg object-cover shrink-0" />
                               <div>
-                                <h5 className="text-xs font-bold">{language === 'ar' ? m.nameAr : m.nameEn}</h5>
-                                <span className="text-[11px] text-stone-500 dark:text-slate-300">{language === 'ar' ? m.cityNameAr : m.cityNameEn}</span>
+                                <h5 className="text-xs sm:text-sm font-bold">{language === 'ar' ? m.nameAr : m.nameEn}</h5>
+                                <span className="text-xs text-stone-500 dark:text-slate-300">{language === 'ar' ? m.cityNameAr : m.cityNameEn}</span>
                               </div>
                             </div>
                             {isEditing ? (
@@ -1774,13 +1780,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                   type="text"
                                   value={editHoursAr}
                                   onChange={(e) => setEditHoursAr(e.target.value)}
-                                  className="text-xs p-1.5 rounded-lg border border-stone-300 dark:bg-[#0B1D3A]"
+                                  className="text-sm px-2.5 py-1.5 min-h-[40px] w-full sm:w-auto rounded-lg border border-stone-300 dark:border-white/10 dark:bg-[#0B1D3A]"
                                 />
                                 <input
                                   type="text"
                                   value={editHoursEn}
                                   onChange={(e) => setEditHoursEn(e.target.value)}
-                                  className="text-xs p-1.5 rounded-lg border border-stone-300 dark:bg-[#0B1D3A]"
+                                  className="text-sm px-2.5 py-1.5 min-h-[40px] w-full sm:w-auto rounded-lg border border-stone-300 dark:border-white/10 dark:bg-[#0B1D3A]"
                                 />
                                 <button
                                   onClick={() => {
@@ -1789,9 +1795,9 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                     onDataUpdated();
                                     notify('ok', language === 'ar' ? 'تم تحديث ساعات المتحف.' : 'Museum hours updated.');
                                   }}
-                                  className="px-2.5 py-1 bg-[#C8102E] text-white rounded-lg text-xs font-bold inline-flex items-center gap-1"
+                                  className="px-3 py-1.5 min-h-[38px] bg-[#C8102E] hover:bg-[#A50D25] text-white rounded-lg text-xs font-bold inline-flex items-center gap-1 transition-colors"
                                 >
-                                  <Save className="w-3 h-3" />
+                                  <Save className="w-3.5 h-3.5" />
                                   <span>{language === 'ar' ? 'حفظ' : 'Save'}</span>
                                 </button>
                               </div>
@@ -1804,7 +1810,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                                     setEditHoursAr(m.hoursAr);
                                     setEditHoursEn(m.hoursEn);
                                   }}
-                                  className="p-1.5 text-stone-400 hover:text-stone-800 dark:hover:text-white rounded-lg"
+                                  className="min-w-[36px] min-h-[36px] flex items-center justify-center text-stone-400 hover:text-stone-800 dark:hover:text-white rounded-lg"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1822,12 +1828,12 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                     </h4>
                     <div className="divide-y divide-stone-100 dark:divide-white/10 border border-stone-200 dark:border-white/10 rounded-2xl overflow-hidden">
                       {landmarks.map((l) => (
-                        <div key={l.id} className="p-3.5 bg-white dark:bg-[#13294B] flex items-center justify-between gap-3">
+                        <div key={l.id} className="p-3.5 bg-white dark:bg-[#13294B] flex flex-wrap items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
-                            <img src={l.image} alt={l.nameAr} className="w-10 h-10 rounded-lg object-cover" />
+                            <img src={l.image} alt={l.nameAr} className="w-10 h-10 rounded-lg object-cover shrink-0" />
                             <div>
-                              <h5 className="text-xs font-bold">{language === 'ar' ? l.nameAr : l.nameEn}</h5>
-                              <span className="text-[11px] text-stone-500 dark:text-slate-300">{language === 'ar' ? l.cityNameAr : l.cityNameEn}</span>
+                              <h5 className="text-xs sm:text-sm font-bold">{language === 'ar' ? l.nameAr : l.nameEn}</h5>
+                              <span className="text-xs text-stone-500 dark:text-slate-300">{language === 'ar' ? l.cityNameAr : l.cityNameEn}</span>
                             </div>
                           </div>
                           <button
@@ -1837,7 +1843,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                               dataService.updateLandmarkStatus(l.id, nextStatus);
                               onDataUpdated();
                             }}
-                            className="px-3 py-1 rounded-lg bg-stone-100 dark:bg-white/10 text-xs font-bold"
+                            className="px-3 py-1.5 min-h-[36px] rounded-lg bg-stone-100 dark:bg-white/10 text-xs font-bold"
                           >
                             {l.status}
                           </button>
@@ -1855,7 +1861,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
         <div className="p-4 bg-stone-50 dark:bg-[#071327] border-t border-stone-100 dark:border-white/10 flex justify-end shrink-0">
           <button
             onClick={onClose}
-            className="px-5 py-2 text-xs font-bold text-white bg-[#0B1D3A] rounded-xl"
+            className="px-5 py-2 min-h-[40px] text-xs sm:text-sm font-bold text-white bg-[#0B1D3A] dark:bg-[#C8102E] hover:opacity-90 rounded-xl transition-opacity"
           >
             {t('close')}
           </button>

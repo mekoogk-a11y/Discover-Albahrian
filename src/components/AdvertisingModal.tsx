@@ -146,16 +146,16 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl bg-white dark:bg-[#0D2142] rounded-3xl shadow-2xl border border-stone-200 dark:border-white/10 overflow-hidden my-4 sm:my-8 flex flex-col max-h-[92vh]"
+        className="w-full max-w-4xl bg-white dark:bg-[#0D2142] rounded-3xl shadow-2xl border border-stone-200 dark:border-white/10 overflow-hidden my-3 sm:my-8 flex flex-col max-h-[92dvh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-6 border-b border-stone-100 dark:border-white/10 flex items-center justify-between bg-[#0B1D3A] text-white">
-          <div>
+        <div className="p-4 sm:p-6 border-b border-stone-100 dark:border-white/10 flex items-center justify-between gap-3 bg-[#0B1D3A] text-white shrink-0">
+          <div className="min-w-0">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D4AF37] mb-1">
-              <Megaphone className="w-4 h-4" />
+              <Megaphone className="w-4 h-4 shrink-0" />
               <span>{language === 'ar' ? 'Advertise With Us · أعلن معنا' : 'Advertise & Business Plans'}</span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold font-display">
+            <h3 className="text-lg sm:text-2xl font-bold font-display leading-snug">
               {language === 'ar'
                 ? 'نظام الإعلانات التجارية والاشتراكات في اكتشف البحرين'
                 : 'Commercial Advertising & Business Subscriptions'}
@@ -163,15 +163,16 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white shrink-0 transition-colors"
+            aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1 bg-stone-50/50 dark:bg-[#071327] text-stone-900 dark:text-slate-100">
+        <div className="p-4 sm:p-8 overflow-y-auto space-y-6 flex-1 bg-stone-50/50 dark:bg-[#071327] text-stone-900 dark:text-slate-100">
           {/* Mode Switcher */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => {
@@ -179,7 +180,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                 setSentSuccess(false);
                 setErrorMsg('');
               }}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-4 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition-colors ${
                 mode === 'ad'
                   ? 'bg-[#C8102E] text-white'
                   : 'bg-white dark:bg-[#13294B] border border-stone-200 dark:border-white/10'
@@ -195,7 +196,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                 setSentSuccess(false);
                 setErrorMsg('');
               }}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-4 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition-colors ${
                 mode === 'subscription'
                   ? 'bg-[#C8102E] text-white'
                   : 'bg-white dark:bg-[#13294B] border border-stone-200 dark:border-white/10'
@@ -207,7 +208,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
           </div>
 
           {/* Online Billing Disabled Notice */}
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-xs sm:text-sm leading-relaxed text-amber-950 dark:text-amber-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <strong>
                 {language === 'ar'
@@ -224,7 +225,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
               href="https://wa.me/249919980435"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 transition-colors"
             >
               <Phone className="w-3.5 h-3.5" />
               <span dir="ltr">00249919980435</span>
@@ -253,7 +254,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                         <span>{language === 'ar' ? p.titleAr : p.titleEn}</span>
                         {selected && <Check className="w-4 h-4 text-[#C8102E]" />}
                       </div>
-                      <p className="text-xs text-stone-600 dark:text-slate-300 mt-1">
+                      <p className="text-xs text-stone-600 dark:text-slate-300 mt-1 leading-relaxed">
                         {language === 'ar' ? p.descAr : p.descEn}
                       </p>
                     </div>
@@ -264,10 +265,10 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
           )}
 
           {/* Order Form */}
-          <div className="bg-white dark:bg-[#13294B] rounded-2xl p-6 border border-stone-200 dark:border-white/10 shadow-xs">
+          <div className="bg-white dark:bg-[#13294B] rounded-2xl p-4 sm:p-6 border border-stone-200 dark:border-white/10 shadow-xs">
             {sentSuccess ? (
               <div className="text-center py-6 space-y-3">
-                <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
+                <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400 mx-auto" />
                 <h5 className="text-lg font-bold text-stone-900 dark:text-white">
                   {mode === 'subscription'
                     ? language === 'ar'
@@ -277,7 +278,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                     ? 'تم إرسال طلب الإعلان للمراجعة بنجاح'
                     : 'Ad Request Submitted for Review'}
                 </h5>
-                <p className="text-xs text-stone-600 dark:text-slate-300">
+                <p className="text-xs sm:text-sm text-stone-600 dark:text-slate-300 leading-relaxed">
                   {language === 'ar'
                     ? 'بيانات التواصل محفوظة بشكل خاص ولا تُعرض للعامة. ستراجع الإدارة الطلب وتفعيله.'
                     : 'Your details are stored privately. Admin review is required before activation.'}
@@ -286,7 +287,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 {!user && (
-                  <div className="p-3.5 rounded-xl bg-[#0B1D3A] text-white flex items-center justify-between gap-3 text-xs">
+                  <div className="p-3.5 rounded-xl bg-[#0B1D3A] text-white flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
                     <span>
                       {language === 'ar'
                         ? 'سجل الدخول بحسابك لربط الطلب بحساب منشأتك'
@@ -295,7 +296,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                     <button
                       type="button"
                       onClick={signInWithGoogle}
-                      className="px-3.5 py-1.5 rounded-lg bg-[#C8102E] font-bold shrink-0"
+                      className="px-4 py-2 min-h-[40px] rounded-lg bg-[#C8102E] hover:bg-[#A50D25] text-xs font-bold shrink-0 transition-colors"
                     >
                       Google Sign-In
                     </button>
@@ -303,7 +304,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                 )}
 
                 {errorMsg && (
-                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+                  <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs sm:text-sm flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>{errorMsg}</span>
                   </div>
@@ -317,14 +318,14 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                           key={tier}
                           type="button"
                           onClick={() => setPlanTier(tier)}
-                          className={`p-3.5 rounded-xl border text-start transition-colors ${
+                          className={`p-3.5 min-h-[72px] rounded-xl border text-start transition-colors ${
                             planTier === tier
                               ? 'border-[#D4AF37] bg-[#0B1D3A] text-white'
-                              : 'border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#0B1D3A]/60'
+                              : 'border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#0B1D3A]/60 text-stone-900 dark:text-slate-100'
                           }`}
                         >
                           <div className="font-bold text-sm uppercase">{tier}</div>
-                          <div className="text-[11px] opacity-80 mt-0.5">
+                          <div className="text-xs opacity-85 mt-1 leading-snug">
                             {tier === 'starter'
                               ? language === 'ar'
                                 ? 'إدراج موثق بالدليل'
@@ -343,7 +344,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'اسم الشركة أو العلامة *' : 'Business Name *'}
                         </label>
                         <input
@@ -353,24 +354,24 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                           maxLength={120}
                           value={businessName}
                           onChange={(e) => setBusinessName(e.target.value)}
-                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'دورة الفوترة' : 'Billing Cycle'}
                         </label>
                         <select
                           value={billingCycle}
                           onChange={(e) => setBillingCycle(e.target.value as 'monthly' | 'annual')}
-                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
                         >
                           <option value="monthly">{language === 'ar' ? 'شهري' : 'Monthly'}</option>
                           <option value="annual">{language === 'ar' ? 'سنوي' : 'Annual'}</option>
                         </select>
                       </div>
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'قيمة الاتفاق (د.ب)' : 'Agreed Budget (BHD)'}
                         </label>
                         <input
@@ -380,7 +381,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                           dir="ltr"
                           value={amountBhd}
                           onChange={(e) => setAmountBhd(e.target.value)}
-                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
                         />
                       </div>
                     </div>
@@ -389,7 +390,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                   <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'اسم الشركة أو العلامة *' : 'Business / Brand Name *'}
                         </label>
                         <input
@@ -399,11 +400,11 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                           maxLength={120}
                           value={businessName}
                           onChange={(e) => setBusinessName(e.target.value)}
-                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'اسم المسؤول (محفوظ بخصوصية) *' : 'Contact Name (Private) *'}
                         </label>
                         <input
@@ -413,14 +414,14 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                           maxLength={100}
                           value={contactName}
                           onChange={(e) => setContactName(e.target.value)}
-                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'عنوان الإعلان بالعربية *' : 'Arabic Headline *'}
                         </label>
                         <input
@@ -430,11 +431,11 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                           maxLength={160}
                           value={titleAr}
                           onChange={(e) => setTitleAr(e.target.value)}
-                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'عنوان الإعلان بالإنجليزية *' : 'English Headline *'}
                         </label>
                         <input
@@ -445,14 +446,14 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                           value={titleEn}
                           onChange={(e) => setTitleEn(e.target.value)}
                           dir="ltr"
-                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'ملخص الإعلان بالعربية *' : 'Arabic Ad Details *'}
                         </label>
                         <textarea
@@ -462,11 +463,11 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                           maxLength={600}
                           value={summaryAr}
                           onChange={(e) => setSummaryAr(e.target.value)}
-                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'ملخص الإعلان بالإنجليزية *' : 'English Ad Details *'}
                         </label>
                         <textarea
@@ -477,14 +478,14 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                           value={summaryEn}
                           onChange={(e) => setSummaryEn(e.target.value)}
                           dir="ltr"
-                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'الهاتف / واتساب *' : 'Phone / WhatsApp *'}
                         </label>
                         <input
@@ -495,11 +496,11 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                           value={contactPhone}
                           onChange={(e) => setContactPhone(e.target.value)}
                           dir="ltr"
-                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'البريد الإلكتروني *' : 'Email *'}
                         </label>
                         <input
@@ -509,11 +510,11 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                           value={contactEmail}
                           onChange={(e) => setContactEmail(e.target.value)}
                           dir="ltr"
-                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'الرابط المستهدف (HTTPS)' : 'Target URL (HTTPS)'}
                         </label>
                         <input
@@ -523,20 +524,20 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                           onChange={(e) => setTargetUrl(e.target.value)}
                           dir="ltr"
                           placeholder="https://..."
-                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'القسم المرتبط' : 'Linked Section'}
                         </label>
                         <select
                           value={targetSection}
                           onChange={(e) => setTargetSection(e.target.value)}
-                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
+                          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
                         >
                           <option value="directory">{language === 'ar' ? 'الدليل التجاري' : 'Business Directory'}</option>
                           <option value="hotels">{language === 'ar' ? 'الفنادق' : 'Hotels'}</option>
@@ -546,7 +547,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                         </select>
                       </div>
                       <div>
-                        <label className="text-xs font-bold block mb-1">
+                        <label className="text-xs font-bold block mb-1.5">
                           {language === 'ar' ? 'ملاحظات إضافية' : 'Campaign Notes'}
                         </label>
                         <input
@@ -554,7 +555,7 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                           maxLength={600}
                           value={notes}
                           onChange={(e) => setNotes(e.target.value)}
-                          className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 dark:bg-[#0B1D3A] text-sm"
+                          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#0B1D3A] text-sm"
                         />
                       </div>
                     </div>
@@ -565,9 +566,9 @@ export const AdvertisingModal: React.FC<AdvertisingModalProps> = ({ isOpen, onCl
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-[#C8102E] hover:bg-[#A50D25] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-6 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-bold text-white bg-[#C8102E] hover:bg-[#A50D25] disabled:opacity-50 transition-colors"
                   >
-                    <Send className="w-3.5 h-3.5" />
+                    <Send className="w-4 h-4" />
                     <span>
                       {submitting
                         ? '...'

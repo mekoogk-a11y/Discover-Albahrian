@@ -411,7 +411,7 @@ function AppContent() {
     <div className="min-h-screen flex flex-col bg-[#FAF8F5] dark:bg-[#071327] text-stone-900 dark:text-slate-100 selection:bg-[#C8102E] selection:text-white transition-colors">
       
       {announcementText && (
-        <div className="bg-[#D4AF37] text-[#0B1D3A] text-xs font-bold py-2 px-4 text-center">
+        <div className="bg-[#D4AF37] text-[#0B1D3A] text-xs sm:text-sm font-bold py-2.5 px-4 text-center leading-snug">
           {announcementText}
         </div>
       )}
@@ -465,23 +465,23 @@ function AppContent() {
 
           {/* Approved Homepage Banner Sponsored Placements (Only rendered when admin-approved banners exist) */}
           {homepageBannerAds.length > 0 && (
-            <section className="bg-amber-50/70 border-b border-amber-200/80 py-4">
+            <section className="bg-amber-50/70 dark:bg-amber-950/25 border-b border-amber-200/80 dark:border-amber-800/50 py-4">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
                 {homepageBannerAds.map((ad) => (
                   <div
                     key={ad.id}
-                    className="bg-white rounded-2xl border border-amber-300 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+                    className="bg-white dark:bg-[#0E2448] rounded-2xl border border-amber-300 dark:border-amber-700/60 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-xs"
                   >
-                    <div className="space-y-1">
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">
-                        <Megaphone className="w-3 h-3" />
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 text-xs font-bold">
+                        <Megaphone className="w-3.5 h-3.5 shrink-0" />
                         <span>{language === 'ar' ? 'إعلان مدفوع' : 'Sponsored'}</span>
                         <span>· {ad.businessName}</span>
                       </div>
-                      <h3 className="font-bold text-stone-900 text-sm sm:text-base">
+                      <h3 className="font-bold text-stone-900 dark:text-white text-base sm:text-lg leading-snug">
                         {language === 'ar' ? ad.titleAr : ad.titleEn}
                       </h3>
-                      <p className="text-xs text-stone-600">
+                      <p className="text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
                         {language === 'ar' ? ad.summaryAr : ad.summaryEn}
                       </p>
                     </div>
@@ -490,7 +490,7 @@ function AppContent() {
                         href={ad.targetUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
+                        className="px-4 py-2.5 min-h-[44px] rounded-xl bg-stone-900 dark:bg-[#C8102E] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 shrink-0"
                       >
                         <span>{language === 'ar' ? 'زيارة' : 'Visit'}</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -498,7 +498,7 @@ function AppContent() {
                     ) : ad.targetSection ? (
                       <button
                         onClick={() => handleNavigate(ad.targetSection!)}
-                        className="px-4 py-2 rounded-xl bg-[#C8102E] text-white text-xs font-bold shrink-0"
+                        className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#C8102E] text-white text-xs sm:text-sm font-bold shrink-0"
                       >
                         {language === 'ar' ? 'عرض' : 'Explore'}
                       </button>
@@ -689,15 +689,15 @@ function AppContent() {
       {/* Floating Discover Bahrain AI Launcher — Kingdom of Bahrain Flag Identity */}
       <button
         onClick={() => setAssistantOpen(true)}
-        className="fixed bottom-4 left-4 sm:bottom-5 sm:left-5 z-30 inline-flex items-center gap-2.5 pl-3.5 pr-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-[#C8102E] hover:bg-[#A50D25] text-white shadow-xl shadow-[#C8102E]/30 border-2 border-white transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98] min-h-[48px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8102E]"
+        className="fixed bottom-4 left-4 sm:bottom-5 sm:left-5 z-30 inline-flex items-center gap-2.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-[#C8102E] hover:bg-[#A50D25] text-white shadow-xl shadow-[#C8102E]/30 border-2 border-white transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98] min-h-[46px] sm:min-h-[50px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8102E]"
         aria-label={language === 'ar' ? 'فتح مساعد اكتشف البحرين الذكي' : 'Open Discover Bahrain AI Assistant'}
       >
         <BahrainFlagAiIcon size="md" animated />
         <div className="flex flex-col items-start leading-tight text-start">
-          <span className="text-xs sm:text-sm font-bold tracking-tight">
+          <span className="text-xs sm:text-sm font-bold tracking-tight whitespace-nowrap">
             {language === 'ar' ? 'مساعد اكتشف البحرين الذكي' : 'Discover Bahrain AI'}
           </span>
-          <span className="text-[10px] font-medium text-white/85 tracking-wide hidden sm:inline">
+          <span className="text-xs font-medium text-white/90 tracking-wide hidden sm:inline whitespace-nowrap">
             Gemini AI · {language === 'ar' ? 'خبير البحرين' : 'Bahrain Expert'}
           </span>
         </div>

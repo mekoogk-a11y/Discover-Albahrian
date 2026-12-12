@@ -248,9 +248,9 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                 <p className="text-xs text-stone-500">{language === 'ar' ? 'لم تتقدم لوظيفة بعد.' : 'None yet.'}</p>
               ) : (
                 myApps.map((a) => (
-                  <div key={a.id} className="p-3 rounded-xl bg-white dark:bg-[#091730] border border-stone-200 dark:border-slate-800 text-xs">
+                  <div key={a.id} className="p-3 rounded-xl bg-white dark:bg-[#091730] border border-stone-200 dark:border-slate-800 text-xs sm:text-sm">
                     <div className="font-bold text-stone-900 dark:text-white">{a.jobTitle}</div>
-                    <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold mt-0.5 uppercase">
+                    <div className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold mt-0.5 uppercase">
                       {a.status}
                     </div>
                   </div>
@@ -263,11 +263,11 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                 {language === 'ar' ? 'طلبات المتقدمين لوظائفي' : 'Employer Candidate Inbox'} ({employerApps.length})
               </h3>
               {employerApps.length === 0 ? (
-                <p className="text-xs text-stone-500">{language === 'ar' ? 'لا توجد طلبات واردة.' : 'No incoming applications.'}</p>
+                <p className="text-xs sm:text-sm text-stone-500 dark:text-slate-400">{language === 'ar' ? 'لا توجد طلبات واردة.' : 'No incoming applications.'}</p>
               ) : (
                 employerApps.map((a) => (
-                  <div key={a.id} className="p-3 rounded-xl bg-white dark:bg-[#091730] border border-stone-200 dark:border-slate-800 text-xs space-y-1.5">
-                    <div className="flex items-center justify-between">
+                  <div key={a.id} className="p-3 rounded-xl bg-white dark:bg-[#091730] border border-stone-200 dark:border-slate-800 text-xs sm:text-sm space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-stone-900 dark:text-white">{a.applicantName}</span>
                       <select
                         value={a.status}
@@ -278,7 +278,7 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                           );
                           await loadJobs();
                         }}
-                        className="px-2 py-0.5 rounded border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#0D1E3A] text-[11px]"
+                        className="px-2.5 py-1 rounded border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#0D1E3A] text-xs text-stone-800 dark:text-slate-200"
                       >
                         <option value="submitted">submitted</option>
                         <option value="reviewed">reviewed</option>
@@ -286,7 +286,7 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                         <option value="closed">closed</option>
                       </select>
                     </div>
-                    <div className="text-[11px] text-stone-500">
+                    <div className="text-xs text-stone-500 dark:text-slate-400 break-words">
                       {a.jobTitle} · {a.applicantEmail} · {a.applicantPhone}
                     </div>
                     <p className="text-stone-700 dark:text-slate-300">{a.coverLetter}</p>
@@ -366,20 +366,20 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                   className="bg-[#FAF8F5] dark:bg-[#0D1E3A] rounded-3xl p-6 border border-stone-200 dark:border-slate-800 flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
                       <span className="px-2.5 py-0.5 rounded-lg bg-[#0B1D3A]/10 dark:bg-slate-800 text-[#0B1D3A] dark:text-[#E6C567]">
                         {catLabels[job.category][language === 'ar' ? 'ar' : 'en']}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-lg bg-[#FDF2F4] dark:bg-rose-950/50 text-[#C8102E]">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-[#FDF2F4] dark:bg-rose-950/50 text-[#C8102E] dark:text-[#FF8A9D]">
                         {typeLabels[job.employmentType][language === 'ar' ? 'ar' : 'en']}
                       </span>
                     </div>
 
                     <h3 className="font-bold text-lg text-[#0B1D3A] dark:text-white">{title}</h3>
-                    <div className="text-xs font-bold text-stone-700 dark:text-slate-300 flex items-center gap-3 flex-wrap">
+                    <div className="text-xs sm:text-sm font-bold text-stone-700 dark:text-slate-300 flex items-center gap-3 flex-wrap">
                       <span>{job.companyName}</span>
-                      <span className="flex items-center gap-1 text-stone-500">
-                        <MapPin className="w-3 h-3 text-[#C8102E]" />
+                      <span className="flex items-center gap-1 text-stone-500 dark:text-slate-400">
+                        <MapPin className="w-3.5 h-3.5 text-[#C8102E]" />
                         {language === 'ar' ? job.cityAr : job.cityEn}
                       </span>
                       {job.salaryRange && (
@@ -387,13 +387,13 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                       )}
                     </div>
 
-                    <p className="text-xs text-stone-600 dark:text-slate-300 leading-relaxed line-clamp-3">
+                    <p className="text-sm text-stone-600 dark:text-slate-300 leading-relaxed line-clamp-3">
                       {desc}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-stone-200/70 dark:border-slate-800 flex items-center justify-between">
-                    <span className="text-[11px] text-stone-500">
+                  <div className="pt-3 border-t border-stone-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <span className="text-xs text-stone-500 dark:text-slate-400">
                       {job.applicationsCount} {language === 'ar' ? 'متقدم' : 'applicants'}
                     </span>
 
@@ -403,7 +403,7 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                           await firestoreService.updateJobStatus(job.id, 'closed');
                           await loadJobs();
                         }}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold"
+                        className="min-h-[40px] inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-xs font-bold"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>{language === 'ar' ? 'إغلاق الوظيفة' : 'Close Role'}</span>
@@ -411,7 +411,7 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                     ) : (
                       <button
                         onClick={() => (user ? setApplyTarget(job) : onOpenAuthModal())}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white text-xs font-bold"
+                        className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white text-xs sm:text-sm font-bold"
                       >
                         <Send className="w-3.5 h-3.5" />
                         <span>{language === 'ar' ? 'التقديم الآن' : 'Apply Now'}</span>
@@ -428,23 +428,23 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
       {/* Post Job Modal */}
       {postOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs overflow-y-auto"
           onClick={() => setPostOpen(false)}
         >
           <form
             onSubmit={handlePostJob}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3 my-auto"
+            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3 my-auto max-h-[92dvh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-base text-[#0B1D3A] dark:text-white">
                 {language === 'ar' ? 'إعلان وظيفة جديدة' : 'Publish a Job Opening'}
               </h3>
-              <button type="button" onClick={() => setPostOpen(false)} className="p-1.5 rounded-full bg-stone-100 dark:bg-slate-800">
+              <button type="button" onClick={() => setPostOpen(false)} className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200">
                 <X className="w-4 h-4" />
               </button>
             </div>
-            {formError && <p className="text-xs text-rose-600">{formError}</p>}
+            {formError && <p className="text-sm text-rose-600 dark:text-rose-400">{formError}</p>}
             <input
               required
               minLength={2}
@@ -452,7 +452,7 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
               placeholder={language === 'ar' ? 'اسم الشركة / الجهة' : 'Company / Organization Name'}
-              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input
@@ -462,7 +462,7 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                 value={titleAr}
                 onChange={(e) => setTitleAr(e.target.value)}
                 placeholder={language === 'ar' ? 'المسمى بالعربية' : 'Arabic Job Title'}
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
               <input
                 required
@@ -472,14 +472,14 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                 onChange={(e) => setTitleEn(e.target.value)}
                 placeholder="English Job Title"
                 dir="ltr"
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as JobCategory)}
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               >
                 {(Object.keys(catLabels) as JobCategory[]).map((k) => (
                   <option key={k} value={k}>
@@ -490,7 +490,7 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
               <select
                 value={empType}
                 onChange={(e) => setEmpType(e.target.value as JobEmploymentType)}
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               >
                 {(Object.keys(typeLabels) as JobEmploymentType[]).map((k) => (
                   <option key={k} value={k}>
@@ -499,20 +499,20 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                 ))}
               </select>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <input
                 required
                 minLength={2}
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder={language === 'ar' ? 'المدينة' : 'City'}
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
               <input
                 value={salaryRange}
                 onChange={(e) => setSalaryRange(e.target.value)}
                 placeholder={language === 'ar' ? 'نطاق الراتب (اختياري)' : 'Salary Range (opt)'}
-                className="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                className="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
               />
             </div>
             <textarea
@@ -523,7 +523,7 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
               value={descAr}
               onChange={(e) => setDescAr(e.target.value)}
               placeholder={language === 'ar' ? 'وصف الوظيفة بالعربية (10 أحرف فأكثر)' : 'Arabic description (min 10 chars)'}
-              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
             />
             <textarea
               required
@@ -534,9 +534,9 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
               onChange={(e) => setDescEn(e.target.value)}
               placeholder="English job description (min 10 chars)"
               dir="ltr"
-              className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
             />
-            <button type="submit" className="w-full py-2.5 rounded-xl bg-[#C8102E] text-white font-bold text-sm">
+            <button type="submit" className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white font-bold text-sm">
               {language === 'ar' ? 'نشر الوظيفة' : 'Publish Job'}
             </button>
           </form>
@@ -546,37 +546,37 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
       {/* Apply Job Modal */}
       {applyTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs"
           onClick={() => setApplyTarget(null)}
         >
           <form
             onSubmit={handleApply}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3"
+            className="bg-white dark:bg-[#0D1E3A] rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-3 max-h-[92dvh] overflow-y-auto"
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-[#0B1D3A] dark:text-white">
+              <h3 className="font-bold text-base text-[#0B1D3A] dark:text-white">
                 {language === 'ar' ? 'تقديم طلب التوظيف' : 'Apply for Position'}
               </h3>
-              <button type="button" onClick={() => setApplyTarget(null)} className="p-1.5 rounded-full bg-stone-100 dark:bg-slate-800">
+              <button type="button" onClick={() => setApplyTarget(null)} className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200">
                 <X className="w-4 h-4" />
               </button>
             </div>
             {appSuccess ? (
-              <div className="p-4 rounded-2xl bg-emerald-50 text-emerald-800 text-xs font-bold flex items-center gap-2">
+              <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 text-sm font-bold flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>{language === 'ar' ? 'تم استلام طلبك بنجاح!' : 'Application submitted!'}</span>
               </div>
             ) : (
               <>
-                {formError && <p className="text-xs text-rose-600">{formError}</p>}
+                {formError && <p className="text-sm text-rose-600 dark:text-rose-400">{formError}</p>}
                 <input
                   required
                   minLength={2}
                   value={appName}
                   onChange={(e) => setAppName(e.target.value)}
                   placeholder={language === 'ar' ? 'الاسم الكامل' : 'Full Name'}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
                 <input
                   type="email"
@@ -584,7 +584,7 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                   value={appEmail}
                   onChange={(e) => setAppEmail(e.target.value)}
                   placeholder="Email"
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
                 <input
                   required
@@ -592,7 +592,7 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                   value={appPhone}
                   onChange={(e) => setAppPhone(e.target.value)}
                   placeholder={language === 'ar' ? 'رقم الهاتف' : 'Phone Number'}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
                 <input
                   type="url"
@@ -600,7 +600,7 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                   onChange={(e) => setAppPortfolio(e.target.value)}
                   placeholder="LinkedIn / Portfolio URL (optional)"
                   dir="ltr"
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
                 <textarea
                   required
@@ -610,9 +610,9 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                   value={appLetter}
                   onChange={(e) => setAppLetter(e.target.value)}
                   placeholder={language === 'ar' ? 'نبذة عن خبراتك (10 أحرف فأكثر)' : 'Brief cover note & experience (min 10 chars)'}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-xs text-stone-900 dark:text-white"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#091730] text-sm text-stone-900 dark:text-white"
                 />
-                <button type="submit" className="w-full py-2.5 rounded-xl bg-[#C8102E] text-white font-bold text-sm">
+                <button type="submit" className="w-full min-h-[44px] py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white font-bold text-sm">
                   {language === 'ar' ? 'إرسال الطلب' : 'Submit Application'}
                 </button>
               </>

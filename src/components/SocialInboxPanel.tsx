@@ -195,10 +195,10 @@ export const SocialInboxPanel: React.FC<SocialInboxPanelProps> = ({
                 }`}
               >
                 <div>
-                  <p className="text-xs sm:text-sm font-bold text-stone-900 dark:text-white">
+                  <p className="text-sm font-bold text-stone-900 dark:text-white">
                     {language === 'ar' ? n.titleAr : n.titleEn}
                   </p>
-                  <span className="text-[11px] text-stone-500 dark:text-slate-400">
+                  <span className="text-xs text-stone-500 dark:text-slate-400">
                     {extractTimestampMs(n.createdAt)
                       ? new Date(extractTimestampMs(n.createdAt)).toLocaleString(
                           language === 'ar' ? 'ar-BH' : 'en-US'
@@ -286,10 +286,10 @@ export const SocialInboxPanel: React.FC<SocialInboxPanelProps> = ({
                     {partnerName.slice(0, 1).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold truncate">{partnerName}</div>
+                    <div className="text-xs sm:text-sm font-bold truncate">{partnerName}</div>
                     <div
-                      className={`text-[11px] truncate ${
-                        isSelected ? 'text-slate-300' : 'text-stone-500 dark:text-slate-400'
+                      className={`text-xs truncate ${
+                        isSelected ? 'text-slate-200' : 'text-stone-500 dark:text-slate-400'
                       }`}
                     >
                       {t.lastMessage}
@@ -313,8 +313,8 @@ export const SocialInboxPanel: React.FC<SocialInboxPanelProps> = ({
                   <div className="text-sm font-bold text-stone-900 dark:text-white">
                     {selectedPartner.displayName}
                   </div>
-                  <div className="text-[11px] text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-                    <ShieldCheck className="w-3 h-3" />
+                  <div className="text-xs text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+                    <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                     <span>
                       {language === 'ar'
                         ? 'محادثة خاصة محمية للمشاركين فقط'
@@ -327,7 +327,7 @@ export const SocialInboxPanel: React.FC<SocialInboxPanelProps> = ({
 
             <div className="flex-1 overflow-y-auto py-4 space-y-2.5 max-h-72">
               {messages.length === 0 ? (
-                <p className="text-xs text-stone-400 text-center py-8">
+                <p className="text-sm text-stone-500 dark:text-slate-400 text-center py-8">
                   {language === 'ar'
                     ? `ابدأ المحادثة مع ${selectedPartner.displayName}`
                     : `Start chatting with ${selectedPartner.displayName}`}
@@ -341,7 +341,7 @@ export const SocialInboxPanel: React.FC<SocialInboxPanelProps> = ({
                       className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}
                     >
                       <div
-                        className={`max-w-[80%] px-3.5 py-2 rounded-2xl text-xs leading-relaxed ${
+                        className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed ${
                           isMine
                             ? 'bg-[#C8102E] text-white'
                             : 'bg-stone-100 dark:bg-slate-800 text-stone-900 dark:text-slate-100'
@@ -369,12 +369,12 @@ export const SocialInboxPanel: React.FC<SocialInboxPanelProps> = ({
                 placeholder={
                   language === 'ar' ? 'اكتب رسالتك الخاصة...' : 'Write a private message...'
                 }
-                className="flex-1 px-3.5 py-2 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#C8102E]"
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-sm text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#C8102E]"
               />
               <button
                 type="submit"
                 disabled={sending || !msgText.trim()}
-                className="px-4 py-2 rounded-xl bg-[#0B1D3A] dark:bg-[#C8102E] hover:opacity-90 text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#0B1D3A] dark:bg-[#C8102E] hover:opacity-90 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{language === 'ar' ? 'إرسال' : 'Send'}</span>

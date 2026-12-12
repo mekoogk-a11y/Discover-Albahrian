@@ -14,10 +14,19 @@
     --font-sans: 'Tajawal', 'Plus Jakarta Sans', sans-serif;
   }
 
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: #FAF8F5;
     color: #0B1D3A;
+    line-height: 1.7;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: background-color 0.25s ease, color 0.25s ease;
@@ -30,7 +39,25 @@
 
   h1, h2, h3, h4, h5, h6, .font-display {
     font-family: var(--font-display);
+    text-wrap: balance;
   }
+
+  /* Prevent iOS Safari auto-zoom while keeping form inputs crisp on mobile */
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 /* Custom modern scrollbar */

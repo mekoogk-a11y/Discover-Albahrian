@@ -253,20 +253,20 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
   };
 
   return (
-    <section id="video-tour" className="py-16 bg-gradient-to-b from-stone-50 via-white to-amber-50/20 text-stone-900 border-b border-stone-200/90">
+    <section id="video-tour" className="py-14 sm:py-16 bg-gradient-to-b from-stone-50 via-white to-amber-50/20 dark:from-[#071327] dark:via-[#0B1D3A] dark:to-[#071327] text-stone-900 dark:text-white border-b border-stone-200/90 dark:border-slate-800 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-100/80 text-[#C8102E] text-xs font-bold uppercase tracking-wider mb-3 border border-red-200 shadow-xs">
-              <Video className="w-3.5 h-3.5 text-[#C8102E]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-100/80 dark:bg-[#C8102E]/20 text-[#C8102E] dark:text-[#FF8A9D] text-xs font-bold tracking-wider mb-3 border border-red-200 dark:border-[#C8102E]/30 shadow-xs">
+              <Video className="w-3.5 h-3.5 text-[#C8102E] dark:text-[#FF8A9D]" />
               <span>ميزة التوليد الوثائقي · تعريف بمدن البحرين</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-black font-display text-stone-950 tracking-tight">
+            <h2 className="text-2xl sm:text-4xl font-black font-display text-stone-950 dark:text-white tracking-tight leading-snug">
               {language === 'ar' ? 'فيديو استكشاف مدن البحرين' : 'Bahrain Cities Video Showcase'}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-stone-600 max-w-2xl font-medium">
+            <p className="mt-2 text-sm sm:text-base text-stone-700 dark:text-slate-300 max-w-2xl font-medium leading-relaxed">
               {language === 'ar'
                 ? 'جولة وثائقية بصرية وسردية تعرف بمدن ومعالم البحرين، بصوت رجالي نقي بدون موسيقى وبأعلى معايير التوليد السينمائي.'
                 : 'A cinematic documentary tour defining Bahrain’s cities with authentic male voice narration and no music.'}
@@ -274,9 +274,9 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
           </div>
 
           {/* Voice Dialect Selector */}
-          <div className="flex items-center gap-2 bg-stone-100 p-1.5 rounded-2xl border border-stone-200 shrink-0 shadow-xs">
-            <span className="text-xs font-bold text-stone-600 px-2 flex items-center gap-1.5">
-              <Radio className="w-3.5 h-3.5 text-[#C8102E]" />
+          <div className="flex flex-wrap items-center gap-2 bg-stone-100 dark:bg-[#0D1E3A] p-1.5 rounded-2xl border border-stone-200 dark:border-slate-700 shrink-0 shadow-xs">
+            <span className="text-xs font-bold text-stone-700 dark:text-slate-300 px-2 flex items-center gap-1.5">
+              <Radio className="w-3.5 h-3.5 text-[#C8102E] dark:text-[#FF8A9D]" />
               <span>نبرة الصوت:</span>
             </span>
             <button
@@ -286,10 +286,10 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
                   voiceNarrator.speak(currentScene.narrationSudanese, 'sudanese');
                 }
               }}
-              className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${
+              className={`min-h-[40px] px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
                 voiceDialect === 'sudanese'
                   ? 'bg-[#C8102E] text-white shadow-sm'
-                  : 'text-stone-600 hover:text-stone-900'
+                  : 'text-stone-700 dark:text-slate-300 hover:text-stone-950 dark:hover:text-white'
               }`}
             >
               🇸🇩 سودانية حماسية
@@ -301,10 +301,10 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
                   voiceNarrator.speak(currentScene.narrationClassical, 'classical');
                 }
               }}
-              className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${
+              className={`min-h-[40px] px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
                 voiceDialect === 'classical'
                   ? 'bg-[#C8102E] text-white shadow-sm'
-                  : 'text-stone-600 hover:text-stone-900'
+                  : 'text-stone-700 dark:text-slate-300 hover:text-stone-950 dark:hover:text-white'
               }`}
             >
               🎙️ فصحى وثائقية
@@ -315,7 +315,7 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
         {/* Video Player Display Container */}
         <div
           ref={containerRef}
-          className="relative rounded-3xl overflow-hidden bg-black shadow-2xl border border-stone-200 aspect-16/10 sm:aspect-16/9 flex flex-col justify-between group ring-1 ring-stone-900/10"
+          className="relative rounded-3xl overflow-hidden bg-black shadow-2xl border border-stone-200 dark:border-slate-700 min-h-[460px] sm:min-h-0 sm:aspect-16/9 flex flex-col justify-between group ring-1 ring-stone-900/10"
         >
           {/* Dynamic Animated Canvas (High-Definition Rendering) */}
           <canvas
@@ -326,12 +326,12 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
           />
 
           {/* Top Bar Video Overlays */}
-          <div className="relative z-20 p-4 sm:p-6 flex items-start justify-between gap-4 pointer-events-auto">
+          <div className="relative z-20 p-3 sm:p-6 flex flex-wrap items-start justify-between gap-3 pointer-events-auto">
             {/* City Badge & Coordinates */}
-            <div className="bg-black/60 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/10 text-white flex items-center gap-3">
+            <div className="bg-black/65 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/15 text-white flex items-center gap-3">
               <span className="text-xl">🇧🇭</span>
               <div>
-                <span className="text-[11px] font-bold text-[#E2334D] uppercase tracking-wider block">
+                <span className="text-xs font-bold text-[#FF8A9D] block">
                   {currentScene.governorateAr}
                 </span>
                 <h3 className="text-base sm:text-lg font-bold font-display leading-tight">
@@ -341,17 +341,18 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
             </div>
 
             {/* Quality Tag & Fullscreen */}
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md border border-white/10 text-[10px] font-mono text-stone-300 font-bold">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-1.5 rounded-lg bg-black/65 backdrop-blur-md border border-white/15 text-xs font-mono text-stone-200 font-bold">
                 4K UHD · 60FPS
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-emerald-950/80 backdrop-blur-md border border-emerald-500/30 text-[10px] font-semibold text-emerald-300">
+              <span className="px-2.5 py-1.5 rounded-lg bg-emerald-950/85 backdrop-blur-md border border-emerald-500/35 text-xs font-semibold text-emerald-200">
                 صوت نقي (بدون موسيقى)
               </span>
               <button
                 onClick={toggleFullscreen}
-                className="p-2 rounded-xl bg-black/60 backdrop-blur-md text-white hover:bg-white/20 transition-colors border border-white/10"
+                className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-black/65 backdrop-blur-md text-white hover:bg-white/20 transition-colors border border-white/15 flex items-center justify-center"
                 title="ملء الشاشة"
+                aria-label="ملء الشاشة"
               >
                 {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
               </button>
@@ -400,7 +401,7 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
                 />
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-stone-400 font-mono">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-300 font-mono">
                 <div className="flex items-center gap-2">
                   <span className="text-white font-bold">{currentScene.cityNameAr}</span>
                   <span>·</span>
@@ -414,18 +415,19 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               
               {/* Playback Controls */}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={prevScene}
-                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+                  className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center justify-center"
                   title="المشهد السابق"
+                  aria-label="المشهد السابق"
                 >
                   <SkipBack className="w-4 h-4 rtl:rotate-180" />
                 </button>
 
                 <button
                   onClick={togglePlay}
-                  className="px-4 py-2 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-md active:scale-95"
+                  className="min-h-[40px] px-4 py-2 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-md active:scale-95"
                 >
                   {isPlaying ? (
                     <>
@@ -442,8 +444,9 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
 
                 <button
                   onClick={nextScene}
-                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+                  className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center justify-center"
                   title="المشهد التالي"
+                  aria-label="المشهد التالي"
                 >
                   <SkipForward className="w-4 h-4 rtl:rotate-180" />
                 </button>
@@ -454,26 +457,28 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
                     setProgress(0);
                     setIsPlaying(true);
                   }}
-                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-stone-300 hover:text-white transition-colors"
+                  className="min-w-[40px] min-h-[40px] p-2 rounded-xl bg-white/10 hover:bg-white/20 text-stone-200 hover:text-white transition-colors flex items-center justify-center"
                   title="إعادة من البداية"
+                  aria-label="إعادة من البداية"
                 >
                   <RotateCcw className="w-4 h-4" />
                 </button>
 
                 <button
                   onClick={() => setIsMuted(!isMuted)}
-                  className={`p-2 rounded-xl transition-colors ${
-                    isMuted ? 'bg-red-500/20 text-red-400' : 'bg-white/10 text-white hover:bg-white/20'
+                  className={`min-w-[40px] min-h-[40px] p-2 rounded-xl transition-colors flex items-center justify-center ${
+                    isMuted ? 'bg-red-500/25 text-red-300' : 'bg-white/10 text-white hover:bg-white/20'
                   }`}
                   title={isMuted ? 'إلغاء كتم الصوت' : 'كتم الصوت'}
+                  aria-label={isMuted ? 'إلغاء كتم الصوت' : 'كتم الصوت'}
                 >
                   {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                 </button>
 
                 <button
                   onClick={() => setShowSubtitles(!showSubtitles)}
-                  className={`px-2.5 py-1 rounded-xl text-xs font-bold border transition-colors ${
-                    showSubtitles ? 'bg-white/20 text-white border-white/30' : 'text-stone-400 border-white/10'
+                  className={`min-w-[40px] min-h-[40px] px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-colors flex items-center justify-center ${
+                    showSubtitles ? 'bg-white/20 text-white border-white/30' : 'text-stone-300 border-white/15'
                   }`}
                   title="الترجمة والنص"
                 >
@@ -482,12 +487,12 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
               </div>
 
               {/* Auxiliary Controls: Export & Explore */}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {/* Export / Record Video */}
                 {!isRecording && !recordedVideoUrl && (
                   <button
                     onClick={handleStartRecording}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-stone-300 hover:text-white bg-white/10 hover:bg-white/15 rounded-xl transition-colors border border-white/10"
+                    className="min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-stone-200 hover:text-white bg-white/10 hover:bg-white/15 rounded-xl transition-colors border border-white/15"
                     title="توليد وحفظ ملف الفيديو"
                   >
                     <Download className="w-3.5 h-3.5" />
@@ -498,7 +503,7 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
                 {isRecording && (
                   <button
                     onClick={handleStopRecording}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-red-600 animate-pulse rounded-xl"
+                    className="min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-red-600 animate-pulse rounded-xl"
                   >
                     <span>جارٍ التسجيل... إيقاف وحفظ</span>
                   </button>
@@ -508,7 +513,7 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
                   <a
                     href={recordedVideoUrl}
                     download={`discover_bahrain_cities_${voiceDialect}.webm`}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors shadow-sm"
+                    className="min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors shadow-sm"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>تحميل الفيديو جاهز (WebM)</span>
@@ -519,7 +524,7 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
                 {onSelectCityByName && currentScene.id !== 'intro' && currentScene.id !== 'outro' && (
                   <button
                     onClick={() => onSelectCityByName(currentScene.cityNameAr)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#E2334D] bg-white/10 hover:bg-white/20 rounded-xl transition-colors border border-[#C8102E]/30"
+                    className="min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#FF8A9D] bg-white/10 hover:bg-white/20 rounded-xl transition-colors border border-[#C8102E]/40"
                   >
                     <Compass className="w-3.5 h-3.5" />
                     <span>استكشف {currentScene.cityNameAr}</span>
@@ -545,22 +550,22 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
                   setProgress(0);
                   if (!isPlaying) setIsPlaying(true);
                 }}
-                className={`flex items-center gap-2.5 p-2 rounded-2xl border transition-all shrink-0 text-right ${
+                className={`min-h-[56px] flex items-center gap-2.5 p-2.5 rounded-2xl border transition-all shrink-0 text-start ${
                   isActive
-                    ? 'bg-white border-[#C8102E] ring-2 ring-[#C8102E]/25 shadow-md'
-                    : 'bg-white/80 border-stone-200 hover:bg-white text-stone-600 shadow-xs'
+                    ? 'bg-white dark:bg-[#10264C] border-[#C8102E] ring-2 ring-[#C8102E]/25 shadow-md'
+                    : 'bg-white/85 dark:bg-[#0D1E3A] border-stone-200 dark:border-slate-700 hover:bg-white dark:hover:bg-[#10264C] text-stone-700 dark:text-slate-200 shadow-xs'
                 }`}
               >
                 <img
                   src={scene.image}
                   alt={`لقطة فيديو استكشاف مدينة ${scene.cityNameAr}`}
-                  className="w-10 h-10 rounded-xl object-cover shrink-0 border border-stone-200"
+                  className="w-11 h-11 rounded-xl object-cover shrink-0 border border-stone-200 dark:border-slate-600"
                   loading="lazy"
                   decoding="async"
                 />
                 <div>
-                  <span className="text-[10px] text-stone-500 block font-mono font-bold">0{idx + 1}</span>
-                  <span className={`text-xs font-bold block ${isActive ? 'text-[#C8102E]' : 'text-stone-800'}`}>
+                  <span className="text-xs text-stone-500 dark:text-slate-400 block font-mono font-bold">0{idx + 1}</span>
+                  <span className={`text-xs font-bold block ${isActive ? 'text-[#C8102E] dark:text-[#FF8A9D]' : 'text-stone-800 dark:text-slate-100'}`}>
                     {scene.cityNameAr}
                   </span>
                 </div>

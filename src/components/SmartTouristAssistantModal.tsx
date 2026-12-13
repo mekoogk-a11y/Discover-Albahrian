@@ -655,7 +655,7 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
                           ? 'bg-[#C8102E] text-white shadow-sm rounded-be-sm'
                           : msg.isError
                           ? 'bg-[#FDF2F4] dark:bg-rose-950/50 border border-[#C8102E]/35 dark:border-rose-800 text-[#8E0B20] dark:text-rose-200 shadow-xs'
-                          : 'bg-white dark:bg-[#10264C] border border-stone-200 dark:border-slate-700 border-s-4 border-s-[#C8102E] text-stone-800 dark:text-slate-100 shadow-xs'
+                          : 'bg-[#FAF7F0] dark:bg-[#10264C] border border-[#C8102E]/30 dark:border-[#C59B27]/35 text-[#0B1D3A] dark:text-[#F5F1E8] shadow-sm'
                       }`}
                     >
                       {msg.role === 'user' ? (
@@ -759,7 +759,7 @@ export const SmartTouristAssistantModal: React.FC<SmartTouristAssistantModalProp
 
               {loading && (
                 <div className="flex justify-start">
-                  <div className="inline-flex items-center gap-3 bg-white dark:bg-[#10264C] border border-stone-200 dark:border-slate-700 border-s-4 border-s-[#C8102E] rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold text-stone-700 dark:text-slate-200 shadow-xs">
+                  <div className="inline-flex items-center gap-3 bg-[#FAF7F0] dark:bg-[#10264C] border border-[#C8102E]/30 dark:border-[#C59B27]/35 rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold text-[#0B1D3A] dark:text-[#F5F1E8] shadow-sm">
                     <span className="inline-flex items-center gap-1" aria-hidden="true">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#C8102E] animate-bounce [animation-delay:-0.2s]" />
                       <span className="w-1.5 h-1.5 rounded-full bg-[#C8102E] animate-bounce [animation-delay:-0.1s]" />

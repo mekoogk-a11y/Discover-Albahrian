@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { Landmark, City, Museum } from '../types';
 import { useLanguage } from '../context/LanguageContext';
-import { MapPin, Layers, Compass, ExternalLink } from 'lucide-react';
+import { Compass } from 'lucide-react';
+import { SectionKicker } from './KhaleejiOrnament';
 
 interface MapViewProps {
   landmarks: Landmark[];
@@ -242,20 +243,22 @@ export const MapView: React.FC<MapViewProps> = ({
   }, [filterType, landmarks, cities, museums, language, t, onSelectLandmark, onSelectCity, onSelectMuseum]);
 
   return (
-    <section id="map" className="py-14 sm:py-16 bg-[#FAF8F5] dark:bg-[#081730] border-b border-stone-200/80 dark:border-slate-800">
+    <section id="map" className="py-16 sm:py-20 bg-[#FAF7F0] dark:bg-[#061124] border-b border-[#E5DEC9] dark:border-[#C59B27]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#FF8A9D] mb-2">
-              <Compass className="w-4 h-4 shrink-0" />
-              <span>{t('map')}</span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-bold font-display text-stone-900 dark:text-white tracking-tight">
+            <SectionKicker
+              label={t('map')}
+              icon={<Compass className="w-4 h-4 shrink-0" />}
+              align="start"
+              className="mb-2.5"
+            />
+            <h2 className="text-2xl sm:text-4xl font-bold font-display text-[#0B1D3A] dark:text-[#F5F1E8] tracking-tight">
               {t('discoverOnMap')}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 leading-relaxed">
+            <p className="mt-2 text-sm sm:text-base text-[#3D4B63] dark:text-[#CBD5E1] leading-relaxed">
               {language === 'ar'
                 ? 'خريطة جغرافية تفاعلية توضح مواقع المدن والمعالم الأثرية والمتاحف في كافة أرجاء مملكة البحرين.'
                 : 'Interactive geographical map identifying archaeological ruins, UNESCO trails, and museums across Bahrain.'}
@@ -263,43 +266,43 @@ export const MapView: React.FC<MapViewProps> = ({
           </div>
 
           {/* Filter Segmented Controls */}
-          <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-white dark:bg-[#0B1D3A] rounded-2xl border border-stone-200/80 dark:border-slate-800 shadow-xs self-start sm:self-auto">
+          <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#F4EFE4] dark:bg-[#0B1C38] rounded-2xl border border-[#E5DEC9] dark:border-[#C59B27]/25 shadow-xs self-start sm:self-auto">
             <button
               onClick={() => setFilterType('all')}
-              className={`px-3.5 py-2 min-h-[38px] text-xs sm:text-sm font-semibold rounded-xl transition-colors ${
+              className={`px-3.5 py-2 min-h-[40px] text-xs sm:text-sm font-bold rounded-xl transition-colors ${
                 filterType === 'all'
                   ? 'bg-[#C8102E] text-white shadow-xs'
-                  : 'text-stone-700 dark:text-slate-200 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-slate-800'
+                  : 'text-[#0B1D3A] dark:text-[#E2E8F0] hover:bg-[#FAF7F0] dark:hover:bg-[#10264C]'
               }`}
             >
               {t('all')}
             </button>
             <button
               onClick={() => setFilterType('landmarks')}
-              className={`px-3.5 py-2 min-h-[38px] text-xs sm:text-sm font-semibold rounded-xl transition-colors ${
+              className={`px-3.5 py-2 min-h-[40px] text-xs sm:text-sm font-bold rounded-xl transition-colors ${
                 filterType === 'landmarks'
                   ? 'bg-[#C8102E] text-white shadow-xs'
-                  : 'text-stone-700 dark:text-slate-200 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-slate-800'
+                  : 'text-[#0B1D3A] dark:text-[#E2E8F0] hover:bg-[#FAF7F0] dark:hover:bg-[#10264C]'
               }`}
             >
               {t('landmarks')}
             </button>
             <button
               onClick={() => setFilterType('cities')}
-              className={`px-3.5 py-2 min-h-[38px] text-xs sm:text-sm font-semibold rounded-xl transition-colors ${
+              className={`px-3.5 py-2 min-h-[40px] text-xs sm:text-sm font-bold rounded-xl transition-colors ${
                 filterType === 'cities'
                   ? 'bg-[#C8102E] text-white shadow-xs'
-                  : 'text-stone-700 dark:text-slate-200 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-slate-800'
+                  : 'text-[#0B1D3A] dark:text-[#E2E8F0] hover:bg-[#FAF7F0] dark:hover:bg-[#10264C]'
               }`}
             >
               {t('cities')}
             </button>
             <button
               onClick={() => setFilterType('museums')}
-              className={`px-3.5 py-2 min-h-[38px] text-xs sm:text-sm font-semibold rounded-xl transition-colors ${
+              className={`px-3.5 py-2 min-h-[40px] text-xs sm:text-sm font-bold rounded-xl transition-colors ${
                 filterType === 'museums'
                   ? 'bg-[#C8102E] text-white shadow-xs'
-                  : 'text-stone-700 dark:text-slate-200 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-slate-800'
+                  : 'text-[#0B1D3A] dark:text-[#E2E8F0] hover:bg-[#FAF7F0] dark:hover:bg-[#10264C]'
               }`}
             >
               {t('museums')}
@@ -308,25 +311,25 @@ export const MapView: React.FC<MapViewProps> = ({
         </div>
 
         {/* Map Container */}
-        <div className="relative rounded-3xl overflow-hidden shadow-xl border border-stone-200 dark:border-slate-700 bg-stone-100 dark:bg-[#0B1D3A] z-10">
+        <div className="relative rounded-3xl overflow-hidden shadow-xl border-2 border-[#C59B27]/35 dark:border-[#C59B27]/30 bg-[#F4EFE4] dark:bg-[#0B1C38] z-10">
           <div
             ref={mapContainerRef}
             className="w-full h-[380px] sm:h-[540px]"
           />
 
           {/* Map Legend Overlay */}
-          <div className="absolute bottom-4 end-4 z-20 bg-white/95 dark:bg-[#0B1D3A]/95 backdrop-blur-md p-3 rounded-2xl border border-stone-200 dark:border-slate-700 shadow-md text-xs space-y-1.5 pointer-events-none">
+          <div className="absolute bottom-4 end-4 z-20 bg-[#FAF7F0]/95 dark:bg-[#0B1C38]/95 backdrop-blur-md px-3.5 py-3 rounded-2xl border border-[#C59B27]/40 shadow-lg text-xs space-y-1.5 pointer-events-none">
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-[#C8102E]" />
-              <span className="font-medium text-stone-800 dark:text-slate-100">{t('landmarks')}</span>
+              <span className="w-3 h-3 rounded-full bg-[#C8102E] ring-2 ring-white/50" />
+              <span className="font-semibold text-[#0B1D3A] dark:text-[#F5F1E8]">{t('landmarks')}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-[#1F2937] dark:bg-slate-400" />
-              <span className="font-medium text-stone-800 dark:text-slate-100">{t('cities')}</span>
+              <span className="w-3 h-3 rounded-full bg-[#0B1D3A] dark:bg-[#E6C567] ring-2 ring-white/50" />
+              <span className="font-semibold text-[#0B1D3A] dark:text-[#F5F1E8]">{t('cities')}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-[#831843]" />
-              <span className="font-medium text-stone-800 dark:text-slate-100">{t('museums')}</span>
+              <span className="w-3 h-3 rounded-full bg-[#831843] ring-2 ring-white/50" />
+              <span className="font-semibold text-[#0B1D3A] dark:text-[#F5F1E8]">{t('museums')}</span>
             </div>
           </div>
         </div>

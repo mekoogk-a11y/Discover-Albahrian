@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Sparkles, BookOpen, ExternalLink, X, Heart, Share2 } from 'lucide-react';
 import { DailyDiscovery } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { BahrainRoyalCrest, SectionKicker } from './KhaleejiOrnament';
 
 interface DailyDiscoverySectionProps {
   discovery: DailyDiscovery;
@@ -27,17 +28,18 @@ export const DailyDiscoverySection: React.FC<DailyDiscoverySectionProps> = ({
   const category = language === 'ar' ? discovery.categoryAr : discovery.categoryEn;
 
   return (
-    <section id="daily-discovery" className="py-12 sm:py-16 bg-white dark:bg-[#071327] border-b border-stone-200/80 dark:border-slate-800">
+    <section id="daily-discovery" className="py-14 sm:py-16 bg-[#FAF7F0] dark:bg-[#061124] border-b border-[#E5DEC9] dark:border-[#C59B27]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Card Container */}
-        <div className="bg-gradient-to-br from-stone-50 via-white to-stone-50 dark:from-[#0B1D3A] dark:via-[#0E2448] dark:to-[#0B1D3A] rounded-3xl p-5 sm:p-8 lg:p-10 border border-stone-200/90 dark:border-slate-800 shadow-sm relative overflow-hidden">
+        {/* Royal Pearl Pavilion Card */}
+        <div className="bg-gradient-to-br from-white via-[#FAF7F0] to-[#F4EFE4] dark:from-[#0B1C38] dark:via-[#0E2448] dark:to-[#08162E] rounded-3xl p-5 sm:p-8 lg:p-10 border border-[#C59B27]/35 shadow-sm relative overflow-hidden khaleeji-card">
+          <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#C8102E] via-[#D4AF37] to-[#C8102E]" aria-hidden="true" />
           
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
             
             {/* Visual Column */}
             <div className="lg:col-span-5 relative">
-              <div className="aspect-4/3 rounded-2xl overflow-hidden shadow-md border border-stone-200/60 dark:border-slate-700/70 relative">
+              <div className="aspect-4/3 rounded-2xl overflow-hidden shadow-lg border border-[#C59B27]/30 relative">
                 <img
                   src={discovery.image}
                   alt={language === 'ar' ? `اكتشاف اليوم في البحرين: ${discovery.titleAr}` : `Daily discovery in Bahrain: ${discovery.titleEn}`}
@@ -46,7 +48,7 @@ export const DailyDiscoverySection: React.FC<DailyDiscoverySectionProps> = ({
                   decoding="async"
                   referrerPolicy="no-referrer"
                 />
-                <div className="absolute top-3 end-3 bg-white/95 dark:bg-slate-950/85 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-[#C8102E] dark:text-[#FF8A9D] shadow-xs">
+                <div className="absolute top-3 end-3 bg-[#061124]/85 backdrop-blur-md px-3 py-1 rounded-lg border border-[#E6C567]/40 text-xs font-bold text-[#E6C567] shadow-xs">
                   {category}
                 </div>
               </div>
@@ -56,15 +58,17 @@ export const DailyDiscoverySection: React.FC<DailyDiscoverySectionProps> = ({
             <div className="lg:col-span-7 space-y-4">
               
               {/* Kicker Header */}
-              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#FF8A9D]">
-                <Sparkles className="w-4 h-4 shrink-0" />
-                <span>🇧🇭 {t('dailyDiscovery')}</span>
-                <span className="text-stone-300 dark:text-slate-600">·</span>
-                <span className="text-stone-600 dark:text-slate-300 font-medium">{discovery.date}</span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <BahrainRoyalCrest size="xs" />
+                <SectionKicker
+                  label={`${t('dailyDiscovery')} · ${discovery.date}`}
+                  icon={<Sparkles className="w-3.5 h-3.5" />}
+                  align="start"
+                />
               </div>
 
               {/* Title */}
-              <h2 className="text-2xl sm:text-3xl font-bold font-display text-stone-900 dark:text-white leading-snug">
+              <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#0B1D3A] dark:text-[#FAF7F0] leading-snug">
                 {title}
               </h2>
 

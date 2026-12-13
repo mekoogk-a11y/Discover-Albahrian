@@ -12,6 +12,7 @@ import {
   Share2,
   ArrowRight
 } from 'lucide-react';
+import { KhaleejiDivider, SectionKicker } from './KhaleejiOrnament';
 
 interface RestaurantsSectionProps {
   restaurants: Restaurant[];
@@ -33,15 +34,15 @@ export const RestaurantsSection: React.FC<RestaurantsSectionProps> = ({
   const { language } = useLanguage();
   const [selectedCuisine, setSelectedCuisine] = useState<string>('all');
 
-  const cuisines: { id: string; labelAr: string; labelEn: string; icon: string }[] = [
-    { id: 'all', labelAr: 'الكل', labelEn: 'All Cuisines', icon: '🍽️' },
-    { id: 'bahraini', labelAr: 'مأكولات بحرينية', labelEn: 'Bahraini', icon: '🇧🇭' },
-    { id: 'arab', labelAr: 'عربية وشرقية', labelEn: 'Arab & Levantine', icon: '🥙' },
-    { id: 'asian', labelAr: 'آسيوية', labelEn: 'Asian', icon: '🥢' },
-    { id: 'luxury', labelAr: 'مطاعم فاخرة', labelEn: 'Fine Dining', icon: '👑' },
-    { id: 'family', labelAr: 'عائلية وشعبية', labelEn: 'Family & Casual', icon: '👨‍👩‍👧‍👦' },
-    { id: 'cafe', labelAr: 'مقاهٍ وكافيهات', labelEn: 'Cafes', icon: '☕' },
-    { id: 'sweets', labelAr: 'حلويات ومعجنات', labelEn: 'Sweets & Bakeries', icon: '🍯' }
+  const cuisines: { id: string; labelAr: string; labelEn: string }[] = [
+    { id: 'all', labelAr: 'الكل', labelEn: 'All Cuisines' },
+    { id: 'bahraini', labelAr: 'مأكولات بحرينية', labelEn: 'Bahraini' },
+    { id: 'arab', labelAr: 'عربية وشرقية', labelEn: 'Arab & Levantine' },
+    { id: 'asian', labelAr: 'آسيوية', labelEn: 'Asian' },
+    { id: 'luxury', labelAr: 'مطاعم فاخرة', labelEn: 'Fine Dining' },
+    { id: 'family', labelAr: 'عائلية وشعبية', labelEn: 'Family & Casual' },
+    { id: 'cafe', labelAr: 'مقاهٍ وكافيهات', labelEn: 'Cafes' },
+    { id: 'sweets', labelAr: 'حلويات ومعجنات', labelEn: 'Sweets & Bakeries' }
   ];
 
   const filteredRestaurants = useMemo(() => {
@@ -50,20 +51,23 @@ export const RestaurantsSection: React.FC<RestaurantsSectionProps> = ({
   }, [restaurants, selectedCuisine]);
 
   return (
-    <section id="restaurants" className="py-14 sm:py-16 bg-[#FAF8F5] dark:bg-[#071327] border-b border-stone-200/80 dark:border-slate-800">
+    <section id="restaurants" className="py-14 sm:py-16 bg-[#F4EFE4]/55 dark:bg-[#08162E] border-b border-[#E5DEC9] dark:border-[#C59B27]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#FF8A9D] mb-2">
-              <UtensilsCrossed className="w-4 h-4 shrink-0" />
-              <span>{language === 'ar' ? 'دليل مطاعم ومقاهي البحرين' : 'Bahrain Dining & Culinary Guide'}</span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-bold font-display text-stone-900 dark:text-white tracking-tight">
+            <SectionKicker
+              label={language === 'ar' ? 'دليل مطاعم ومقاهي البحرين' : 'Bahrain Dining & Culinary Guide'}
+              icon={<UtensilsCrossed className="w-3.5 h-3.5" />}
+              align="start"
+              className="mb-2"
+            />
+            <h2 className="text-2xl sm:text-4xl font-bold font-display text-[#0B1D3A] dark:text-[#FAF7F0] tracking-tight">
               {language === 'ar' ? 'نكهات أصيلة وتجارب طعام عالمية' : 'Authentic Flavors & World-Class Gastronomy'}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+            <KhaleejiDivider align="start" className="my-2.5" />
+            <p className="text-sm sm:text-base text-stone-600 dark:text-slate-300 max-w-2xl leading-relaxed">
               {language === 'ar'
                 ? 'من الإفطار البحريني العريق في سوق المنامة القديم إلى أرقى المطاعم العالمية ذات الإطلالات البحرية في خليج البحرين والعدلية.'
                 : 'From legendary local breakfasts in old alleys to award-winning fine dining restaurants across Bahrain Bay and Adliya.'}
@@ -90,10 +94,9 @@ export const RestaurantsSection: React.FC<RestaurantsSectionProps> = ({
                 className={`flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
                   isActive
                     ? 'bg-[#C8102E] text-white shadow-xs'
-                    : 'bg-white dark:bg-[#0E2448] border border-stone-200 dark:border-slate-700 text-stone-700 dark:text-slate-200 hover:bg-stone-50 dark:hover:bg-slate-800'
+                    : 'bg-white dark:bg-[#0B1C38] border border-[#E5DEC9] dark:border-[#C59B27]/25 text-[#0B1D3A] dark:text-slate-200 hover:bg-[#FAF7F0] dark:hover:bg-[#10264C]'
                 }`}
               >
-                <span>{c.icon}</span>
                 <span>{language === 'ar' ? c.labelAr : c.labelEn}</span>
               </button>
             );
@@ -113,7 +116,7 @@ export const RestaurantsSection: React.FC<RestaurantsSectionProps> = ({
             return (
               <article
                 key={res.id}
-                className="bg-white dark:bg-[#0B1D3A] rounded-3xl overflow-hidden border border-stone-200/90 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col group"
+                className="bg-white dark:bg-[#0B1C38] rounded-3xl overflow-hidden border border-[#E5DEC9] dark:border-[#C59B27]/25 shadow-xs khaleeji-card flex flex-col group"
               >
                 {/* Visual Image */}
                 <div className="relative aspect-16/10 overflow-hidden bg-stone-100 dark:bg-slate-900">
@@ -124,10 +127,10 @@ export const RestaurantsSection: React.FC<RestaurantsSectionProps> = ({
                     loading="lazy"
                     decoding="async"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#061124]/80 via-transparent to-transparent" />
 
                   {/* Cuisine Tag */}
-                  <div className="absolute top-3 end-3 bg-white/95 dark:bg-slate-950/85 backdrop-blur-md px-3 py-1 rounded-full text-stone-900 dark:text-white text-xs font-bold shadow-xs">
+                  <div className="absolute top-3 end-3 bg-[#061124]/85 backdrop-blur-md px-3 py-1 rounded-lg border border-[#E6C567]/40 text-[#E6C567] text-xs font-bold shadow-xs max-w-[60%] truncate">
                     {cuisineLabel}
                   </div>
 

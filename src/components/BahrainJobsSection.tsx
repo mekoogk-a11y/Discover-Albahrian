@@ -15,6 +15,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { firestoreService } from '../services/firestoreService';
 import { JobApplication, JobCategory, JobEmploymentType, JobListing } from '../types';
+import { KhaleejiDivider, SectionKicker } from './KhaleejiOrnament';
 
 interface BahrainJobsSectionProps {
   onOpenAuthModal: () => void;
@@ -187,21 +188,24 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
   return (
     <section
       id="jobs"
-      className="py-16 bg-white dark:bg-[#091730] border-b border-stone-200/80 dark:border-slate-800 transition-colors"
+      className="py-16 sm:py-20 bg-[#F4EFE4] dark:bg-[#08162E] border-b border-[#E5DEC9] dark:border-[#C59B27]/20 transition-colors"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#E6C567] mb-2">
-              <Briefcase className="w-4 h-4" />
-              <span>{language === 'ar' ? 'بوابة وظائف البحرين' : 'Bahrain Careers & Jobs'}</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-bold font-display text-[#0B1D3A] dark:text-white tracking-tight">
+            <SectionKicker
+              label={language === 'ar' ? 'بوابة وظائف البحرين' : 'Bahrain Careers & Jobs'}
+              icon={<Briefcase className="w-4 h-4 shrink-0" />}
+              align="start"
+              className="mb-2.5"
+            />
+            <h2 className="text-3xl sm:text-4xl font-bold font-display text-[#0B1D3A] dark:text-[#F5F1E8] tracking-tight">
               {language === 'ar'
                 ? 'فرص العمل والتوظيف في مملكة البحرين'
                 : 'Verified Job Openings & Talent Across Bahrain'}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 max-w-2xl">
+            <KhaleejiDivider align="start" className="my-3.5" />
+            <p className="text-sm sm:text-base text-[#3D4B63] dark:text-[#CBD5E1] max-w-2xl">
               {language === 'ar'
                 ? 'انشر الوظائف الشاغرة وقدّم طلبك بخصوصية تامة حيث لا يطّلع على بيانات المتقدمين سوى جهة التوظيف المعنية.'
                 : 'Employers post open roles and candidates apply privately—applicant PII stays strictly locked to the hiring employer.'}
@@ -212,9 +216,9 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
             {user && (
               <button
                 onClick={() => setAppsDrawerOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-[#0D1E3A] border border-stone-200 dark:border-slate-700 text-xs font-bold text-[#0B1D3A] dark:text-white"
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF7F0] dark:bg-[#0B1C38] border border-[#E5DEC9] dark:border-[#C59B27]/25 text-xs font-bold text-[#0B1D3A] dark:text-[#F5F1E8]"
               >
-                <Inbox className="w-3.5 h-3.5" />
+                <Inbox className="w-3.5 h-3.5 text-[#C59B27]" />
                 <span>
                   {language === 'ar' ? 'طلبات التوظيف' : 'Applications'} ({myApps.length + employerApps.length})
                 </span>
@@ -222,14 +226,14 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
             )}
             <button
               onClick={() => (user ? setPostOpen(true) : onOpenAuthModal())}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B1D3A] dark:bg-[#C8102E] text-white text-xs sm:text-sm font-bold"
+              className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B1D3A] dark:bg-[#C8102E] border border-[#C59B27]/40 text-white text-xs sm:text-sm font-bold"
             >
               <Plus className="w-4 h-4" />
               <span>{language === 'ar' ? 'انشر وظيفة' : 'Post a Job'}</span>
             </button>
             <button
               onClick={loadJobs}
-              className="p-2.5 rounded-xl bg-stone-100 dark:bg-[#0D1E3A] border border-stone-200 dark:border-slate-700 text-stone-600 dark:text-slate-200"
+              className="min-w-[42px] min-h-[42px] flex items-center justify-center p-2.5 rounded-xl bg-[#FAF7F0] dark:bg-[#0B1C38] border border-[#E5DEC9] dark:border-[#C59B27]/25 text-[#0B1D3A] dark:text-[#E6C567]"
               aria-label="Refresh Jobs"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -239,17 +243,17 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
 
         {/* Applications Drawer */}
         {appsDrawerOpen && user && (
-          <div className="bg-[#FAF8F5] dark:bg-[#0D1E3A] rounded-3xl p-5 border border-stone-200 dark:border-slate-700 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-[#FAF7F0] dark:bg-[#0B1C38] rounded-3xl p-5 border border-[#C59B27]/40 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2.5">
-              <h3 className="font-bold text-sm text-[#0B1D3A] dark:text-white">
+              <h3 className="font-bold text-sm text-[#0B1D3A] dark:text-[#F5F1E8]">
                 {language === 'ar' ? 'طلباتي المقدمة' : 'My Submitted Applications'} ({myApps.length})
               </h3>
               {myApps.length === 0 ? (
-                <p className="text-xs text-stone-500">{language === 'ar' ? 'لم تتقدم لوظيفة بعد.' : 'None yet.'}</p>
+                <p className="text-xs text-[#5A677D]">{language === 'ar' ? 'لم تتقدم لوظيفة بعد.' : 'None yet.'}</p>
               ) : (
                 myApps.map((a) => (
-                  <div key={a.id} className="p-3 rounded-xl bg-white dark:bg-[#091730] border border-stone-200 dark:border-slate-800 text-xs sm:text-sm">
-                    <div className="font-bold text-stone-900 dark:text-white">{a.jobTitle}</div>
+                  <div key={a.id} className="p-3 rounded-xl bg-white dark:bg-[#061124] border border-[#E5DEC9] dark:border-[#C59B27]/20 text-xs sm:text-sm">
+                    <div className="font-bold text-[#0B1D3A] dark:text-[#F5F1E8]">{a.jobTitle}</div>
                     <div className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold mt-0.5 uppercase">
                       {a.status}
                     </div>
@@ -259,16 +263,16 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
             </div>
 
             <div className="space-y-2.5">
-              <h3 className="font-bold text-sm text-[#0B1D3A] dark:text-white">
+              <h3 className="font-bold text-sm text-[#0B1D3A] dark:text-[#F5F1E8]">
                 {language === 'ar' ? 'طلبات المتقدمين لوظائفي' : 'Employer Candidate Inbox'} ({employerApps.length})
               </h3>
               {employerApps.length === 0 ? (
-                <p className="text-xs sm:text-sm text-stone-500 dark:text-slate-400">{language === 'ar' ? 'لا توجد طلبات واردة.' : 'No incoming applications.'}</p>
+                <p className="text-xs sm:text-sm text-[#5A677D] dark:text-[#CBD5E1]">{language === 'ar' ? 'لا توجد طلبات واردة.' : 'No incoming applications.'}</p>
               ) : (
                 employerApps.map((a) => (
-                  <div key={a.id} className="p-3 rounded-xl bg-white dark:bg-[#091730] border border-stone-200 dark:border-slate-800 text-xs sm:text-sm space-y-1.5">
+                  <div key={a.id} className="p-3 rounded-xl bg-white dark:bg-[#061124] border border-[#E5DEC9] dark:border-[#C59B27]/20 text-xs sm:text-sm space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-bold text-stone-900 dark:text-white">{a.applicantName}</span>
+                      <span className="font-bold text-[#0B1D3A] dark:text-[#F5F1E8]">{a.applicantName}</span>
                       <select
                         value={a.status}
                         onChange={async (e) => {
@@ -278,7 +282,7 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                           );
                           await loadJobs();
                         }}
-                        className="px-2.5 py-1 rounded border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-[#0D1E3A] text-xs text-stone-800 dark:text-slate-200"
+                        className="px-2.5 py-1 rounded border border-[#E5DEC9] dark:border-[#C59B27]/25 bg-[#F4EFE4] dark:bg-[#0B1C38] text-xs text-[#0B1D3A] dark:text-[#F5F1E8]"
                       >
                         <option value="submitted">submitted</option>
                         <option value="reviewed">reviewed</option>
@@ -286,10 +290,10 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                         <option value="closed">closed</option>
                       </select>
                     </div>
-                    <div className="text-xs text-stone-500 dark:text-slate-400 break-words">
+                    <div className="text-xs text-[#5A677D] dark:text-slate-400 break-words">
                       {a.jobTitle} · {a.applicantEmail} · {a.applicantPhone}
                     </div>
-                    <p className="text-stone-700 dark:text-slate-300">{a.coverLetter}</p>
+                    <p className="text-[#3D4B63] dark:text-[#CBD5E1]">{a.coverLetter}</p>
                   </div>
                 ))
               )}
@@ -298,9 +302,9 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
         )}
 
         {/* Filter Bar */}
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-[#FAF8F5] dark:bg-[#0D1E3A] p-3.5 rounded-2xl border border-stone-200/80 dark:border-slate-800">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-[#FAF7F0] dark:bg-[#0B1C38] p-3.5 rounded-2xl border border-[#E5DEC9] dark:border-[#C59B27]/25">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-stone-400 absolute top-1/2 -translate-y-1/2 start-3.5" />
+            <Search className="w-4 h-4 text-[#7C889C] absolute top-1/2 -translate-y-1/2 start-3.5" />
             <input
               type="text"
               value={searchQuery}
@@ -310,14 +314,14 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
                   ? 'ابحث بالمسمى الوظيفي، الشركة، أو المدينة...'
                   : 'Search job title, company, or Bahrain city...'
               }
-              className="w-full ps-10 pe-4 py-2 rounded-xl bg-white dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-sm text-stone-900 dark:text-white"
+              className="w-full ps-10 pe-4 py-2 rounded-xl bg-white dark:bg-[#061124] border border-[#E5DEC9] dark:border-[#C59B27]/25 text-base sm:text-sm text-[#0B1D3A] dark:text-[#F5F1E8]"
             />
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value as typeof categoryFilter)}
-              className="px-3 py-2 rounded-xl bg-white dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs font-bold text-stone-800 dark:text-white"
+              className="px-3 py-2 min-h-[40px] rounded-xl bg-white dark:bg-[#061124] border border-[#E5DEC9] dark:border-[#C59B27]/25 text-xs font-bold text-[#0B1D3A] dark:text-[#F5F1E8]"
             >
               <option value="all">{language === 'ar' ? 'كل التخصصات' : 'All Sectors'}</option>
               {(Object.keys(catLabels) as JobCategory[]).map((k) => (
@@ -329,7 +333,7 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
-              className="px-3 py-2 rounded-xl bg-white dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs font-bold text-stone-800 dark:text-white"
+              className="px-3 py-2 min-h-[40px] rounded-xl bg-white dark:bg-[#061124] border border-[#E5DEC9] dark:border-[#C59B27]/25 text-xs font-bold text-[#0B1D3A] dark:text-[#F5F1E8]"
             >
               <option value="all">{language === 'ar' ? 'كل أنواع الدوام' : 'All Types'}</option>
               {(Object.keys(typeLabels) as JobEmploymentType[]).map((k) => (
@@ -343,8 +347,8 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
 
         {/* Jobs Grid */}
         {filtered.length === 0 ? (
-          <div className="bg-[#FAF8F5] dark:bg-[#0D1E3A] rounded-3xl p-10 text-center border border-stone-200 dark:border-slate-800 space-y-3">
-            <p className="text-base font-bold text-stone-800 dark:text-white">
+          <div className="bg-[#FAF7F0] dark:bg-[#0B1C38] rounded-3xl p-10 text-center border border-[#E5DEC9] dark:border-[#C59B27]/25 space-y-3">
+            <p className="text-base font-bold text-[#0B1D3A] dark:text-[#F5F1E8]">
               {language === 'ar' ? 'لا توجد وظائف منشورة حالياً.' : 'No job openings posted yet.'}
             </p>
             <button
@@ -363,37 +367,37 @@ export const BahrainJobsSection: React.FC<BahrainJobsSectionProps> = ({ onOpenAu
               return (
                 <article
                   key={job.id}
-                  className="bg-[#FAF8F5] dark:bg-[#0D1E3A] rounded-3xl p-6 border border-stone-200 dark:border-slate-800 flex flex-col justify-between space-y-4"
+                  className="khaleeji-card bg-white dark:bg-[#0B1C38] rounded-3xl p-6 border border-[#E5DEC9] dark:border-[#C59B27]/25 flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-                      <span className="px-2.5 py-0.5 rounded-lg bg-[#0B1D3A]/10 dark:bg-slate-800 text-[#0B1D3A] dark:text-[#E6C567]">
+                      <span className="text-[#9E7B16] dark:text-[#E6C567] uppercase tracking-wider">
                         {catLabels[job.category][language === 'ar' ? 'ar' : 'en']}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-lg bg-[#FDF2F4] dark:bg-rose-950/50 text-[#C8102E] dark:text-[#FF8A9D]">
+                      <span className="text-[#C8102E] dark:text-[#FF8A9D]">
                         {typeLabels[job.employmentType][language === 'ar' ? 'ar' : 'en']}
                       </span>
                     </div>
 
-                    <h3 className="font-bold text-lg text-[#0B1D3A] dark:text-white">{title}</h3>
-                    <div className="text-xs sm:text-sm font-bold text-stone-700 dark:text-slate-300 flex items-center gap-3 flex-wrap">
+                    <h3 className="font-bold text-lg text-[#0B1D3A] dark:text-[#F5F1E8]">{title}</h3>
+                    <div className="text-xs sm:text-sm font-bold text-[#3D4B63] dark:text-[#CBD5E1] flex items-center gap-3 flex-wrap">
                       <span>{job.companyName}</span>
-                      <span className="flex items-center gap-1 text-stone-500 dark:text-slate-400">
-                        <MapPin className="w-3.5 h-3.5 text-[#C8102E]" />
+                      <span className="flex items-center gap-1 text-[#5A677D] dark:text-slate-400">
+                        <MapPin className="w-3.5 h-3.5 text-[#C8102E] dark:text-[#E6C567]" />
                         {language === 'ar' ? job.cityAr : job.cityEn}
                       </span>
                       {job.salaryRange && (
-                        <span className="text-emerald-700 dark:text-emerald-400">{job.salaryRange}</span>
+                        <span className="text-emerald-700 dark:text-emerald-400 tabular-nums">{job.salaryRange}</span>
                       )}
                     </div>
 
-                    <p className="text-sm text-stone-600 dark:text-slate-300 leading-relaxed line-clamp-3">
+                    <p className="text-sm text-[#3D4B63] dark:text-[#CBD5E1] leading-relaxed line-clamp-3">
                       {desc}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-stone-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
-                    <span className="text-xs text-stone-500 dark:text-slate-400">
+                  <div className="pt-3 border-t border-[#E5DEC9]/80 dark:border-[#C59B27]/20 flex items-center justify-between gap-2">
+                    <span className="text-xs text-[#5A677D] dark:text-slate-400 tabular-nums">
                       {job.applicationsCount} {language === 'ar' ? 'متقدم' : 'applicants'}
                     </span>
 

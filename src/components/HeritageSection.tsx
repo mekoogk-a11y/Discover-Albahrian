@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { HeritageTopic } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { Sparkles, CheckCircle2, ExternalLink } from 'lucide-react';
+import { KhaleejiDivider, SectionKicker } from './KhaleejiOrnament';
 
 interface HeritageSectionProps {
   heritage: HeritageTopic[];
@@ -14,19 +15,21 @@ export const HeritageSection: React.FC<HeritageSectionProps> = ({ heritage }) =>
   const activeTopic = heritage.find((h) => h.id === selectedTopicId) || heritage[0];
 
   return (
-    <section id="heritage" className="py-14 sm:py-16 bg-[#FAF8F5] dark:bg-[#081730] border-b border-stone-200/80 dark:border-slate-800">
+    <section id="heritage" className="py-14 sm:py-16 bg-[#FAF7F0] dark:bg-[#061124] border-b border-[#E5DEC9] dark:border-[#C59B27]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#FF8A9D] mb-2">
-            <span aria-hidden="true">🏺</span>
-            <span>{t('heritage')}</span>
-          </div>
-          <h2 className="text-2xl sm:text-4xl font-bold font-display text-stone-900 dark:text-white tracking-tight">
+          <SectionKicker
+            label={t('heritage')}
+            icon={<Sparkles className="w-3.5 h-3.5" />}
+            className="mb-2.5"
+          />
+          <h2 className="text-2xl sm:text-4xl font-bold font-display text-[#0B1D3A] dark:text-[#FAF7F0] tracking-tight">
             {language === 'ar' ? 'تراث البحرين الأصيل' : 'Authentic Bahraini Heritage'}
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 leading-relaxed">
+          <KhaleejiDivider className="my-3" />
+          <p className="text-sm sm:text-base text-stone-600 dark:text-slate-300 leading-relaxed">
             {language === 'ar'
               ? 'رحلة استكشافية في عادات الغوص، فنون العمارة المرجانية، الحرف اليدوية، وتقاليد الضيافة والمجالس.'
               : 'Immersion in pearling lore, coral stone architecture, living crafts, and hospitable majalis.'}
@@ -46,7 +49,7 @@ export const HeritageSection: React.FC<HeritageSectionProps> = ({ heritage }) =>
                 className={`px-5 py-2.5 min-h-[42px] rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 ${
                   isSelected
                     ? 'bg-[#C8102E] text-white shadow-md'
-                    : 'bg-white dark:bg-[#0E2448] text-stone-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 border border-stone-200/80 dark:border-slate-700'
+                    : 'bg-white dark:bg-[#0B1C38] text-[#0B1D3A] dark:text-slate-200 hover:bg-[#F4EFE4] dark:hover:bg-[#10264C] border border-[#E5DEC9] dark:border-[#C59B27]/25'
                 }`}
               >
                 {title}
@@ -57,7 +60,8 @@ export const HeritageSection: React.FC<HeritageSectionProps> = ({ heritage }) =>
 
         {/* Selected Topic Detailed Panel */}
         {activeTopic && (
-          <div className="bg-white dark:bg-[#0B1D3A] rounded-3xl p-5 sm:p-10 border border-stone-200/80 dark:border-slate-800 shadow-md">
+          <div className="bg-white dark:bg-[#0B1C38] rounded-3xl p-5 sm:p-10 border border-[#C59B27]/35 shadow-md relative overflow-hidden">
+            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#C8102E] via-[#D4AF37] to-[#C8102E]" aria-hidden="true" />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
               
               {/* Visual Box */}

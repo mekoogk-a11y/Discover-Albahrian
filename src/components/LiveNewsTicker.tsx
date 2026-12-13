@@ -17,6 +17,7 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { firestoreService } from '../services/firestoreService';
 import { AdCampaign, LiveNewsCategory, NewsItem } from '../types';
+import { TargetCommentsPanel } from './TargetCommentsPanel';
 
 export interface TickerDisplayItem {
   id: string;
@@ -207,17 +208,17 @@ export const LiveNewsTicker: React.FC<LiveNewsTickerProps> = ({
     <>
       <section
         aria-label={language === 'ar' ? 'شريط الأخبار والإعلانات المباشر' : 'Live News and Advertising Ticker'}
-        className="bg-stone-950 text-white border-b border-stone-800"
+        className="bg-[#061124] text-[#FAF7F0] border-b border-[#C59B27]/25"
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5">
           {/* Controls Row */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 mb-1.5 border-b border-stone-800/80">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 mb-1.5 border-b border-[#C59B27]/15">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-amber-400 shrink-0 whitespace-nowrap">
-                <Radio className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[#E6C567] shrink-0 whitespace-nowrap">
+                <Radio className="w-3.5 h-3.5 text-[#C8102E]" />
                 <span>{language === 'ar' ? 'اكتشف البحرين لايف' : 'Discover Bahrain Live'}</span>
               </span>
-              <span className="text-stone-600 shrink-0" aria-hidden="true">·</span>
+              <span className="text-[#C59B27]/40 shrink-0" aria-hidden="true">·</span>
               <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
                 {categoryChips.map((chip) => (
                   <button
@@ -225,8 +226,8 @@ export const LiveNewsTicker: React.FC<LiveNewsTickerProps> = ({
                     onClick={() => setSelectedCategory(chip.id)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[32px] ${
                       selectedCategory === chip.id
-                        ? 'bg-[#C8102E] text-white'
-                        : 'text-stone-300 hover:text-white hover:bg-stone-800'
+                        ? 'bg-[#C8102E] text-white shadow-xs'
+                        : 'text-slate-300 hover:text-white hover:bg-[#10264C]'
                     }`}
                   >
                     {language === 'ar' ? chip.labelAr : chip.labelEn}
@@ -344,7 +345,7 @@ export const LiveNewsTicker: React.FC<LiveNewsTickerProps> = ({
           onClick={() => setSelectedItem(null)}
         >
           <div
-            className="bg-white dark:bg-[#0E2448] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-4 text-stone-900 dark:text-slate-100"
+            className="bg-white dark:bg-[#0E2448] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 dark:border-slate-700 space-y-4 text-stone-900 dark:text-slate-100 max-h-[90dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -415,6 +416,13 @@ export const LiveNewsTicker: React.FC<LiveNewsTickerProps> = ({
                 </button>
               )}
             </div>
+
+            {!selectedItem.id.startsWith('portal-') && (
+              <TargetCommentsPanel
+                targetType={selectedItem.kind}
+                targetId={selectedItem.id}
+              />
+            )}
           </div>
         </div>
       )}

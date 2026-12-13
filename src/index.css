@@ -4,13 +4,18 @@
 @layer base {
   :root {
     --color-royal-navy: #0B1D3A;
+    --color-royal-navy-deep: #061124;
     --color-royal-navy-light: #122B54;
-    --color-ivory: #FAF8F5;
+    --color-ivory: #FAF7F0;
+    --color-ivory-warm: #F4EFE4;
+    --color-limestone: #E5DEC9;
     --color-bahrain-red: #C8102E;
-    --color-bahrain-red-hover: #A50D25;
+    --color-bahrain-red-hover: #A30D24;
     --color-bahrain-red-light: #FDF2F4;
-    --color-premium-gold: #C9A227;
+    --color-premium-gold: #C59B27;
+    --color-pearl-gold-bright: #E6C567;
     --font-display: 'Alexandria', sans-serif;
+    --font-royal-serif: 'Amiri', Georgia, serif;
     --font-sans: 'Tajawal', 'Plus Jakarta Sans', sans-serif;
   }
 
@@ -22,7 +27,7 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #FAF8F5;
+    background-color: #FAF7F0;
     color: #0B1D3A;
     line-height: 1.7;
     text-rendering: optimizeLegibility;
@@ -33,13 +38,17 @@
   }
 
   .dark body {
-    background-color: #071327;
-    color: #F4F1EA;
+    background-color: #061124;
+    color: #F5F1E8;
   }
 
   h1, h2, h3, h4, h5, h6, .font-display {
     font-family: var(--font-display);
     text-wrap: balance;
+  }
+
+  .font-royal-serif {
+    font-family: var(--font-royal-serif);
   }
 
   /* Prevent iOS Safari auto-zoom while keeping form inputs crisp on mobile */
@@ -52,6 +61,36 @@
   }
 }
 
+/* Subtle Architectural Khaleeji Mashrabiya Lattice (Low-Contrast Museum Texture) */
+.khaleeji-lattice-bg {
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(197, 155, 39, 0.065) 1px, transparent 1px),
+    linear-gradient(45deg, rgba(197, 155, 39, 0.032) 25%, transparent 25%, transparent 75%, rgba(197, 155, 39, 0.032) 75%),
+    linear-gradient(-45deg, rgba(197, 155, 39, 0.032) 25%, transparent 25%, transparent 75%, rgba(197, 155, 39, 0.032) 75%);
+  background-size: 36px 36px;
+  background-position: 0 0, 0 0, 18px 18px;
+}
+
+.dark .khaleeji-lattice-bg {
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(230, 197, 103, 0.075) 1px, transparent 1px),
+    linear-gradient(45deg, rgba(230, 197, 103, 0.035) 25%, transparent 25%, transparent 75%, rgba(230, 197, 103, 0.035) 75%),
+    linear-gradient(-45deg, rgba(230, 197, 103, 0.035) 25%, transparent 25%, transparent 75%, rgba(230, 197, 103, 0.035) 75%);
+  background-size: 36px 36px;
+  background-position: 0 0, 0 0, 18px 18px;
+}
+
+/* Royal Pearl-Gold Hairline Border Elevation */
+.khaleeji-card {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+.khaleeji-card:hover {
+  box-shadow: 0 20px 40px -16px rgba(11, 29, 58, 0.14), 0 0 0 1px rgba(197, 155, 39, 0.35);
+}
+.dark .khaleeji-card:hover {
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(230, 197, 103, 0.35);
+}
+
 .scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -60,26 +99,26 @@
   display: none;
 }
 
-/* Custom modern scrollbar */
+/* Custom luxury scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F3EFEA;
+  background: #F4EFE4;
 }
 .dark ::-webkit-scrollbar-track {
-  background: #0B1D3A;
+  background: #061124;
 }
 ::-webkit-scrollbar-thumb {
   background: #C9BFA9;
   border-radius: 9999px;
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: #25406B;
+  background: #233C66;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #C8102E;
+  background: #C59B27;
 }
 
 /* Leaflet Map Custom Styling */
@@ -87,8 +126,8 @@
   padding: 0 !important;
   overflow: hidden;
   border-radius: 1rem !important;
-  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.12), 0 8px 10px -6px rgb(0 0 0 / 0.1) !important;
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.14), 0 8px 10px -6px rgb(0 0 0 / 0.1) !important;
+  border: 1px solid rgba(197, 155, 39, 0.28) !important;
 }
 
 .leaflet-popup-content {
@@ -100,14 +139,14 @@
   font-family: inherit !important;
 }
 
-/* Clean animations */
+/* Clean settling animations */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes bahrainAiFloat {
@@ -139,4 +178,3 @@
     animation: bahrainAiHalo 3.2s ease-in-out infinite;
   }
 }
-

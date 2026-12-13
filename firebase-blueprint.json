@@ -88,7 +88,7 @@
         "recipientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "actorName": { "type": "string", "minLength": 1, "maxLength": 80 },
-        "type": { "type": "string", "enum": ["like", "comment", "follow", "message", "system", "application", "inquiry"] },
+        "type": { "type": "string", "enum": ["like", "comment", "reply", "follow", "message", "live_chat", "admin_reply", "system", "application", "inquiry"] },
         "titleAr": { "type": "string", "minLength": 2, "maxLength": 180 },
         "titleEn": { "type": "string", "minLength": 2, "maxLength": 180 },
         "targetSection": { "type": "string", "maxLength": 80 },
@@ -132,18 +132,38 @@
     },
     "PostComment": {
       "title": "PostComment",
-      "description": "Comment on a community post",
+      "description": "Comment or nested reply on a community post",
       "type": "object",
       "properties": {
         "postId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
         "authorPhotoURL": { "type": "string", "maxLength": 500 },
+        "parentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "replyToName": { "type": "string", "maxLength": 60 },
         "content": { "type": "string", "minLength": 1, "maxLength": 800 },
         "status": { "type": "string", "enum": ["published", "removed"] },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["postId", "authorId", "authorName", "content", "status", "createdAt"]
+    },
+    "EngagementComment": {
+      "title": "EngagementComment",
+      "description": "Comment or nested reply on published news items or approved ad campaigns",
+      "type": "object",
+      "properties": {
+        "targetType": { "type": "string", "enum": ["news", "ad"] },
+        "targetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorPhotoURL": { "type": "string", "maxLength": 500 },
+        "parentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "replyToName": { "type": "string", "maxLength": 60 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "status": { "type": "string", "enum": ["published", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "targetId", "authorId", "authorName", "content", "status", "createdAt"]
     },
     "CommunityStory": {
       "title": "CommunityStory",
@@ -234,7 +254,7 @@
       "type": "object",
       "properties": {
         "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "targetType": { "type": "string", "enum": ["post", "comment", "user", "listing", "story", "group"] },
+        "targetType": { "type": "string", "enum": ["post", "comment", "user", "listing", "story", "group", "news_comment", "ad_comment", "live_chat", "inbound_mail"] },
         "targetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "targetAuthorId": { "type": "string", "maxLength": 128 },
         "reason": { "type": "string", "enum": ["spam", "privacy_doxxing", "harassment", "misinformation", "other"] },
@@ -560,6 +580,9 @@
         "enableJobs": { "type": "boolean" },
         "enableProperties": { "type": "boolean" },
         "enableSocial": { "type": "boolean" },
+        "enableLiveChat": { "type": "boolean" },
+        "enableAdminEmailAlerts": { "type": "boolean" },
+        "enableAdminWhatsappAlerts": { "type": "boolean" },
         "updatedBy": { "type": "string", "maxLength": 128 },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -578,6 +601,90 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["dateId", "pageViews", "tickerClicks", "aiQueries", "communityActions", "updatedAt"]
+    },
+    "InboundMailMessage": {
+      "title": "InboundMailMessage",
+      "description": "Receive-only email message sent to info@discoverbahren.com with internal admin reply & read tracking",
+      "type": "object",
+      "properties": {
+        "toAddress": { "type": "string", "enum": ["info@discoverbahren.com"], "maxLength": 40 },
+        "direction": { "type": "string", "enum": ["inbound_only"], "maxLength": 20 },
+        "ticketRef": { "type": "string", "maxLength": 40, "pattern": "^BH-INB-[0-9]{8}-[A-Z0-9]{4,8}$" },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 100 },
+        "senderEmail": { "type": "string", "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 3000 },
+        "channel": { "type": "string", "enum": ["social", "contact", "community_hub", "email_gateway"], "maxLength": 30 },
+        "category": { "type": "string", "enum": ["social_community", "tourism", "business", "media_press", "support", "general"], "maxLength": 30 },
+        "priority": { "type": "string", "enum": ["high", "normal", "low"], "maxLength": 16 },
+        "priorityScore": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "spamScore": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "language": { "type": "string", "enum": ["ar", "en"], "maxLength": 4 },
+        "dedupHash": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["received", "triaged", "archived", "quarantined"], "maxLength": 20 },
+        "readStatus": { "type": "string", "enum": ["new", "read", "replied"], "maxLength": 16 },
+        "repliesCount": { "type": "integer", "minimum": 0 },
+        "lastReplyPreview": { "type": "string", "maxLength": 300 },
+        "lastRepliedAt": { "type": "string", "format": "date-time" },
+        "emailAlertStatus": { "type": "string", "enum": ["sent", "not_configured", "skipped", "failed"], "maxLength": 30 },
+        "whatsappAlertStatus": { "type": "string", "enum": ["sent", "not_configured", "skipped", "failed"], "maxLength": 30 },
+        "adminNotes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "toAddress", "direction", "ticketRef", "senderUid", "senderName", "senderEmail",
+        "subject", "body", "channel", "category", "priority", "priorityScore", "spamScore",
+        "language", "dedupHash", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "InboundMailReply": {
+      "title": "InboundMailReply",
+      "description": "Internal threaded reply attached to an inbound mailbox ticket",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "senderRole": { "type": "string", "enum": ["admin", "visitor"] },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "senderUid", "senderName", "senderRole", "body", "createdAt"]
+    },
+    "LiveChatSession": {
+      "title": "LiveChatSession",
+      "description": "Real-time bidirectional live chat session between visitor/member and platform admin",
+      "type": "object",
+      "properties": {
+        "visitorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visitorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "visitorEmail": { "type": "string", "maxLength": 160 },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["open", "active", "closed"] },
+        "unreadByAdmin": { "type": "integer", "minimum": 0 },
+        "unreadByUser": { "type": "integer", "minimum": 0 },
+        "lastMessage": { "type": "string", "maxLength": 500 },
+        "lastSenderRole": { "type": "string", "enum": ["user", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["visitorUid", "visitorName", "topic", "status", "unreadByAdmin", "unreadByUser", "lastMessage", "lastSenderRole", "createdAt", "updatedAt"]
+    },
+    "LiveChatMessage": {
+      "title": "LiveChatMessage",
+      "description": "Message inside a live chat session",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "senderRole": { "type": "string", "enum": ["user", "admin"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "senderUid", "senderName", "senderRole", "text", "createdAt"]
     }
   },
   "firestore": {
@@ -657,9 +764,17 @@
       "schema": { "$ref": "#/entities/NewsItem" },
       "description": "Admin-verified news, tourism updates, offers, and events"
     },
+    "/news_items/{newsId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/EngagementComment" },
+      "description": "Comments and nested replies on published news articles"
+    },
     "/ad_campaigns/{adId}": {
       "schema": { "$ref": "#/entities/AdCampaign" },
       "description": "Public commercial ad campaigns"
+    },
+    "/ad_campaigns/{adId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/EngagementComment" },
+      "description": "Comments and nested replies on approved ad campaigns"
     },
     "/ad_campaigns/{adId}/private/{docId}": {
       "schema": { "$ref": "#/entities/AdCampaignPrivateContact" },
@@ -712,6 +827,22 @@
     "/analytics_daily/{dateId}": {
       "schema": { "$ref": "#/entities/AnalyticsDaily" },
       "description": "Daily aggregate platform analytics"
+    },
+    "/inbound_mailbox/{messageId}": {
+      "schema": { "$ref": "#/entities/InboundMailMessage" },
+      "description": "Receive-only messages addressed to info@discoverbahren.com with sender/admin isolation"
+    },
+    "/inbound_mailbox/{messageId}/replies/{replyId}": {
+      "schema": { "$ref": "#/entities/InboundMailReply" },
+      "description": "Internal admin & sender replies attached to inbound mailbox messages"
+    },
+    "/live_chats/{sessionId}": {
+      "schema": { "$ref": "#/entities/LiveChatSession" },
+      "description": "Real-time bidirectional visitor/member live chat sessions"
+    },
+    "/live_chats/{sessionId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/LiveChatMessage" },
+      "description": "Real-time messages inside a live chat session"
     }
   }
 }

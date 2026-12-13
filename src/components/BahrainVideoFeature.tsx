@@ -20,6 +20,7 @@ import {
 import { BAHRAIN_VIDEO_SCENES, VideoScene } from '../services/videoNarrations';
 import { voiceNarrator, VoiceDialect } from '../services/voiceNarrator';
 import { useLanguage } from '../context/LanguageContext';
+import { BahrainRoyalCrest, SectionKicker } from './KhaleejiOrnament';
 
 interface BahrainVideoFeatureProps {
   onSelectCityByName?: (cityName: string) => void;
@@ -253,17 +254,19 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
   };
 
   return (
-    <section id="video-tour" className="py-14 sm:py-16 bg-gradient-to-b from-stone-50 via-white to-amber-50/20 dark:from-[#071327] dark:via-[#0B1D3A] dark:to-[#071327] text-stone-900 dark:text-white border-b border-stone-200/90 dark:border-slate-800 transition-colors">
+    <section id="video-tour" className="py-14 sm:py-16 bg-gradient-to-b from-[#F4EFE4]/70 via-[#FAF7F0] to-[#F4EFE4]/50 dark:from-[#061124] dark:via-[#0B1C38] dark:to-[#061124] text-[#0B1D3A] dark:text-[#FAF7F0] border-b border-[#E5DEC9] dark:border-[#C59B27]/20 transition-colors khaleeji-lattice-bg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-100/80 dark:bg-[#C8102E]/20 text-[#C8102E] dark:text-[#FF8A9D] text-xs font-bold tracking-wider mb-3 border border-red-200 dark:border-[#C8102E]/30 shadow-xs">
-              <Video className="w-3.5 h-3.5 text-[#C8102E] dark:text-[#FF8A9D]" />
-              <span>ميزة التوليد الوثائقي · تعريف بمدن البحرين</span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-black font-display text-stone-950 dark:text-white tracking-tight leading-snug">
+            <SectionKicker
+              label={language === 'ar' ? 'ميزة التوليد الوثائقي · تعريف بمدن البحرين' : 'Documentary Showcase · Cities of Bahrain'}
+              icon={<Video className="w-3.5 h-3.5" />}
+              align="start"
+              className="mb-2.5"
+            />
+            <h2 className="text-2xl sm:text-4xl font-black font-display text-[#0B1D3A] dark:text-[#FAF7F0] tracking-tight leading-snug">
               {language === 'ar' ? 'فيديو استكشاف مدن البحرين' : 'Bahrain Cities Video Showcase'}
             </h2>
             <p className="mt-2 text-sm sm:text-base text-stone-700 dark:text-slate-300 max-w-2xl font-medium leading-relaxed">
@@ -327,11 +330,11 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
 
           {/* Top Bar Video Overlays */}
           <div className="relative z-20 p-3 sm:p-6 flex flex-wrap items-start justify-between gap-3 pointer-events-auto">
-            {/* City Badge & Coordinates */}
-            <div className="bg-black/65 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white/15 text-white flex items-center gap-3">
-              <span className="text-xl">🇧🇭</span>
+            {/* City Crest & Coordinates */}
+            <div className="bg-[#061124]/80 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-[#E6C567]/35 text-white flex items-center gap-3">
+              <BahrainRoyalCrest size="sm" />
               <div>
-                <span className="text-xs font-bold text-[#FF8A9D] block">
+                <span className="text-xs font-bold text-[#E6C567] block">
                   {currentScene.governorateAr}
                 </span>
                 <h3 className="text-base sm:text-lg font-bold font-display leading-tight">
@@ -381,8 +384,8 @@ export const BahrainVideoFeature: React.FC<BahrainVideoFeatureProps> = ({ onSele
                 <p className="text-base sm:text-xl font-medium text-white leading-relaxed font-sans drop-shadow-sm">
                   «{activeNarration}»
                 </p>
-                <div className="mt-1 flex items-center justify-center gap-2 text-xs text-stone-400">
-                  <span className="w-2 h-2 rounded-full bg-[#C8102E] animate-pulse" />
+                <div className="mt-1 flex items-center justify-center gap-2 text-xs text-[#E6C567]">
+                  <span className="w-1.5 h-1.5 rotate-45 bg-[#C8102E] ring-1 ring-[#E6C567]" aria-hidden="true" />
                   <span>
                     {voiceDialect === 'sudanese'
                       ? 'صوت إعلاني حماسي بالعامية السودانية'

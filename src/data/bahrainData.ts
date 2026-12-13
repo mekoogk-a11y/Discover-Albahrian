@@ -20,6 +20,12 @@ import riffaSceneImg from '../assets/images/video_riffa_fort_1790348564897.jpg';
 import sitraSceneImg from '../assets/images/video_sitra_coast_1790348575436.jpg';
 import aaliSceneImg from '../assets/images/video_aali_mounds_1790348586307.jpg';
 import zallaqSceneImg from '../assets/images/video_zallaq_beach_1790348598192.jpg';
+import luxuryResortBayImg from '../assets/images/bahrain_luxury_resort_bay_1797073247431.jpg';
+import fineDiningMajlisImg from '../assets/images/bahrain_fine_dining_majlis_1797073248254.jpg';
+import naturalPearlImg from '../assets/images/bahrain_natural_pearl_heritage_1797073248572.jpg';
+import fintechBayNightImg from '../assets/images/bahrain_fintech_bay_night_1797073248864.jpg';
+import grandMosqueArchesImg from '../assets/images/bahrain_grand_mosque_arches_1797073249331.jpg';
+import sakhirDesertImg from '../assets/images/bahrain_desert_circuit_sakhir_1797073249740.jpg';
 
 export const CITIES_DATA: City[] = [
   {
@@ -294,8 +300,8 @@ export const LANDMARKS_DATA: Landmark[] = [
     cityId: 'zallaq',
     cityNameAr: 'الصخير / الزلاق',
     cityNameEn: 'Sakhir / Zallaq',
-    image: heroSkyline,
-    gallery: [heroSkyline],
+    image: sakhirDesertImg,
+    gallery: [sakhirDesertImg, zallaqSceneImg],
     overviewAr: 'شجرة غاف قديمة (Prosopis cineraria) وحيدة وارفة الظلال تقف شامخة في قلب صحراء الصخير منذ ما يزيد على 400 عام دون مصدر مياه سطحي ظاهر.',
     overviewEn: 'A solitary 400-year-old Prosopis cineraria tree thriving in the arid heart of the Sakhir desert without any visible surface water source.',
     storyAr: 'نسجت حولها أساطير شعبية عن جنات عدن الدلمونية ومياه الخلود العميقة، وأظهرت الدراسات النباتية قدرة جذورها المدهشة على النفاذ لعمق 50 متراً تحت سطح الأرض.',
@@ -323,8 +329,8 @@ export const LANDMARKS_DATA: Landmark[] = [
     cityId: 'manama',
     cityNameAr: 'الجفير / المنامة',
     cityNameEn: 'Juffair / Manama',
-    image: museumImg,
-    gallery: [museumImg],
+    image: grandMosqueArchesImg,
+    gallery: [grandMosqueArchesImg, museumImg],
     overviewAr: 'أحد أكبر المساجد في العالم وأبرز المعالم الإسلامية في المملكة، يتسع لأكثر من 7,000 مصلٍ وتتوسطه قبة ضخمة مصنوعة بالكامل من الألياف الزجاجية النقية.',
     overviewEn: 'One of the largest mosques in the world and an architectural masterpiece accommodating over 7,000 worshippers under a massive fiberglass dome.',
     storyAr: 'بني بتكليف من المغفور له بإذن الله الشيخ عيسى بن سلمان آل خليفة في عام 1987 وسمي تيمناً بالقائد أحمد الفاتح محرر البحرين.',
@@ -352,8 +358,8 @@ export const LANDMARKS_DATA: Landmark[] = [
     cityId: 'manama',
     cityNameAr: 'الخميس / طاشان',
     cityNameEn: 'Khamis / Tashan',
-    image: qalatImg,
-    gallery: [qalatImg],
+    image: grandMosqueArchesImg,
+    gallery: [grandMosqueArchesImg, qalatImg],
     overviewAr: 'أقدم مبنى إسلامي باقٍ في البحرين والمنطقة الشرقية للجزيرة العربية، وتتميز عمارته بمنارتيه التوأمتين التين بنيتا في القرن الخامس عشر الميلادي.',
     overviewEn: 'The oldest surviving Islamic monument in Bahrain and Eastern Arabia, universally recognized for its iconic twin minarets erected in the 15th century.',
     storyAr: 'تأسس المسجد في عهد الخليفة الأموي عمر بن عبد العزيز، وظل عبر التاريخ مركزاً دينياً وتعليمياً ومقصداً لأسواق الخميس الشعبية الشهيرة.',
@@ -462,8 +468,8 @@ export const MUSEUMS_DATA: Museum[] = [
     cityId: 'manama',
     cityNameAr: 'المنامة',
     cityNameEn: 'Manama',
-    image: babImg,
-    gallery: [babImg],
+    image: grandMosqueArchesImg,
+    gallery: [grandMosqueArchesImg, babImg],
     descriptionAr: 'مؤسسة إسلامية ومتحف تخصصي فريد يعرض مجموعات نادرة ونفيسة من المصاحف الشريفة والمخطوطات القرآنية المكتوبة على الرق والعظام والحرير من القرن الأول الهجري.',
     descriptionEn: 'A celebrated Islamic institute and specialized museum preserving rare Quranic manuscripts, illuminated codices, and parchments from the 1st Hijri century.',
     hoursAr: 'السبت إلى الأربعاء: 09:00 صباحاً – 12:00 ظهراً / 04:00 عصراً – 06:00 مساءً',
@@ -540,7 +546,7 @@ export const TIMELINE_DATA: TimelineEvent[] = [
     titleEn: 'Tylos: Capital of Natural Pearls',
     descriptionAr: 'أطلق القبطان نيارخوس، قائد أسطول الإسكندر الأكبر، اسم "تايلوس" على جزيرة البحرين أثناء استكشافه مياه الخليج. شهدت هذه الحقبة امتزاج الثقافة العربية المحلية بالفنون الإغريقية وازدهار تجارة اللؤلؤ الطبيعي والأقمشة القطنية.',
     descriptionEn: 'Named Tylos by Admiral Nearchus under Alexander the Great. Local Arabian customs blended with Hellenistic aesthetics as international pearl commerce flourished across the Mediterranean.',
-    image: heroSkyline,
+    image: naturalPearlImg,
     source: {
       nameAr: 'هيئة البحرين للثقافة والآثار',
       nameEn: 'Bahrain Authority for Culture and Antiquities',
@@ -561,7 +567,7 @@ export const TIMELINE_DATA: TimelineEvent[] = [
     titleEn: 'Peaceful Embrace of Islam & Foundation of Khamis Mosque',
     descriptionAr: 'أرسل الرسول محمد ﷺ الصحابي العلاء بن الحضرمي بكتاب دعوة إلى حاكم البحرين المنذر بن ساوى التميمي، فأسلم وأهل البحرين طوعاً دون قتال. شُيد بعدها مسجد الخميس ليكون منارة دينية وفقهية للمنطقة الشرقية للجزيرة.',
     descriptionEn: 'Prophet Muhammad ﷺ dispatched Al-Ala’a Al-Hadrami with a letter to Munzir ibn Sawa, ruler of Bahrain, who voluntarily embraced Islam along with the people. Khamis Mosque arose as a beacon of scholarship.',
-    image: qalatImg,
+    image: grandMosqueArchesImg,
     source: {
       nameAr: 'تاريخ الطبري & هيئة الثقافة',
       nameEn: 'Tarikh al-Tabari & BACA',
@@ -625,7 +631,7 @@ export const HERITAGE_DATA: HeritageTopic[] = [
     summaryEn: 'Pearl diving served as Bahrain’s economic and cultural lifeblood, powered by massive fleets, seasoned mariners, and pristine seabed oyster beds (Hayrat).',
     fullContentAr: 'كان موسم "الغوص الكبير" يبدأ من شهر يونيو حتى أواخر سبتمبر. ينطلق الغواصون في سفن البانوش والسنبوك تحت قيادة "النوخذة"، حيث ينزل "الغواص" إلى قاع البحر بحبل ووزن حجري (الحصاة) ومشبك للأنف (الفطام) لجمع المحار في سلة (الديين)، بينما يسحبه "السيب" بحذر إلى السطح. وفي المساء، كان يتردد صدى نغمات "الفجري" التي تروي أشواق البحارة وصبرهم.',
     fullContentEn: 'During the Great Diving season, flotillas set sail under master captains (Nawakhidha). Divers descended holding stone weights and clip-nostril fitams, gathering oysters into woven dayeen baskets while hauled back by seabond pullers (Seeb). Nightly communal Nahma and Fjiri seafaring chants lifted spirits across open waters.',
-    image: pearlingImg,
+    image: naturalPearlImg,
     elements: [
       { titleAr: 'النوخذة', titleEn: 'Al Nokhetha', descAr: 'ربان السفينة وقائد رحلة الغوص وصاحب القرار في الملاحة.', descEn: 'The ship master and commander of the maritime expedition.' },
       { titleAr: 'الغواص والسيب', titleEn: 'Al Ghawas & Al Seeb', descAr: 'ثنائي الثقة: الغواص ينزل للأعماق والسيب يؤمّن حياته بسحب الحبل.', descEn: 'The symbiotic pair: diver plunges deep while rope-puller protects his lifeline.' },
@@ -697,7 +703,7 @@ export const HERITAGE_DATA: HeritageTopic[] = [
     summaryEn: 'Bahraini gastronomy and community majalis embody warm Arabian hospitality, showcasing fresh Gulf seafood, cardamom coffee, and iconic Bahraini Halwa.',
     fullContentAr: 'تعتبر المجالس البحرينية برلماناً اجتماعياً مفتوحاً يلتقي فيه الأهل والأصدقاء والضيوف لمناقشة شؤون الحياة وتبادل الأخبار. تبدأ الضيافة بصب القهوة العربية المتبلة بالهيل والزعفران، يليها تقديم "الحلوى البحرينية" الساخنة المكسوة بالمكسرات والمعدة في قدور نحاسية تقليدية. وعلى مائدة الطعام، يتصدر "المجبوس" و"الصالونة" وسمك "الهامور" و"الكنعد" المشوي قائمة الأطباق التراثية الأصيلة.',
     fullContentEn: 'The Bahraini Majlis functions as an open civic forum where generations congregate in amity. Hospitality commences with fragrant Arabic coffee perfumed with cardamom and saffron, accompanied by warm artisanal Bahraini Halwa cooked in copper kettles. Communal feasts feature fragrant Machboos, spicy Saloona stews, and prime Gulf Hamour fish.',
-    image: babImg,
+    image: fineDiningMajlisImg,
     elements: [
       { titleAr: 'الحلوى البحرينية', titleEn: 'Bahraini Halwa', descAr: 'حلوى تراثية مطبوخة بالسمن والزعفران وماء الورد والمكسرات.', descEn: 'Legendary sweet cooked with rosewater, saffron, and roasted nuts.' },
       { titleAr: 'القهوة العربية المهيلة', titleEn: 'Arabic Coffee (Gahwa)', descAr: 'رمز الكرم وحسن الاستقبال في الدلة النحاسية التقليدية.', descEn: 'The universal symbol of generosity poured from graceful dallah pots.' },
@@ -723,7 +729,7 @@ export const DAILY_DISCOVERY_DATA: DailyDiscovery = {
   factEn: 'Bahraini natural pearls possess an unmatched luster worldwide because sub-marine freshwater springs bubble directly up through seabed oyster colonies!',
   fullStoryAr: 'على عكس معظم بحار العالم، تحتوي مياه البحرين الإقليمية على ظاهرة طبيعية نادرة تُعرف بـ "الفشوت" و"الهيرات"، حيث تنفجر ينابيع مياه عذبة باردة من جوف الأرض مباشرة في أعماق قاع الخليج العربي المالح. هذا التمازج النادر بين الماء العذب والملح يُكسب محار اللؤلؤ تغذية فريدة تجعله يفرز طبقات ناصعة البياض وعالية الانعكاس للضوء، وهو ما جعل ملوك وأباطرة العالم عبر آلاف السنين - من فراعنة مصر وأباطرة روما إلى مهراجات الهند وملوك بريطانيا - يتنافسون على اقتناء عقد من لآلئ البحرين الطبيعية.',
   fullStoryEn: 'Unlike ordinary ocean waters, Bahrain’s marine beds feature an astonishing geological phenomenon: sub-sea freshwater artesian springs erupting directly into the saline Arabian Gulf. This exquisite hydrological equilibrium provides pristine biological conditions for Pinctada radiata oysters, resulting in pearls with an unmatched iridescent nacre. From Roman emperors to Indian maharajas and European royalty, Bahraini natural pearls were coveted as the highest symbol of opulence and distinction.',
-  image: pearlingImg,
+  image: naturalPearlImg,
   categoryAr: 'عجائب الطبيعة والتراث',
   categoryEn: 'Nature & Heritage Marvels',
   source: {
@@ -750,7 +756,7 @@ export const HOSPITALITY_DATA = [
     descriptionEn: 'A soaring architectural icon situated on its own private island in Bahrain Bay, offering panoramic city skyline views, private white-sand beach, and world-class culinary dining.',
     featuresAr: ['شاطئ رملي خاص', 'أحواض سباحة إنفينيتي', 'مطاعم الشيف وولفغانغ بوك', 'مركز سبا وعافية'],
     featuresEn: ['Private White-Sand Beach', 'Infinity Pools', 'Wolfgang Puck Dining', 'World-Class Spa'],
-    image: heroSkyline,
+    image: fintechBayNightImg,
     rating: 4.9,
     locationAr: 'جزيرة خليج البحرين، المنامة',
     locationEn: 'Bahrain Bay Island, Manama',
@@ -775,7 +781,7 @@ export const HOSPITALITY_DATA = [
     descriptionEn: 'An opulent coastal resort in the Seef district featuring a secluded private lagoon, yacht marina, lavish villas, and tranquil landscaped gardens.',
     featuresAr: ['بحيرة شاطئية خاصة', 'مارينا لليخوت', '14 مطعماً وردهة عالمية', 'فيلات ملكية خاصة'],
     featuresEn: ['Private Lagoon & Beach', 'Yacht Marina', '14 Dining Venues', 'Royal Secluded Villas'],
-    image: sitraSceneImg,
+    image: luxuryResortBayImg,
     rating: 4.8,
     locationAr: 'ضاحية السيف، المنامة',
     locationEn: 'Seef District, Manama',
@@ -800,7 +806,7 @@ export const HOSPITALITY_DATA = [
     descriptionEn: 'An exceptional desert sanctuary boasting standalone private villas with temperature-controlled private pools, adjacent to Al Areen Wildlife Park and BIC.',
     featuresAr: ['فلل خاصة بأحواض سباحة مستقلة', 'أكبر مجمع سبا حراري في الشرق الأوسط', 'قريب من حلبة الفورمولا 1'],
     featuresEn: ['Private Pool Villas', 'Largest Hydrothermal Spa', 'Proximity to Formula 1 Circuit'],
-    image: zallaqSceneImg,
+    image: sakhirDesertImg,
     rating: 4.7,
     locationAr: 'الصخير بالقرب من الزلاق',
     locationEn: 'Sakhir near Zallaq',
@@ -852,7 +858,7 @@ export const HOSPITALITY_DATA = [
     descriptionEn: 'Celebrated restaurant founded by Bahraini Chef Roaya Saleh, elevating traditional Gulf flavors with contemporary culinary mastery using organic local produce.',
     featuresAr: ['أطباق بحرينية حديثة مبتكرة', 'مكونات عضوية محلية طازجة', 'جلسات حدائق أنيقة ومريحة'],
     featuresEn: ['Innovative Khaleeji Recipes', 'Fresh Local Organic Ingredients', 'Charming Courtyard Garden'],
-    image: heroSkyline,
+    image: fineDiningMajlisImg,
     rating: 4.9,
     locationAr: 'قرية المرخ، بالقرب من سار',
     locationEn: 'Al Markh, Saar Area',
@@ -929,7 +935,7 @@ export const HOSPITALITY_DATA = [
     descriptionEn: 'A prime contemporary coastal beachfront with soft white sands and crystal-clear waters, offering vibrant watersports, inflatable waterparks, and beach cafes.',
     featuresAr: ['رمال بيضاء مجهزة بكراسي ومظلات', 'ألعاب ورياضات مائية للأطفال والكبار', 'مطاعم ومقاهٍ مطلة على البحر'],
     featuresEn: ['Equipped Sunbeds & Umbrellas', 'Family Watersports & Kayaking', 'Beachfront Promenade Cafes'],
-    image: sitraSceneImg,
+    image: luxuryResortBayImg,
     rating: 4.8,
     locationAr: 'ديار المحرق، شمال شرق البحرين',
     locationEn: 'Diyar Al Muharraq',
@@ -979,7 +985,7 @@ export const HOSPITALITY_DATA = [
     descriptionEn: 'An authentic maritime adventure allowing visitors to dive in protected historic oyster beds (Hayrat) and keep any natural pearls discovered without limit, under official licensing.',
     featuresAr: ['الغوص في مواقع التراث البحري الطبيعي', 'الاحتفاظ بجميع اللآلئ المكتشفة مجاناً', 'مرافقة غواصين ونواخذة محترفين'],
     featuresEn: ['Dive in Pristine Protected Oyster Beds', 'Keep 100% of Natural Pearls Found', 'Accompanied by Licensed Captains'],
-    image: pearlingImg,
+    image: naturalPearlImg,
     rating: 5.0,
     locationAr: 'انطلاق الرحلات من شاطئ مراسي ورأس رية',
     locationEn: 'Departures from Ras Rayyah and Marassi',
@@ -1003,7 +1009,7 @@ export const HOSPITALITY_DATA = [
     descriptionEn: 'The Home of Motorsport in the Middle East; host of the annual Formula 1 Gulf Air Bahrain Grand Prix, featuring behind-the-scenes pit tours and world-class karting tracks.',
     featuresAr: ['مضمار كارتينج عالمي مضاء ليلاً', 'جولات تفقدية لبرج صخير وحلبة الـ F1', 'تجارب قيادة سيارات السباق الاحترافية'],
     featuresEn: ['Floodlit International Karting Track', 'Sakhir VIP Tower Tour', 'Pro Racing Car Driving Experiences'],
-    image: heroSkyline,
+    image: sakhirDesertImg,
     rating: 4.9,
     locationAr: 'صحراء الصخير',
     locationEn: 'Sakhir Desert',

@@ -29,9 +29,21 @@ import {
   Compass,
   AlertCircle,
   Eye,
-  MessageCircle
+  MessageCircle,
+  Smartphone,
+  Plane,
+  Landmark,
+  CreditCard
 } from 'lucide-react';
 import heroBahrainSkyline from '../assets/images/hero_bahrain_skyline_1790335198535.jpg';
+import bahrainFintechBayNight from '../assets/images/bahrain_fintech_bay_night_1797073248864.jpg';
+import bahrainLuxuryResortBay from '../assets/images/bahrain_luxury_resort_bay_1797073247431.jpg';
+import bahrainNationalMuseum from '../assets/images/bahrain_national_museum_1790335231679.jpg';
+import babAlBahrainManama from '../assets/images/bab_al_bahrain_manama_1790335242154.jpg';
+import bahrainGrandMosqueArches from '../assets/images/bahrain_grand_mosque_arches_1797073249331.jpg';
+import bahrainDesertCircuitSakhir from '../assets/images/bahrain_desert_circuit_sakhir_1797073249740.jpg';
+import bahrainPearlingPath from '../assets/images/bahrain_pearling_path_1790335221174.jpg';
+import qalatAlBahrain from '../assets/images/qalat_al_bahrain_1790335210429.jpg';
 
 interface DigitalTransformationArticleProps {
   onBackToHome: () => void;
@@ -126,9 +138,8 @@ export const DigitalTransformationArticle: React.FC<DigitalTransformationArticle
           description:
             'دراسة وبحث صحفي تقني شامل حول مسيرة التحول الرقمي في مملكة البحرين، وتطبيقات الذكاء الاصطناعي، والحكومة الإلكترونية، والأمن السيبراني، ومستقبل الاقتصاد الرقمي.',
           image: [
-            'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1600&q=80',
-            'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80',
-            'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1200&q=80'
+            'https://discover-albahrian.vercel.app/og-digital-transformation.jpg',
+            'https://discover-albahrian.vercel.app/icon.svg'
           ],
           datePublished: '2026-10-09T08:00:00+03:00',
           dateModified: '2026-10-09T10:00:00+03:00',
@@ -290,11 +301,11 @@ export const DigitalTransformationArticle: React.FC<DigitalTransformationArticle
   ];
 
   return (
-    <article className="min-h-screen bg-[#F8FAFC] dark:bg-[#071327] text-slate-900 dark:text-slate-100 font-sans selection:bg-sky-500 selection:text-white transition-colors" dir="rtl">
+    <article className="min-h-screen bg-[#FAF7F0] dark:bg-[#061124] text-[#0B1D3A] dark:text-[#F5F1E8] font-sans selection:bg-[#C59B27] selection:text-[#061124] transition-colors" dir="rtl">
       
       {/* 1. Reading Progress Bar */}
       <div
-        className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 z-50 transition-all duration-150"
+        className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#C8102E] via-[#C59B27] to-[#E6C567] z-50 transition-all duration-150"
         style={{ width: `${readingProgress}%` }}
         role="progressbar"
         aria-valuenow={readingProgress}
@@ -303,11 +314,11 @@ export const DigitalTransformationArticle: React.FC<DigitalTransformationArticle
       />
 
       {/* 2. Top Navigation Bar for the Article */}
-      <nav className="sticky top-0 z-40 bg-white/95 dark:bg-[#0B1D3A]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs" aria-label="شريط تنقل المقال">
+      <nav className="sticky top-0 z-40 bg-[#FAF7F0]/95 dark:bg-[#08162E]/95 backdrop-blur-md border-b border-[#E5DEC9] dark:border-[#1E355C] shadow-xs" aria-label="شريط تنقل المقال">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 min-h-[64px] py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           
           {/* Breadcrumb & Home Link */}
-          <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+          <div className="flex items-center gap-2 text-sm text-[#4A5568] dark:text-[#A3B3CE]">
             <button
               onClick={onBackToHome}
               className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-slate-800 dark:text-slate-100 hover:text-blue-700 dark:hover:text-sky-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors font-semibold text-xs sm:text-sm"
@@ -392,24 +403,24 @@ export const DigitalTransformationArticle: React.FC<DigitalTransformationArticle
       </nav>
 
       {/* 3. Hero Header Section */}
-      <header className="relative bg-gradient-to-b from-[#0F172A] via-[#1E293B] to-[#0F172A] text-white pt-16 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+      <header className="relative bg-gradient-to-b from-[#061124] via-[#0B1C38] to-[#061124] text-[#F5F1E8] pt-16 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden border-b border-[#C59B27]/25">
         
-        {/* Subtle Tech Grid Background Pattern */}
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
+        {/* Subtle Pearl-Gold Lattice Grid Background Pattern */}
+        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#C59B27_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
 
         <div className="relative max-w-4xl mx-auto space-y-6">
           
           {/* Category & Verified Badge */}
           <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-semibold tracking-wide">
-              <Sparkles className="w-3.5 h-3.5 text-sky-400" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C59B27]/15 text-[#E6C567] border border-[#C59B27]/35 font-semibold tracking-wide">
+              <Sparkles className="w-3.5 h-3.5 text-[#E6C567]" />
               <span>بحث ودراسة تقنية متخصصة</span>
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0D2144] text-[#F5F1E8] border border-[#1E355C] font-medium">
               <Shield className="w-3.5 h-3.5 text-emerald-400" />
               <span>مصادر حكومية ورسمية موثقة</span>
             </span>
-            <span className="inline-flex items-center gap-1 text-slate-400">
+            <span className="inline-flex items-center gap-1 text-[#A3B3CE] tabular-nums">
               <Clock className="w-3.5 h-3.5" />
               <span>وقت القراءة: 9 دقائق</span>
             </span>
@@ -418,7 +429,7 @@ export const DigitalTransformationArticle: React.FC<DigitalTransformationArticle
           {/* Primary Main H1 Title - Single and High-Impact */}
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-black font-display tracking-tight text-white leading-tight md:leading-[1.25]">
             التحول الرقمي في مملكة البحرين:
-            <span className="block mt-2 text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-400">
+            <span className="block mt-2 text-transparent bg-clip-text bg-gradient-to-r from-[#E6C567] via-[#F5E1A4] to-[#C59B27]">
               الذكاء الاصطناعي والتكنولوجيا ومستقبل الاقتصاد
             </span>
           </h1>
@@ -604,8 +615,9 @@ export const DigitalTransformationArticle: React.FC<DigitalTransformationArticle
               </div>
 
               {/* Quote Highlight */}
-              <div className="p-6 rounded-2xl bg-gradient-to-l from-sky-50 via-blue-50/60 to-white dark:from-[#0E2448] dark:via-[#0B1D3A] dark:to-[#0D1E3A] border-s-4 border-blue-600 dark:border-sky-400 text-slate-800 dark:text-slate-100 shadow-xs">
-                <blockquote className="italic font-serif text-base sm:text-lg text-slate-800 dark:text-slate-100 leading-relaxed font-semibold">
+              <div className="relative p-6 sm:p-7 rounded-2xl bg-gradient-to-l from-[#F4EFE4] via-white to-[#FAF7F0] dark:from-[#0D2144] dark:via-[#0B1C38] dark:to-[#08162E] border border-[#C59B27]/45 text-[#0B1D3A] dark:text-[#F5F1E8] shadow-xs overflow-hidden">
+                <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#C59B27] to-transparent mb-4 opacity-80" />
+                <blockquote className="font-royal-serif text-lg sm:text-xl text-[#0B1D3A] dark:text-[#F5F1E8] leading-relaxed font-semibold">
                   «التحول الرقمي في البحرين لم يعد مجرد أداة لتسريع الإجراءات الروتينية، بل أصبح عصب الاقتصاد الوطني وركيزة أساسية لجذب الاستثمارات التكنولوجية النوعية وتمكين الكفاءات الشابة.»
                 </blockquote>
               </div>
@@ -633,11 +645,10 @@ export const DigitalTransformationArticle: React.FC<DigitalTransformationArticle
               {/* Photo 2: High Tech Data Center & Servers (Strictly NO Humans) */}
               <figure className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-md bg-slate-950 my-6">
                 <img
-                  src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80"
-                  alt="ممر خوادم مراكز البيانات الحديثة مع إضاءات زرقاء رقمية ترمز للبنية التحتية للحوسبة السحابية الحكومية"
+                  src={bahrainFintechBayNight}
+                  alt="خليج البحرين للتكنولوجيا المالية وأبراج الأعمال المتصلة بشبكات البيانات الحديثة في المنامة"
                   loading="lazy"
                   decoding="async"
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = heroBahrainSkyline; }}
                   className="w-full aspect-16/9 object-cover"
                 />
                 <figcaption className="p-3 bg-slate-900 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
@@ -729,11 +740,10 @@ export const DigitalTransformationArticle: React.FC<DigitalTransformationArticle
               {/* Photo 3: AI Circuit & Abstract Network (Strictly NO Humans) */}
               <figure className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-md bg-slate-950 my-6">
                 <img
-                  src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=1200&q=80"
-                  alt="شبكات وروابط عصبية متوهجة تمثل تكنولوجيا الذكاء الاصطناعي وخوارزميات التعلم العميق وتحليل البيانات"
+                  src={bahrainLuxuryResortBay}
+                  alt="مشهد ليلي للواجهات المعمارية الذكية في خليج البحرين التي تحتضن منظومات الابتكار والذكاء الاصطناعي"
                   loading="lazy"
                   decoding="async"
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = heroBahrainSkyline; }}
                   className="w-full aspect-16/9 object-cover"
                 />
                 <figcaption className="p-3 bg-slate-900 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
@@ -765,11 +775,10 @@ export const DigitalTransformationArticle: React.FC<DigitalTransformationArticle
               {/* Photo 5: Cyber Security Digital Lock & Shield (Strictly NO Humans) */}
               <figure className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-md bg-slate-950 my-6">
                 <img
-                  src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=80"
-                  alt="قفل إلكتروني رقمي ودرع أمان سيبراني متوهج فوق لوحة دوائر إلكترونية يرمز لحماية الخصوصية وتشفير البيانات"
+                  src={bahrainGrandMosqueArches}
+                  alt="الأقواس المعمارية البحرينية الحديثة التي تجسد الجمع بين الحداثة الرقمية والأمن التشريعي الراسخ"
                   loading="lazy"
                   decoding="async"
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = heroBahrainSkyline; }}
                   className="w-full aspect-16/9 object-cover"
                 />
                 <figcaption className="p-3 bg-slate-900 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
@@ -830,11 +839,10 @@ export const DigitalTransformationArticle: React.FC<DigitalTransformationArticle
               {/* Photo 9: Clean Software Code & Architecture (Strictly NO Humans) */}
               <figure className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-md bg-slate-950 my-6">
                 <img
-                  src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80"
-                  alt="شاشة برمجية تعرض أكواد حاسوبية برمجية واجهات برمجية نظيفة وحديثة ترمز لتطوير التطبيقات الرقمية والحلول الذكية"
+                  src={babAlBahrainManama}
+                  alt="باب البحرين وقلب المنامة التجاري حيث تمتزج ريادة الأعمال التكنولوجية بتاريخ التجارة البحرينية"
                   loading="lazy"
                   decoding="async"
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = heroBahrainSkyline; }}
                   className="w-full aspect-16/9 object-cover"
                 />
                 <figcaption className="p-3 bg-slate-900 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
@@ -880,11 +888,10 @@ export const DigitalTransformationArticle: React.FC<DigitalTransformationArticle
               {/* Photo 4: Cloud Computing & Global Network (Strictly NO Humans) */}
               <figure className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-md bg-slate-950 my-6">
                 <img
-                  src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80"
-                  alt="شبكة الحوسبة السحابية والاتصالات الرقمية العالمية مع خطوط بيانات متصلة ترمز للبنية التحتية التكنولوجية"
+                  src={bahrainNationalMuseum}
+                  alt="متحف البحرين الوطني وواجهته البحرية المتصلة بمنظومة المعرفة والبيانات المفتوحة"
                   loading="lazy"
                   decoding="async"
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = heroBahrainSkyline; }}
                   className="w-full aspect-16/9 object-cover"
                 />
                 <figcaption className="p-3 bg-slate-900 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
@@ -921,47 +928,54 @@ export const DigitalTransformationArticle: React.FC<DigitalTransformationArticle
 
               {/* Tourism Features Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
-                <div className="p-5 rounded-2xl bg-white dark:bg-[#0D1E3A] border border-slate-200 dark:border-slate-700/80 shadow-xs space-y-2">
-                  <span className="text-2xl">📱</span>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">المنصات والأدلة السياحية الذكية</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <div className="p-5 rounded-2xl bg-white dark:bg-[#0B1C38] border border-[#E5DEC9] dark:border-[#1E355C] shadow-xs space-y-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#FAF7F0] dark:bg-[#10264C] border border-[#C59B27]/30 flex items-center justify-center text-[#C59B27] dark:text-[#E6C567]">
+                    <Smartphone className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-base font-bold text-[#0B1D3A] dark:text-[#F5F1E8]">المنصات والأدلة السياحية الذكية</h3>
+                  <p className="text-xs sm:text-sm text-[#4A5568] dark:text-[#A3B3CE] leading-relaxed">
                     منصات مثل <strong>«اكتشف البحرين»</strong> تتيح للزوار الوصول التفاعلي الفوري لمعالم المنامة التاريخية والمتاحف والشواطئ والأسواق الشعبية عبر خرائط رقمية مدمجة ومعلومات موثقة بلغتين.
                   </p>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-white dark:bg-[#0D1E3A] border border-slate-200 dark:border-slate-700/80 shadow-xs space-y-2">
-                  <span className="text-2xl">✈️</span>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">مطار البحرين الدولي الجديد</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <div className="p-5 rounded-2xl bg-white dark:bg-[#0B1C38] border border-[#E5DEC9] dark:border-[#1E355C] shadow-xs space-y-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#FAF7F0] dark:bg-[#10264C] border border-[#C59B27]/30 flex items-center justify-center text-[#C8102E] dark:text-[#FF8A9D]">
+                    <Plane className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-base font-bold text-[#0B1D3A] dark:text-[#F5F1E8]">مطار البحرين الدولي الجديد</h3>
+                  <p className="text-xs sm:text-sm text-[#4A5568] dark:text-[#A3B3CE] leading-relaxed">
                     بوابة جوية حديثة مجهزة بأنظمة السفر الذاتي، والتعرف البيومتري على المسافرين، والربط الرقمي الفوري للتأشيرات الإلكترونية المسبقة وسيارات الأجرة السحابية.
                   </p>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-white dark:bg-[#0D1E3A] border border-slate-200 dark:border-slate-700/80 shadow-xs space-y-2">
-                  <span className="text-2xl">🏛️</span>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">الواقع المعزز في المتاحف والتراث</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <div className="p-5 rounded-2xl bg-white dark:bg-[#0B1C38] border border-[#E5DEC9] dark:border-[#1E355C] shadow-xs space-y-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#FAF7F0] dark:bg-[#10264C] border border-[#C59B27]/30 flex items-center justify-center text-[#C59B27] dark:text-[#E6C567]">
+                    <Landmark className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-base font-bold text-[#0B1D3A] dark:text-[#F5F1E8]">الواقع المعزز في المتاحف والتراث</h3>
+                  <p className="text-xs sm:text-sm text-[#4A5568] dark:text-[#A3B3CE] leading-relaxed">
                     استخدام شاشات تفاعلية ورموز QR وتطبيقات الواقع المعزز (AR) في قلعة البحرين ومسار اللؤلؤ لتقديم تجربة غامرة تعيد إحياء تاريخ دلمون وحضارة الغوص.
                   </p>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-white dark:bg-[#0D1E3A] border border-slate-200 dark:border-slate-700/80 shadow-xs space-y-2">
-                  <span className="text-2xl">💳</span>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">المدفوعات الرقمية في الأسواق الشعبية</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <div className="p-5 rounded-2xl bg-white dark:bg-[#0B1C38] border border-[#E5DEC9] dark:border-[#1E355C] shadow-xs space-y-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#FAF7F0] dark:bg-[#10264C] border border-[#C59B27]/30 flex items-center justify-center text-[#0B1D3A] dark:text-[#E6C567]">
+                    <CreditCard className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-base font-bold text-[#0B1D3A] dark:text-[#F5F1E8]">المدفوعات الرقمية في الأسواق الشعبية</h3>
+                  <p className="text-xs sm:text-sm text-[#4A5568] dark:text-[#A3B3CE] leading-relaxed">
                     تزويد المتاجر والمطاعم حتى في سوق المنامة القديم بحلول الدفع اللاتلامسي ونظام «بنفت بي» (BenefitPay)، مما يوفر راحة وأماناً فائقين للسياح.
                   </p>
                 </div>
               </div>
 
               {/* Photo 8: Smart Cities & Connected Architecture (Strictly NO Humans) */}
-              <figure className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-md bg-slate-950 my-6">
+              <figure className="rounded-2xl overflow-hidden border border-[#E5DEC9] dark:border-[#1E355C] shadow-md bg-[#061124] my-6">
                 <img
-                  src="https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=1200&q=80"
-                  alt="مباني حضرية حديثة متصلة بشبكات الاتصالات والإنترنت في مدينة ذكية ترمز للتطور السياحي الرقمي"
+                  src={bahrainPearlingPath}
+                  alt="مسار اللؤلؤ في المحرق حيث تلتقي المعالم التراثية المدرجة باليونسكو مع منظومات الإرشاد السياحي الذكي"
                   loading="lazy"
                   decoding="async"
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = heroBahrainSkyline; }}
                   className="w-full aspect-16/9 object-cover"
                 />
                 <figcaption className="p-3 bg-slate-900 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
@@ -1014,11 +1028,10 @@ export const DigitalTransformationArticle: React.FC<DigitalTransformationArticle
               {/* Photo 7: High-Tech Semiconductor Microchip (Strictly NO Humans) */}
               <figure className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-md bg-slate-950 my-6">
                 <img
-                  src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80"
-                  alt="شريحة إلكترونية دقيقة ومعالج دقيق متطور على لوحة إلكترونية ترمز لهندسة العتاد والبرمجيات الدقيقة"
+                  src={bahrainDesertCircuitSakhir}
+                  alt="حلبة البحرين الدولية في الصخير نموذج للتقنيات الهندسية الدقيقة والابتكار الرياضي والرقمي"
                   loading="lazy"
                   decoding="async"
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = heroBahrainSkyline; }}
                   className="w-full aspect-16/9 object-cover"
                 />
                 <figcaption className="p-3 bg-slate-900 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
@@ -1088,11 +1101,10 @@ export const DigitalTransformationArticle: React.FC<DigitalTransformationArticle
               {/* Photo 6: Data Analytics & Financial Charts (Strictly NO Humans) */}
               <figure className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-md bg-slate-950 my-6">
                 <img
-                  src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80"
-                  alt="شاشات تحليل البيانات الضخمة ومخططات بيانية ورسوم إحصائية رقمية ترمز لاتخاذ القرارات المبنية على البيانات"
+                  src={qalatAlBahrain}
+                  alt="قلعة البحرين الأثرية في مواجهة أفق المنامة المعاصر بين عراقة التاريخ واستشراف المستقبل الرقمي"
                   loading="lazy"
                   decoding="async"
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = heroBahrainSkyline; }}
                   className="w-full aspect-16/9 object-cover"
                 />
                 <figcaption className="p-3 bg-slate-900 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
@@ -1123,11 +1135,10 @@ export const DigitalTransformationArticle: React.FC<DigitalTransformationArticle
               {/* Photo 10: Modern Tech Innovation Hub Glass Architecture (Strictly NO Humans) */}
               <figure className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-md bg-slate-950 my-6">
                 <img
-                  src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80"
-                  alt="مبنى تكنولوجي حديث بتصميم معماري زجاجي مبتكر وخطوط هندسية متطورة يرمز لمراكز الابتكار التكنولوجي وحاضنات الأعمال"
+                  src={bahrainFintechBayNight}
+                  alt="أبراج المنامة المالية ومراكز الابتكار التكنولوجي المضاءة ليلاً على ساحل الخليج العربي"
                   loading="lazy"
                   decoding="async"
-                  onError={(e) => { (e.currentTarget as HTMLImageElement).src = heroBahrainSkyline; }}
                   className="w-full aspect-16/9 object-cover"
                 />
                 <figcaption className="p-3 bg-slate-900 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">

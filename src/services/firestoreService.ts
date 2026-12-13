@@ -33,16 +33,24 @@ import {
   DirectMessageThread,
   DirectoryListing,
   DirectorySubmissionRecord,
+  DispatchDeliveryStatus,
+  EngagementComment,
   EventSubmission,
+  InboundMailMessage,
+  InboundMailReply,
+  InboundMailStatus,
   JobApplication,
   JobCategory,
   JobEmploymentType,
   JobListing,
   ListingInquiry,
+  LiveChatMessage,
+  LiveChatSession,
   LiveNewsCategory,
   MarketplaceCategory,
   MarketplaceListing,
   ModerationReport,
+  ModerationTargetType,
   NewsItem,
   NewsSource,
   NotificationType,
@@ -55,6 +63,8 @@ import {
   UserNotification,
   UserPublicProfile
 } from '../types';
+import { scoreInboundSpam, type InboundTriageResult } from './inboundMailCore';
+import { pingRealtimeServer } from './realtimeClient';
 
 function makeDocId(prefix: string): string {
   const rand = Math.random().toString(36).slice(2, 9);
@@ -758,7 +768,7 @@ export const firestoreService = {
         collection(db, 'posts', postId, 'comments'),
         where('postId', '==', postId),
         where('status', '==', 'published'),
-        limit(50)
+        limit(60)
       );
       const snap = await getDocs(q);
       return snap.docs
@@ -769,17 +779,49 @@ export const firestoreService = {
     }
   },
 
+  subscribePostComments(
+    postId: string,
+    onData: (comments: PostComment[]) => void,
+    onError?: (err: unknown) => void
+  ): Unsubscribe {
+    const q = query(
+      collection(db, 'posts', postId, 'comments'),
+      where('postId', '==', postId),
+      where('status', '==', 'published'),
+      limit(60)
+    );
+    return onSnapshot(
+      q,
+      (snap) => {
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<PostComment, 'id'>) }))
+          .sort((a, b) => extractTimestampMs(a.createdAt) - extractTimestampMs(b.createdAt));
+        onData(list);
+      },
+      (err) => {
+        if (onError) onError(err);
+      }
+    );
+  },
+
   async addPostComment(
     postId: string,
     profile: UserPublicProfile,
     content: string,
-    postAuthorId?: string
+    postAuthorId?: string,
+    replyMeta?: { parentId?: string; replyToName?: string; parentAuthorId?: string }
   ): Promise<string> {
     const uid = auth.currentUser?.uid;
     if (!uid) throw new Error('Sign in required to comment.');
     if (containsPersonalContactInfo(content)) {
       throw new Error(
         'حرصاً على الخصوصية، يمنع نشر أرقام الهواتف أو البريد الإلكتروني في التعليقات. / Sharing personal phone numbers or emails in comments is not allowed.'
+      );
+    }
+    const spamCheck = scoreInboundSpam('member@discoverbahren.com', 'comment', content);
+    if (spamCheck.spamScore >= 60) {
+      throw new Error(
+        'تم إيقاف التعليق بواسطة نظام الحماية من الرسائل المزعجة. / Comment blocked by anti-spam protection.'
       );
     }
     const commentId = makeDocId('cmt');
@@ -794,6 +836,8 @@ export const firestoreService = {
         createdAt: serverTimestamp()
       };
       if (profile.photoURL) payload.authorPhotoURL = profile.photoURL.slice(0, 500);
+      if (replyMeta?.parentId) payload.parentId = replyMeta.parentId.slice(0, 128);
+      if (replyMeta?.replyToName) payload.replyToName = replyMeta.replyToName.slice(0, 60);
 
       batch.set(doc(db, 'posts', postId, 'comments', commentId), payload);
       batch.update(doc(db, 'posts', postId), {
@@ -802,13 +846,26 @@ export const firestoreService = {
       });
       await batch.commit();
       this.trackEvent('communityActions');
-      if (postAuthorId && postAuthorId !== uid) {
+      pingRealtimeServer({ targetType: 'comments', commentScope: 'post', targetId: postId });
+
+      const recipient = replyMeta?.parentAuthorId && replyMeta.parentAuthorId !== uid
+        ? replyMeta.parentAuthorId
+        : postAuthorId && postAuthorId !== uid
+          ? postAuthorId
+          : null;
+
+      if (recipient) {
+        const isReply = Boolean(replyMeta?.parentId && replyMeta.parentAuthorId === recipient);
         this.createNotification({
-          recipientUid: postAuthorId,
+          recipientUid: recipient,
           actorName: profile.displayName,
-          type: 'comment',
-          titleAr: `علّق ${profile.displayName} على منشورك`,
-          titleEn: `${profile.displayName} commented on your post`,
+          type: isReply ? 'reply' : 'comment',
+          titleAr: isReply
+            ? `ردّ ${profile.displayName} على تعليقك`
+            : `علّق ${profile.displayName} على منشورك`,
+          titleEn: isReply
+            ? `${profile.displayName} replied to your comment`
+            : `${profile.displayName} commented on your post`,
           targetSection: 'community',
           targetId: postId
         });
@@ -816,6 +873,164 @@ export const firestoreService = {
       return commentId;
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, `posts/${postId}/comments/${commentId}`);
+    }
+  },
+
+  async deletePostComment(postId: string, commentId: string, decrementCount = true) {
+    const batch = writeBatch(db);
+    try {
+      batch.delete(doc(db, 'posts', postId, 'comments', commentId));
+      if (decrementCount) {
+        batch.update(doc(db, 'posts', postId), {
+          commentsCount: increment(-1),
+          updatedAt: serverTimestamp()
+        });
+      }
+      await batch.commit();
+      pingRealtimeServer({ targetType: 'comments', commentScope: 'post', targetId: postId });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, `posts/${postId}/comments/${commentId}`);
+    }
+  },
+
+  async moderatePostCommentAdmin(postId: string, commentId: string, status: 'published' | 'removed') {
+    try {
+      await updateDoc(doc(db, 'posts', postId, 'comments', commentId), { status });
+      pingRealtimeServer({ targetType: 'comments', commentScope: 'post', targetId: postId });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `posts/${postId}/comments/${commentId}`);
+    }
+  },
+
+  // -------------------------------------------------------------------------
+  // News & Ad Campaigns Comments + Nested Replies
+  // -------------------------------------------------------------------------
+  subscribeTargetComments(
+    targetType: 'news' | 'ad',
+    targetId: string,
+    onData: (comments: EngagementComment[]) => void,
+    onError?: (err: unknown) => void
+  ): Unsubscribe {
+    const parentCol = targetType === 'news' ? 'news_items' : 'ad_campaigns';
+    const q = query(
+      collection(db, parentCol, targetId, 'comments'),
+      where('targetType', '==', targetType),
+      where('targetId', '==', targetId),
+      where('status', '==', 'published'),
+      limit(60)
+    );
+    return onSnapshot(
+      q,
+      (snap) => {
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<EngagementComment, 'id'>) }))
+          .sort((a, b) => extractTimestampMs(a.createdAt) - extractTimestampMs(b.createdAt));
+        onData(list);
+      },
+      (err) => {
+        if (onError) onError(err);
+      }
+    );
+  },
+
+  async addTargetComment(input: {
+    targetType: 'news' | 'ad';
+    targetId: string;
+    profile: UserPublicProfile;
+    content: string;
+    parentId?: string;
+    replyToName?: string;
+    parentAuthorId?: string;
+    targetOwnerUid?: string;
+  }): Promise<string> {
+    const uid = auth.currentUser?.uid;
+    if (!uid) throw new Error('Sign in required to comment.');
+    if (containsPersonalContactInfo(input.content)) {
+      throw new Error(
+        'حرصاً على الخصوصية، يمنع نشر أرقام الهواتف أو البريد الإلكتروني في التعليقات. / Sharing personal phone numbers or emails in comments is not allowed.'
+      );
+    }
+    const spamCheck = scoreInboundSpam('member@discoverbahren.com', 'comment', input.content);
+    if (spamCheck.spamScore >= 60) {
+      throw new Error(
+        'تم إيقاف التعليق بواسطة نظام الحماية من الرسائل المزعجة. / Comment blocked by anti-spam protection.'
+      );
+    }
+    const parentCol = input.targetType === 'news' ? 'news_items' : 'ad_campaigns';
+    const commentId = makeDocId('ecmt');
+    try {
+      const payload: Record<string, unknown> = {
+        targetType: input.targetType,
+        targetId: input.targetId,
+        authorId: uid,
+        authorName: input.profile.displayName.slice(0, 60),
+        content: input.content.trim().slice(0, 800),
+        status: 'published',
+        createdAt: serverTimestamp()
+      };
+      if (input.profile.photoURL) payload.authorPhotoURL = input.profile.photoURL.slice(0, 500);
+      if (input.parentId) payload.parentId = input.parentId.slice(0, 128);
+      if (input.replyToName) payload.replyToName = input.replyToName.slice(0, 60);
+
+      await setDoc(doc(db, parentCol, input.targetId, 'comments', commentId), payload);
+      this.trackEvent('communityActions');
+      pingRealtimeServer({
+        targetType: 'comments',
+        commentScope: input.targetType,
+        targetId: input.targetId
+      });
+
+      const recipient =
+        input.parentAuthorId && input.parentAuthorId !== uid
+          ? input.parentAuthorId
+          : input.targetOwnerUid && input.targetOwnerUid !== uid
+            ? input.targetOwnerUid
+            : null;
+
+      if (recipient) {
+        const isReply = Boolean(input.parentId && input.parentAuthorId === recipient);
+        this.createNotification({
+          recipientUid: recipient,
+          actorName: input.profile.displayName,
+          type: isReply ? 'reply' : 'comment',
+          titleAr: isReply
+            ? `ردّ ${input.profile.displayName} على تعليقك`
+            : `تعليق جديد من ${input.profile.displayName}`,
+          titleEn: isReply
+            ? `${input.profile.displayName} replied to your comment`
+            : `New comment by ${input.profile.displayName}`,
+          targetSection: input.targetType === 'news' ? 'news' : 'ads',
+          targetId: input.targetId
+        });
+      }
+      return commentId;
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, `${parentCol}/${input.targetId}/comments/${commentId}`);
+    }
+  },
+
+  async deleteTargetComment(targetType: 'news' | 'ad', targetId: string, commentId: string) {
+    const parentCol = targetType === 'news' ? 'news_items' : 'ad_campaigns';
+    try {
+      await deleteDoc(doc(db, parentCol, targetId, 'comments', commentId));
+      pingRealtimeServer({ targetType: 'comments', commentScope: targetType, targetId });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, `${parentCol}/${targetId}/comments/${commentId}`);
+    }
+  },
+
+  async moderateTargetCommentAdmin(
+    targetType: 'news' | 'ad',
+    targetId: string,
+    commentId: string,
+    status: 'published' | 'removed'
+  ) {
+    const parentCol = targetType === 'news' ? 'news_items' : 'ad_campaigns';
+    try {
+      await updateDoc(doc(db, parentCol, targetId, 'comments', commentId), { status });
+      pingRealtimeServer({ targetType: 'comments', commentScope: targetType, targetId });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `${parentCol}/${targetId}/comments/${commentId}`);
     }
   },
 
@@ -882,9 +1097,38 @@ export const firestoreService = {
       if (input.targetSection) payload.targetSection = input.targetSection.slice(0, 80);
       if (input.targetId) payload.targetId = input.targetId.slice(0, 128);
       await setDoc(doc(db, 'users', input.recipientUid, 'notifications', notifId), payload);
+      pingRealtimeServer({ targetType: 'notification', recipientUid: input.recipientUid });
     } catch {
       // Non-blocking notification failure should not interrupt UX
     }
+  },
+
+  subscribeMyNotifications(
+    onData: (notifications: UserNotification[]) => void,
+    onError?: (err: unknown) => void
+  ): Unsubscribe {
+    const uid = auth.currentUser?.uid;
+    if (!uid) {
+      onData([]);
+      return () => {};
+    }
+    const q = query(
+      collection(db, 'users', uid, 'notifications'),
+      where('recipientUid', '==', uid),
+      limit(40)
+    );
+    return onSnapshot(
+      q,
+      (snap) => {
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<UserNotification, 'id'>) }))
+          .sort((a, b) => extractTimestampMs(b.createdAt) - extractTimestampMs(a.createdAt));
+        onData(list);
+      },
+      (err) => {
+        if (onError) onError(err);
+      }
+    );
   },
 
   async listMyNotifications(): Promise<UserNotification[]> {
@@ -929,6 +1173,16 @@ export const firestoreService = {
       await batch.commit();
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `users/${uid}/notifications`);
+    }
+  },
+
+  async deleteNotification(notifId: string) {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    try {
+      await deleteDoc(doc(db, 'users', uid, 'notifications', notifId));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, `users/${uid}/notifications/${notifId}`);
     }
   },
 
@@ -1338,7 +1592,7 @@ export const firestoreService = {
   },
 
   async submitReport(input: {
-    targetType: 'post' | 'comment' | 'user' | 'listing' | 'story' | 'group';
+    targetType: ModerationTargetType;
     targetId: string;
     targetAuthorId?: string;
     reason: 'spam' | 'privacy_doxxing' | 'harassment' | 'misinformation' | 'other';
@@ -2004,6 +2258,9 @@ export const firestoreService = {
         enableJobs: Boolean(input.enableJobs),
         enableProperties: Boolean(input.enableProperties),
         enableSocial: Boolean(input.enableSocial),
+        enableLiveChat: input.enableLiveChat !== false,
+        enableAdminEmailAlerts: input.enableAdminEmailAlerts !== false,
+        enableAdminWhatsappAlerts: input.enableAdminWhatsappAlerts !== false,
         updatedBy: uid,
         updatedAt: serverTimestamp()
       };
@@ -2012,6 +2269,486 @@ export const firestoreService = {
       await setDoc(doc(db, 'platform_settings', 'global'), payload);
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, 'platform_settings/global');
+    }
+  },
+
+  // -------------------------------------------------------------------------
+  // Receive-Only Social & Platform Mailbox (info@discoverbahren.com) + Admin Replies
+  // -------------------------------------------------------------------------
+  async persistInboundMailboxMessage(
+    triage: InboundTriageResult,
+    alertMeta?: {
+      emailAlertStatus?: DispatchDeliveryStatus;
+      whatsappAlertStatus?: DispatchDeliveryStatus;
+    }
+  ): Promise<string> {
+    const uid = auth.currentUser?.uid;
+    if (!uid) throw new Error('Sign in required to archive message in cloud mailbox.');
+    const id = makeDocId('mail');
+    try {
+      const payload: Record<string, unknown> = {
+        toAddress: 'info@discoverbahren.com',
+        direction: 'inbound_only',
+        ticketRef: triage.ticketRef,
+        senderUid: uid,
+        senderName: triage.senderName.slice(0, 100),
+        senderEmail: triage.senderEmail.slice(0, 160),
+        subject: triage.subject.slice(0, 160),
+        body: triage.body.slice(0, 3000),
+        channel: triage.channel,
+        category: triage.category,
+        priority: triage.priority,
+        priorityScore: Math.max(0, Math.min(100, Math.round(triage.priorityScore))),
+        spamScore: Math.max(0, Math.min(100, Math.round(triage.spamScore))),
+        language: triage.language,
+        dedupHash: triage.dedupHash.slice(0, 64),
+        status: triage.status,
+        readStatus: 'new',
+        repliesCount: 0,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+      if (alertMeta?.emailAlertStatus) payload.emailAlertStatus = alertMeta.emailAlertStatus;
+      if (alertMeta?.whatsappAlertStatus) payload.whatsappAlertStatus = alertMeta.whatsappAlertStatus;
+      await setDoc(doc(db, 'inbound_mailbox', id), payload);
+      pingRealtimeServer({ targetType: 'mailbox', targetId: triage.ticketRef });
+      return id;
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, `inbound_mailbox/${id}`);
+    }
+  },
+
+  subscribeMyInboundMailbox(
+    onData: (messages: InboundMailMessage[]) => void,
+    onError?: (err: unknown) => void
+  ): Unsubscribe {
+    const uid = auth.currentUser?.uid;
+    if (!uid) {
+      onData([]);
+      return () => {};
+    }
+    const q = query(collection(db, 'inbound_mailbox'), where('senderUid', '==', uid), limit(30));
+    return onSnapshot(
+      q,
+      (snap) => {
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<InboundMailMessage, 'id'>) }))
+          .sort((a, b) => extractTimestampMs(b.createdAt) - extractTimestampMs(a.createdAt));
+        onData(list);
+      },
+      (err) => {
+        if (onError) onError(err);
+      }
+    );
+  },
+
+  subscribeAllInboundMailboxAdmin(
+    onData: (messages: InboundMailMessage[]) => void,
+    onError?: (err: unknown) => void
+  ): Unsubscribe {
+    const q = query(collection(db, 'inbound_mailbox'), limit(100));
+    return onSnapshot(
+      q,
+      (snap) => {
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<InboundMailMessage, 'id'>) }))
+          .sort((a, b) => extractTimestampMs(b.createdAt) - extractTimestampMs(a.createdAt));
+        onData(list);
+      },
+      (err) => {
+        if (onError) onError(err);
+      }
+    );
+  },
+
+  async listMyInboundMailboxMessages(): Promise<InboundMailMessage[]> {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return [];
+    try {
+      const snap = await getDocs(
+        query(collection(db, 'inbound_mailbox'), where('senderUid', '==', uid), limit(30))
+      );
+      return snap.docs
+        .map((d) => ({ id: d.id, ...(d.data() as Omit<InboundMailMessage, 'id'>) }))
+        .sort((a, b) => extractTimestampMs(b.createdAt) - extractTimestampMs(a.createdAt));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.LIST, 'inbound_mailbox');
+    }
+  },
+
+  async listAllInboundMailboxAdmin(): Promise<InboundMailMessage[]> {
+    try {
+      const snap = await getDocs(query(collection(db, 'inbound_mailbox'), limit(100)));
+      return snap.docs
+        .map((d) => ({ id: d.id, ...(d.data() as Omit<InboundMailMessage, 'id'>) }))
+        .sort((a, b) => extractTimestampMs(b.createdAt) - extractTimestampMs(a.createdAt));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.LIST, 'inbound_mailbox');
+    }
+  },
+
+  async markInboundMailReadAdmin(messageId: string) {
+    try {
+      await updateDoc(doc(db, 'inbound_mailbox', messageId), {
+        readStatus: 'read',
+        updatedAt: serverTimestamp()
+      });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `inbound_mailbox/${messageId}`);
+    }
+  },
+
+  subscribeInboundMailReplies(
+    messageId: string,
+    onData: (replies: InboundMailReply[]) => void,
+    onError?: (err: unknown) => void
+  ): Unsubscribe {
+    const q = query(
+      collection(db, 'inbound_mailbox', messageId, 'replies'),
+      where('messageId', '==', messageId),
+      limit(60)
+    );
+    return onSnapshot(
+      q,
+      (snap) => {
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<InboundMailReply, 'id'>) }))
+          .sort((a, b) => extractTimestampMs(a.createdAt) - extractTimestampMs(b.createdAt));
+        onData(list);
+      },
+      (err) => {
+        if (onError) onError(err);
+      }
+    );
+  },
+
+  async replyToInboundMail(input: {
+    messageId: string;
+    body: string;
+    senderName: string;
+    senderRole: 'admin' | 'visitor';
+    recipientUid?: string;
+    ticketRef?: string;
+  }): Promise<string> {
+    const uid = auth.currentUser?.uid;
+    if (!uid) throw new Error('Authentication required to reply.');
+    const trimmed = input.body.trim().slice(0, 2000);
+    if (!trimmed) throw new Error('Reply text cannot be empty.');
+    const replyId = makeDocId('mrep');
+    const batch = writeBatch(db);
+    try {
+      batch.set(doc(db, 'inbound_mailbox', input.messageId, 'replies', replyId), {
+        messageId: input.messageId,
+        senderUid: uid,
+        senderName: input.senderName.trim().slice(0, 80) || 'Member',
+        senderRole: input.senderRole,
+        body: trimmed,
+        createdAt: serverTimestamp()
+      });
+
+      batch.update(doc(db, 'inbound_mailbox', input.messageId), {
+        repliesCount: increment(1),
+        lastReplyPreview: trimmed.slice(0, 300),
+        lastRepliedAt: serverTimestamp(),
+        readStatus: input.senderRole === 'admin' ? 'replied' : 'new',
+        updatedAt: serverTimestamp()
+      });
+
+      await batch.commit();
+
+      if (input.senderRole === 'admin' && input.recipientUid && input.recipientUid !== uid) {
+        this.createNotification({
+          recipientUid: input.recipientUid,
+          actorName: input.senderName,
+          type: 'admin_reply',
+          titleAr: `ردّت إدارة اكتشف البحرين على رسالتك (${input.ticketRef || ''})`.trim(),
+          titleEn: `Discover Bahrain Admin replied to your message (${input.ticketRef || ''})`.trim(),
+          targetSection: 'mailbox',
+          targetId: input.ticketRef || input.messageId
+        });
+      }
+
+      if (input.senderRole === 'admin' && input.ticketRef) {
+        try {
+          const idToken = await auth.currentUser?.getIdToken();
+          if (idToken) {
+            fetch('/api/admin/mailbox/reply', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${idToken}`
+              },
+              body: JSON.stringify({
+                ticketRef: input.ticketRef,
+                body: trimmed,
+                senderName: input.senderName
+              })
+            }).catch(() => {});
+          }
+        } catch {
+          // Non-blocking WS mirror
+        }
+      }
+
+      return replyId;
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, `inbound_mailbox/${input.messageId}/replies/${replyId}`);
+    }
+  },
+
+  async updateInboundMailStatusAdmin(
+    messageId: string,
+    status: InboundMailStatus,
+    adminNotes?: string
+  ) {
+    try {
+      const payload: Record<string, unknown> = {
+        status,
+        updatedAt: serverTimestamp()
+      };
+      if (adminNotes !== undefined) {
+        payload.adminNotes = adminNotes.trim().slice(0, 500);
+      }
+      await updateDoc(doc(db, 'inbound_mailbox', messageId), payload);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `inbound_mailbox/${messageId}`);
+    }
+  },
+
+  // -------------------------------------------------------------------------
+  // Real-Time Live Chat (Signed-in Persistent Firestore + WS Alert Hooks)
+  // -------------------------------------------------------------------------
+  subscribeMyLiveChatSessions(
+    onData: (sessions: LiveChatSession[]) => void,
+    onError?: (err: unknown) => void
+  ): Unsubscribe {
+    const uid = auth.currentUser?.uid;
+    if (!uid) {
+      onData([]);
+      return () => {};
+    }
+    const q = query(collection(db, 'live_chats'), where('visitorUid', '==', uid), limit(20));
+    return onSnapshot(
+      q,
+      (snap) => {
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<LiveChatSession, 'id'>) }))
+          .sort((a, b) => extractTimestampMs(b.updatedAt) - extractTimestampMs(a.updatedAt));
+        onData(list);
+      },
+      (err) => {
+        if (onError) onError(err);
+      }
+    );
+  },
+
+  subscribeAllLiveChatSessionsAdmin(
+    onData: (sessions: LiveChatSession[]) => void,
+    onError?: (err: unknown) => void
+  ): Unsubscribe {
+    const q = query(collection(db, 'live_chats'), limit(80));
+    return onSnapshot(
+      q,
+      (snap) => {
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<LiveChatSession, 'id'>) }))
+          .sort((a, b) => extractTimestampMs(b.updatedAt) - extractTimestampMs(a.updatedAt));
+        onData(list);
+      },
+      (err) => {
+        if (onError) onError(err);
+      }
+    );
+  },
+
+  subscribeLiveChatMessages(
+    sessionId: string,
+    onData: (messages: LiveChatMessage[]) => void,
+    onError?: (err: unknown) => void
+  ): Unsubscribe {
+    const q = query(
+      collection(db, 'live_chats', sessionId, 'messages'),
+      where('sessionId', '==', sessionId),
+      limit(100)
+    );
+    return onSnapshot(
+      q,
+      (snap) => {
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<LiveChatMessage, 'id'>) }))
+          .sort((a, b) => extractTimestampMs(a.createdAt) - extractTimestampMs(b.createdAt));
+        onData(list);
+      },
+      (err) => {
+        if (onError) onError(err);
+      }
+    );
+  },
+
+  async startLiveChatSession(input: {
+    topic: string;
+    visitorName: string;
+    visitorEmail?: string;
+    initialMessage: string;
+  }): Promise<string> {
+    const uid = auth.currentUser?.uid;
+    if (!uid) throw new Error('Sign in required to start persistent live chat.');
+    const trimmed = input.initialMessage.trim().slice(0, 1200);
+    if (!trimmed) throw new Error('Please enter a message to start live chat.');
+
+    const spamCheck = scoreInboundSpam(input.visitorEmail || 'member@discoverbahren.com', input.topic, trimmed);
+    if (spamCheck.spamScore >= 60) {
+      throw new Error(
+        'تم حجب الرسالة بواسطة نظام الحماية من السبام. / Message blocked by anti-spam protection.'
+      );
+    }
+
+    const sessionId = makeDocId('lchat');
+    const msgId = makeDocId('lmsg');
+    const batch = writeBatch(db);
+    try {
+      const sessionPayload: Record<string, unknown> = {
+        visitorUid: uid,
+        visitorName: input.visitorName.trim().slice(0, 80) || 'Member',
+        topic: input.topic.trim().slice(0, 120) || 'Live Support',
+        status: 'open',
+        unreadByAdmin: 1,
+        unreadByUser: 0,
+        lastMessage: trimmed.slice(0, 500),
+        lastSenderRole: 'user',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+      if (input.visitorEmail?.trim()) {
+        sessionPayload.visitorEmail = input.visitorEmail.trim().slice(0, 160);
+      }
+
+      batch.set(doc(db, 'live_chats', sessionId), sessionPayload);
+      batch.set(doc(db, 'live_chats', sessionId, 'messages', msgId), {
+        sessionId,
+        senderUid: uid,
+        senderName: input.visitorName.trim().slice(0, 80) || 'Member',
+        senderRole: 'user',
+        text: trimmed,
+        createdAt: serverTimestamp()
+      });
+
+      await batch.commit();
+
+      try {
+        const idToken = await auth.currentUser?.getIdToken();
+        if (idToken) {
+          fetch('/api/live-chat/notify-firestore', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${idToken}`
+            },
+            body: JSON.stringify({
+              sessionId,
+              topic: input.topic,
+              preview: trimmed,
+              isNewSession: true,
+              senderName: input.visitorName
+            })
+          }).catch(() => {});
+        }
+      } catch {
+        // Non-blocking external alert
+      }
+
+      return sessionId;
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, `live_chats/${sessionId}`);
+    }
+  },
+
+  async sendLiveChatMessage(input: {
+    sessionId: string;
+    text: string;
+    senderRole: 'user' | 'admin';
+    senderName: string;
+    notifyVisitorUid?: string;
+  }): Promise<string> {
+    const uid = auth.currentUser?.uid;
+    if (!uid) throw new Error('Authentication required to send live chat message.');
+    const trimmed = input.text.trim().slice(0, 1200);
+    if (!trimmed) throw new Error('Message cannot be empty.');
+
+    if (input.senderRole === 'user') {
+      const spamCheck = scoreInboundSpam('member@discoverbahren.com', 'live_chat', trimmed);
+      if (spamCheck.spamScore >= 60) {
+        throw new Error(
+          'تم حجب الرسالة بواسطة نظام الحماية من السبام. / Message blocked by anti-spam protection.'
+        );
+      }
+    }
+
+    const msgId = makeDocId('lmsg');
+    const batch = writeBatch(db);
+    try {
+      batch.set(doc(db, 'live_chats', input.sessionId, 'messages', msgId), {
+        sessionId: input.sessionId,
+        senderUid: uid,
+        senderName: input.senderName.trim().slice(0, 80) || 'Member',
+        senderRole: input.senderRole,
+        text: trimmed,
+        createdAt: serverTimestamp()
+      });
+
+      const sessionUpdate: Record<string, unknown> = {
+        lastMessage: trimmed.slice(0, 500),
+        lastSenderRole: input.senderRole,
+        status: input.senderRole === 'admin' ? 'active' : 'open',
+        updatedAt: serverTimestamp()
+      };
+      if (input.senderRole === 'user') {
+        sessionUpdate.unreadByAdmin = increment(1);
+      } else {
+        sessionUpdate.unreadByUser = increment(1);
+        sessionUpdate.unreadByAdmin = 0;
+      }
+
+      batch.update(doc(db, 'live_chats', input.sessionId), sessionUpdate);
+      await batch.commit();
+
+      if (input.senderRole === 'admin' && input.notifyVisitorUid && input.notifyVisitorUid !== uid) {
+        this.createNotification({
+          recipientUid: input.notifyVisitorUid,
+          actorName: input.senderName,
+          type: 'live_chat',
+          titleAr: `رسالة جديدة من إدارة اكتشف البحرين في المحادثة المباشرة`,
+          titleEn: `New message from Discover Bahrain Support in Live Chat`,
+          targetSection: 'livechat',
+          targetId: input.sessionId
+        });
+      }
+
+      return msgId;
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, `live_chats/${input.sessionId}/messages/${msgId}`);
+    }
+  },
+
+  async markLiveChatSessionRead(sessionId: string, readerRole: 'user' | 'admin') {
+    try {
+      await updateDoc(doc(db, 'live_chats', sessionId), {
+        [readerRole === 'admin' ? 'unreadByAdmin' : 'unreadByUser']: 0,
+        updatedAt: serverTimestamp()
+      });
+    } catch {
+      // Non-blocking read receipt
+    }
+  },
+
+  async setLiveChatSessionStatusAdmin(sessionId: string, status: 'open' | 'active' | 'closed') {
+    try {
+      await updateDoc(doc(db, 'live_chats', sessionId), {
+        status,
+        updatedAt: serverTimestamp()
+      });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `live_chats/${sessionId}`);
     }
   },
 
@@ -2033,7 +2770,8 @@ export const firestoreService = {
       properties,
       events,
       subscriptions,
-      revenue
+      revenue,
+      inboundMailbox
     ] = await Promise.all([
       this.listAllNewsAdmin(),
       this.listNewsSourcesAdmin(),
@@ -2048,7 +2786,8 @@ export const firestoreService = {
       this.listPropertyListings(),
       this.listAllEventSubmissionsAdmin(),
       this.listAllSubscriptionsAdmin(),
-      this.listRevenueRecordsAdmin()
+      this.listRevenueRecordsAdmin(),
+      this.listAllInboundMailboxAdmin()
     ]);
 
     return {
@@ -2068,7 +2807,8 @@ export const firestoreService = {
         properties: properties.length,
         events: events.length,
         subscriptions: subscriptions.length,
-        revenue: revenue.length
+        revenue: revenue.length,
+        inboundMailbox: inboundMailbox.length
       },
       data: {
         news,
@@ -2084,7 +2824,8 @@ export const firestoreService = {
         properties,
         events,
         subscriptions,
-        revenue
+        revenue,
+        inboundMailbox
       }
     };
   }

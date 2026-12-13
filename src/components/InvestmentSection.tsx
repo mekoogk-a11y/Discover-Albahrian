@@ -30,6 +30,7 @@ import {
   Check
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { KhaleejiDivider, SectionKicker } from './KhaleejiOrnament';
 import {
   investmentAdvantages,
   investmentOpportunities,
@@ -176,29 +177,28 @@ export const InvestmentSection: React.FC<InvestmentSectionProps> = ({
   ];
 
   return (
-    <section id="investment" className="relative py-16 sm:py-20 bg-stone-50 dark:bg-[#071327] border-t border-stone-200/80 dark:border-slate-800 overflow-hidden transition-colors">
-      
-      {/* Decorative Background Elements */}
-      <div className="absolute top-0 inset-x-0 h-40 bg-gradient-to-b from-stone-200/40 dark:from-[#0B1D3A]/60 to-transparent pointer-events-none" />
-      <div className="absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-red-100/40 dark:bg-[#C8102E]/10 blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 left-10 w-80 h-80 rounded-full bg-amber-100/40 dark:bg-amber-500/10 blur-3xl pointer-events-none" />
-
+    <section id="investment" className="relative py-16 sm:py-20 bg-[#F4EFE4]/60 dark:bg-[#08162E] border-t border-[#E5DEC9] dark:border-[#C59B27]/20 overflow-hidden transition-colors khaleeji-lattice-bg">
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-red-600/10 via-amber-500/10 to-red-600/10 dark:from-[#C8102E]/20 dark:via-[#D4AF37]/15 dark:to-[#C8102E]/20 border border-red-600/20 dark:border-[#C8102E]/35 text-[#C8102E] dark:text-[#FF8A9D] font-semibold text-xs sm:text-sm mb-4 shadow-sm">
-            <Briefcase className="w-4 h-4 text-[#C8102E] dark:text-[#FF8A9D]" />
-            <span>{isAr ? 'بوابة الأعمال والاستثمار في مملكة البحرين' : 'Business & Investment Gateway to Bahrain'}</span>
-            <span className="text-stone-400 dark:text-slate-500">·</span>
-            <span className="text-amber-700 dark:text-[#E6C567] font-bold">{isAr ? 'رؤية 2030' : 'Vision 2030'}</span>
-          </div>
+          <SectionKicker
+            label={
+              isAr
+                ? 'بوابة الأعمال والاستثمار في مملكة البحرين · رؤية 2030'
+                : 'Business & Investment Gateway · Vision 2030'
+            }
+            icon={<Briefcase className="w-3.5 h-3.5" />}
+            className="mb-3"
+          />
 
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-black font-display text-stone-900 dark:text-white tracking-tight leading-snug">
+          <h2 className="text-2xl sm:text-4xl md:text-5xl font-black font-display text-[#0B1D3A] dark:text-[#FAF7F0] tracking-tight leading-snug">
             {isAr ? 'الاستثمار في البحرين: فرص ذهبية وريادة إقليمية' : 'Invest in Bahrain: High Growth & Strategic Gateway'}
           </h2>
 
-          <p className="mt-4 text-sm sm:text-lg text-stone-700 dark:text-slate-300 leading-relaxed font-medium">
+          <KhaleejiDivider className="mt-4 mb-4" />
+
+          <p className="text-sm sm:text-lg text-stone-700 dark:text-slate-300 leading-relaxed font-medium">
             {isAr
               ? 'تعتبر البحرين أكثر بيئات الأعمال تنافسية في الخليج العربي، بفضل التملك الأجنبي الكامل بنسبة 100%، وانعدام ضرائب الشركات، وأقل تكاليف تشغيل في المنطقة، والوصول المباشر للسوق السعودي والخليجي.'
               : 'Bahrain stands as the GCC\'s most cost-effective business environment, featuring 100% foreign ownership, zero corporate tax, lowest operational overhead, and frictionless direct access to the Saudi Arabian market.'}
@@ -211,7 +211,7 @@ export const InvestmentSection: React.FC<InvestmentSectionProps> = ({
             return (
               <div
                 key={adv.id}
-                className="bg-white dark:bg-[#0D1E3A] rounded-2xl p-5 sm:p-6 border border-stone-200/80 dark:border-slate-700/80 shadow-sm hover:shadow-md hover:border-red-300 dark:hover:border-[#C8102E]/60 transition-all duration-200 group relative flex flex-col justify-between"
+                className="bg-white dark:bg-[#0B1C38] rounded-2xl p-5 sm:p-6 border border-[#E5DEC9] dark:border-[#C59B27]/25 shadow-sm khaleeji-card group relative flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4 gap-3">

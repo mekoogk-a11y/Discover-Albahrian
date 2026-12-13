@@ -151,7 +151,7 @@ service cloud.firestore {
         isValidId(data.actorUid) &&
         data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 80 &&
         data.type is string && data.type.size() <= 24 &&
-        data.type in ['like', 'comment', 'follow', 'message', 'system', 'application', 'inquiry'] &&
+        data.type in ['like', 'comment', 'reply', 'follow', 'message', 'live_chat', 'admin_reply', 'system', 'application', 'inquiry'] &&
         data.titleAr is string && data.titleAr.size() >= 2 && data.titleAr.size() <= 180 &&
         data.titleEn is string && data.titleEn.size() >= 2 && data.titleEn.size() <= 180 &&
         isOptionalString(data, 'targetSection', 80) &&
@@ -197,11 +197,30 @@ service cloud.firestore {
 
     function isValidPostComment(data) {
       return data.keys().hasAll(['postId', 'authorId', 'authorName', 'content', 'status', 'createdAt']) &&
-        data.keys().hasOnly(['postId', 'authorId', 'authorName', 'authorPhotoURL', 'content', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['postId', 'authorId', 'authorName', 'authorPhotoURL', 'parentId', 'replyToName', 'content', 'status', 'createdAt']) &&
         isValidId(data.postId) &&
         isValidId(data.authorId) &&
         data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
         isOptionalString(data, 'authorPhotoURL', 500) &&
+        (!('parentId' in data) || isValidId(data.parentId)) &&
+        isOptionalString(data, 'replyToName', 60) &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 800 &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['published', 'removed'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidEngagementComment(data) {
+      return data.keys().hasAll(['targetType', 'targetId', 'authorId', 'authorName', 'content', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['targetType', 'targetId', 'authorId', 'authorName', 'authorPhotoURL', 'parentId', 'replyToName', 'content', 'status', 'createdAt']) &&
+        data.targetType is string && data.targetType.size() <= 16 &&
+        data.targetType in ['news', 'ad'] &&
+        isValidId(data.targetId) &&
+        isValidId(data.authorId) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+        isOptionalString(data, 'authorPhotoURL', 500) &&
+        (!('parentId' in data) || isValidId(data.parentId)) &&
+        isOptionalString(data, 'replyToName', 60) &&
         data.content is string && data.content.size() >= 1 && data.content.size() <= 800 &&
         data.status is string && data.status.size() <= 20 &&
         data.status in ['published', 'removed'] &&
@@ -292,8 +311,8 @@ service cloud.firestore {
       return data.keys().hasAll(['reporterId', 'targetType', 'targetId', 'reason', 'status', 'createdAt', 'updatedAt']) &&
         data.keys().hasOnly(['reporterId', 'targetType', 'targetId', 'targetAuthorId', 'reason', 'details', 'status', 'createdAt', 'updatedAt']) &&
         isValidId(data.reporterId) &&
-        data.targetType is string && data.targetType.size() <= 20 &&
-        data.targetType in ['post', 'comment', 'user', 'listing', 'story', 'group'] &&
+        data.targetType is string && data.targetType.size() <= 24 &&
+        data.targetType in ['post', 'comment', 'user', 'listing', 'story', 'group', 'news_comment', 'ad_comment', 'live_chat', 'inbound_mail'] &&
         isValidId(data.targetId) &&
         isOptionalString(data, 'targetAuthorId', 128) &&
         data.reason is string && data.reason.size() <= 32 &&
@@ -674,7 +693,12 @@ service cloud.firestore {
 
     function isValidPlatformSettings(data) {
       return data.keys().hasAll(['defaultLanguage', 'enableMarketplace', 'enableJobs', 'enableProperties', 'enableSocial', 'updatedBy', 'updatedAt']) &&
-        data.keys().hasOnly(['defaultLanguage', 'announcementAr', 'announcementEn', 'enableMarketplace', 'enableJobs', 'enableProperties', 'enableSocial', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'defaultLanguage', 'announcementAr', 'announcementEn',
+          'enableMarketplace', 'enableJobs', 'enableProperties', 'enableSocial',
+          'enableLiveChat', 'enableAdminEmailAlerts', 'enableAdminWhatsappAlerts',
+          'updatedBy', 'updatedAt'
+        ]) &&
         data.defaultLanguage is string && data.defaultLanguage.size() == 2 &&
         data.defaultLanguage in ['ar', 'en'] &&
         isOptionalString(data, 'announcementAr', 240) &&
@@ -683,6 +707,9 @@ service cloud.firestore {
         data.enableJobs is bool &&
         data.enableProperties is bool &&
         data.enableSocial is bool &&
+        isOptionalBool(data, 'enableLiveChat') &&
+        isOptionalBool(data, 'enableAdminEmailAlerts') &&
+        isOptionalBool(data, 'enableAdminWhatsappAlerts') &&
         data.updatedBy is string && data.updatedBy.size() <= 128 &&
         data.updatedAt is timestamp;
     }
@@ -696,6 +723,99 @@ service cloud.firestore {
         data.aiQueries is int && data.aiQueries >= 0 &&
         data.communityActions is int && data.communityActions >= 0 &&
         data.updatedAt is timestamp;
+    }
+
+    function isValidInboundMailMessage(data) {
+      return data.keys().hasAll([
+          'toAddress', 'direction', 'ticketRef', 'senderUid', 'senderName', 'senderEmail',
+          'subject', 'body', 'channel', 'category', 'priority', 'priorityScore', 'spamScore',
+          'language', 'dedupHash', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'toAddress', 'direction', 'ticketRef', 'senderUid', 'senderName', 'senderEmail',
+          'subject', 'body', 'channel', 'category', 'priority', 'priorityScore', 'spamScore',
+          'language', 'dedupHash', 'status', 'readStatus', 'repliesCount', 'lastReplyPreview',
+          'lastRepliedAt', 'emailAlertStatus', 'whatsappAlertStatus', 'adminNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.toAddress is string && data.toAddress.size() <= 40 && data.toAddress == 'info@discoverbahren.com' &&
+        data.direction is string && data.direction.size() <= 20 && data.direction == 'inbound_only' &&
+        data.ticketRef is string && data.ticketRef.size() >= 10 && data.ticketRef.size() <= 40 &&
+        data.ticketRef.matches('^BH-INB-[0-9]{8}-[A-Z0-9]{4,8}$') &&
+        isValidId(data.senderUid) &&
+        data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 100 &&
+        data.senderEmail is string && data.senderEmail.size() >= 5 && data.senderEmail.size() <= 160 &&
+        data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 160 &&
+        data.body is string && data.body.size() >= 10 && data.body.size() <= 3000 &&
+        data.channel is string && data.channel.size() <= 30 &&
+        data.channel in ['social', 'contact', 'community_hub', 'email_gateway'] &&
+        data.category is string && data.category.size() <= 30 &&
+        data.category in ['social_community', 'tourism', 'business', 'media_press', 'support', 'general'] &&
+        data.priority is string && data.priority.size() <= 16 &&
+        data.priority in ['high', 'normal', 'low'] &&
+        data.priorityScore is int && data.priorityScore >= 0 && data.priorityScore <= 100 &&
+        data.spamScore is int && data.spamScore >= 0 && data.spamScore <= 100 &&
+        data.language is string && data.language.size() <= 4 &&
+        data.language in ['ar', 'en'] &&
+        data.dedupHash is string && data.dedupHash.size() >= 8 && data.dedupHash.size() <= 64 &&
+        data.status is string && data.status.size() <= 20 &&
+        data.status in ['received', 'triaged', 'archived', 'quarantined'] &&
+        (!('readStatus' in data) || (data.readStatus is string && data.readStatus.size() <= 16 && data.readStatus in ['new', 'read', 'replied'])) &&
+        isOptionalInt(data, 'repliesCount', 0) &&
+        isOptionalString(data, 'lastReplyPreview', 300) &&
+        (!('lastRepliedAt' in data) || data.lastRepliedAt is timestamp) &&
+        (!('emailAlertStatus' in data) || (data.emailAlertStatus is string && data.emailAlertStatus.size() <= 30 && data.emailAlertStatus in ['sent', 'not_configured', 'skipped', 'failed'])) &&
+        (!('whatsappAlertStatus' in data) || (data.whatsappAlertStatus is string && data.whatsappAlertStatus.size() <= 30 && data.whatsappAlertStatus in ['sent', 'not_configured', 'skipped', 'failed'])) &&
+        isOptionalString(data, 'adminNotes', 500) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInboundMailReply(data) {
+      return data.keys().hasAll(['messageId', 'senderUid', 'senderName', 'senderRole', 'body', 'createdAt']) &&
+        data.keys().hasOnly(['messageId', 'senderUid', 'senderName', 'senderRole', 'body', 'createdAt']) &&
+        isValidId(data.messageId) &&
+        isValidId(data.senderUid) &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
+        data.senderRole is string && data.senderRole.size() <= 16 &&
+        data.senderRole in ['admin', 'visitor'] &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 2000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidLiveChatSession(data) {
+      return data.keys().hasAll([
+          'visitorUid', 'visitorName', 'topic', 'status',
+          'unreadByAdmin', 'unreadByUser', 'lastMessage', 'lastSenderRole', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'visitorUid', 'visitorName', 'visitorEmail', 'topic', 'status',
+          'unreadByAdmin', 'unreadByUser', 'lastMessage', 'lastSenderRole', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.visitorUid) &&
+        data.visitorName is string && data.visitorName.size() >= 1 && data.visitorName.size() <= 80 &&
+        isOptionalString(data, 'visitorEmail', 160) &&
+        data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 120 &&
+        data.status is string && data.status.size() <= 16 &&
+        data.status in ['open', 'active', 'closed'] &&
+        data.unreadByAdmin is int && data.unreadByAdmin >= 0 &&
+        data.unreadByUser is int && data.unreadByUser >= 0 &&
+        data.lastMessage is string && data.lastMessage.size() <= 500 &&
+        data.lastSenderRole is string && data.lastSenderRole.size() <= 16 &&
+        data.lastSenderRole in ['user', 'admin'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLiveChatMessage(data) {
+      return data.keys().hasAll(['sessionId', 'senderUid', 'senderName', 'senderRole', 'text', 'createdAt']) &&
+        data.keys().hasOnly(['sessionId', 'senderUid', 'senderName', 'senderRole', 'text', 'createdAt']) &&
+        isValidId(data.sessionId) &&
+        isValidId(data.senderUid) &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
+        data.senderRole is string && data.senderRole.size() <= 16 &&
+        data.senderRole in ['user', 'admin'] &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 1200 &&
+        data.createdAt is timestamp;
     }
 
     // -------------------------------------------------------------------------
@@ -885,7 +1005,7 @@ service cloud.firestore {
       match /notifications/{notifId} {
         allow get: if isSignedIn() && isValidId(userId) && isValidId(notifId) && (isOwner(userId) || isAdmin());
         allow list: if isSignedIn() && (isOwner(userId) || isAdmin()) && resource.data.recipientUid == userId;
-        allow create: if isSignedIn() && isVerified() && isNotSuspended() && isValidId(userId) && isValidId(notifId) &&
+        allow create: if isSignedIn() && isVerified() && (isNotSuspended() || isAdmin()) && isValidId(userId) && isValidId(notifId) &&
           isValidUserNotification(incoming()) &&
           incoming().recipientUid == userId &&
           incoming().actorUid == request.auth.uid &&
@@ -1182,6 +1302,28 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time;
       allow delete: if isAdmin() && isValidId(newsId);
+
+      match /comments/{commentId} {
+        allow get: if isValidId(newsId) && isValidId(commentId) && (existing().status == 'published' || isOwner(existing().authorId) || isAdmin());
+        allow list: if (resource.data.status == 'published' && resource.data.targetType == 'news' && resource.data.targetId == newsId) || (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+        allow create: if isSignedIn() && isVerified() && isNotSuspended() &&
+          isValidId(newsId) && isValidId(commentId) &&
+          isValidEngagementComment(incoming()) &&
+          incoming().targetType == 'news' &&
+          incoming().targetId == newsId &&
+          incoming().authorId == request.auth.uid &&
+          incoming().status == 'published' &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/news_items/$(newsId)) &&
+          get(/databases/$(database)/documents/news_items/$(newsId)).data.status == 'published';
+        allow update: if isAdmin() && isValidId(newsId) && isValidId(commentId) &&
+          isValidEngagementComment(incoming()) &&
+          incoming().targetType == existing().targetType &&
+          incoming().targetId == existing().targetId &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt;
+        allow delete: if isSignedIn() && isVerified() && isValidId(newsId) && isValidId(commentId) && (isOwner(existing().authorId) || isAdmin());
+      }
     }
 
     // 7. Commercial Ad Campaigns (Public Metadata Only; Zero PII)
@@ -1217,6 +1359,28 @@ service cloud.firestore {
           )
         );
       allow delete: if isAdmin() && isValidId(adId);
+
+      match /comments/{commentId} {
+        allow get: if isValidId(adId) && isValidId(commentId) && (existing().status == 'published' || isOwner(existing().authorId) || isAdmin());
+        allow list: if (resource.data.status == 'published' && resource.data.targetType == 'ad' && resource.data.targetId == adId) || (isSignedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+        allow create: if isSignedIn() && isVerified() && isNotSuspended() &&
+          isValidId(adId) && isValidId(commentId) &&
+          isValidEngagementComment(incoming()) &&
+          incoming().targetType == 'ad' &&
+          incoming().targetId == adId &&
+          incoming().authorId == request.auth.uid &&
+          incoming().status == 'published' &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/ad_campaigns/$(adId)) &&
+          get(/databases/$(database)/documents/ad_campaigns/$(adId)).data.status == 'approved';
+        allow update: if isAdmin() && isValidId(adId) && isValidId(commentId) &&
+          isValidEngagementComment(incoming()) &&
+          incoming().targetType == existing().targetType &&
+          incoming().targetId == existing().targetId &&
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt;
+        allow delete: if isSignedIn() && isVerified() && isValidId(adId) && isValidId(commentId) && (isOwner(existing().authorId) || isAdmin());
+      }
 
       match /private/{docId} {
         allow get: if isSignedIn() && isValidId(adId) && isValidId(docId) && (existing().advertiserUid == request.auth.uid || isAdmin());
@@ -1524,6 +1688,149 @@ service cloud.firestore {
           )
         );
       allow delete: if isAdmin() && isValidId(dateId);
+    }
+
+    // 20. Receive-Only Social & Platform Mailbox (info@discoverbahren.com)
+    match /inbound_mailbox/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId) && (
+        isOwner(existing().senderUid) || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.senderUid == request.auth.uid || isAdmin()
+      );
+      allow create: if isSignedIn() && isVerified() && isValidId(messageId) &&
+        (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) || isNotSuspended()) &&
+        isValidInboundMailMessage(incoming()) &&
+        incoming().senderUid == request.auth.uid &&
+        incoming().toAddress == 'info@discoverbahren.com' &&
+        incoming().direction == 'inbound_only' &&
+        incoming().status in ['received', 'quarantined'] &&
+        (!('readStatus' in incoming()) || incoming().readStatus == 'new') &&
+        (!('repliesCount' in incoming()) || incoming().repliesCount == 0) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() && isVerified() && isValidId(messageId) &&
+        isValidInboundMailMessage(incoming()) &&
+        incoming().senderUid == existing().senderUid &&
+        incoming().toAddress == existing().toAddress &&
+        incoming().direction == existing().direction &&
+        incoming().ticketRef == existing().ticketRef &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            isOwner(existing().senderUid) &&
+            existing().status != 'quarantined' &&
+            incoming().status == existing().status &&
+            incoming().readStatus == 'new' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'repliesCount', 'lastReplyPreview', 'lastRepliedAt', 'readStatus', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(messageId);
+
+      match /replies/{replyId} {
+        allow get: if isSignedIn() && isValidId(messageId) && isValidId(replyId) && (
+          isAdmin() ||
+          get(/databases/$(database)/documents/inbound_mailbox/$(messageId)).data.senderUid == request.auth.uid
+        );
+        allow list: if isSignedIn() && resource.data.messageId == messageId && (
+          isAdmin() ||
+          get(/databases/$(database)/documents/inbound_mailbox/$(messageId)).data.senderUid == request.auth.uid
+        );
+        allow create: if isSignedIn() && isVerified() &&
+          isValidId(messageId) && isValidId(replyId) &&
+          isValidInboundMailReply(incoming()) &&
+          incoming().messageId == messageId &&
+          incoming().senderUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/inbound_mailbox/$(messageId)) && (
+            (isAdmin() && incoming().senderRole == 'admin') ||
+            (
+              incoming().senderRole == 'visitor' &&
+              get(/databases/$(database)/documents/inbound_mailbox/$(messageId)).data.senderUid == request.auth.uid &&
+              get(/databases/$(database)/documents/inbound_mailbox/$(messageId)).data.status != 'quarantined' &&
+              (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) || isNotSuspended())
+            )
+          );
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(messageId) && isValidId(replyId);
+      }
+    }
+
+    // 21. Real-Time Live Chat Sessions & Messages (Participant + Admin Isolated)
+    match /live_chats/{sessionId} {
+      allow get: if isSignedIn() && isValidId(sessionId) && (
+        isOwner(existing().visitorUid) || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.visitorUid == request.auth.uid || isAdmin()
+      );
+      allow create: if isSignedIn() && isVerified() && isValidId(sessionId) &&
+        (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) || isNotSuspended()) &&
+        isValidLiveChatSession(incoming()) &&
+        incoming().visitorUid == request.auth.uid &&
+        incoming().status == 'open' &&
+        incoming().unreadByUser == 0 &&
+        incoming().lastSenderRole == 'user' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() && isVerified() && isValidId(sessionId) &&
+        isValidLiveChatSession(incoming()) &&
+        incoming().visitorUid == existing().visitorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            isOwner(existing().visitorUid) &&
+            incoming().unreadByUser == 0 &&
+            incoming().unreadByAdmin == existing().unreadByAdmin &&
+            incoming().lastMessage == existing().lastMessage &&
+            incoming().lastSenderRole == existing().lastSenderRole &&
+            incoming().status == existing().status &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['unreadByUser', 'updatedAt'])
+          ) ||
+          (
+            isOwner(existing().visitorUid) &&
+            (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) || isNotSuspended()) &&
+            (existing().status != 'closed' || incoming().status == 'open') &&
+            incoming().lastSenderRole == 'user' &&
+            incoming().unreadByAdmin >= existing().unreadByAdmin &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'unreadByAdmin', 'unreadByUser', 'lastMessage', 'lastSenderRole', 'status', 'topic', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(sessionId);
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(sessionId) && isValidId(messageId) && (
+          isAdmin() ||
+          get(/databases/$(database)/documents/live_chats/$(sessionId)).data.visitorUid == request.auth.uid
+        );
+        allow list: if isSignedIn() && resource.data.sessionId == sessionId && (
+          isAdmin() ||
+          get(/databases/$(database)/documents/live_chats/$(sessionId)).data.visitorUid == request.auth.uid
+        );
+        allow create: if isSignedIn() && isVerified() &&
+          isValidId(sessionId) && isValidId(messageId) &&
+          isValidLiveChatMessage(incoming()) &&
+          incoming().sessionId == sessionId &&
+          incoming().senderUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/live_chats/$(sessionId)) && (
+            (isAdmin() && incoming().senderRole == 'admin') ||
+            (
+              incoming().senderRole == 'user' &&
+              get(/databases/$(database)/documents/live_chats/$(sessionId)).data.visitorUid == request.auth.uid &&
+              get(/databases/$(database)/documents/live_chats/$(sessionId)).data.status != 'closed' &&
+              (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) || isNotSuspended())
+            )
+          );
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(sessionId) && isValidId(messageId);
+      }
     }
   }
 }

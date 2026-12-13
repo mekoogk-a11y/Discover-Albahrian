@@ -13,6 +13,7 @@ import {
   Heart,
   Share2
 } from 'lucide-react';
+import { KhaleejiDivider, SectionKicker } from './KhaleejiOrnament';
 
 interface HospitalitySectionProps {
   items: HospitalityItem[];
@@ -45,19 +46,21 @@ export const HospitalitySection: React.FC<HospitalitySectionProps> = ({
   const filteredItems = items.filter((item) => item.type === activeCategory);
 
   return (
-    <section id="hospitality" className="py-14 sm:py-16 bg-[#FAF8F5] dark:bg-[#081730] border-b border-stone-200/80 dark:border-slate-800">
+    <section id="hospitality" className="py-14 sm:py-16 bg-[#FAF7F0] dark:bg-[#061124] border-b border-[#E5DEC9] dark:border-[#C59B27]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#FF8A9D] mb-2">
-            <span>🇧🇭</span>
-            <span>{language === 'ar' ? 'السياحة والضيافة في البحرين' : 'Bahrain Hospitality & Leisure'}</span>
-          </div>
-          <h2 className="text-2xl sm:text-4xl font-bold font-display text-stone-900 dark:text-white tracking-tight">
+          <SectionKicker
+            label={language === 'ar' ? 'السياحة والضيافة في البحرين' : 'Bahrain Hospitality & Leisure'}
+            icon={<Compass className="w-3.5 h-3.5" />}
+            className="mb-2.5"
+          />
+          <h2 className="text-2xl sm:text-4xl font-bold font-display text-[#0B1D3A] dark:text-[#FAF7F0] tracking-tight">
             {language === 'ar' ? 'الفنادق، المطاعم، الأسواق والأنشطة' : 'Hotels, Dining, Souqs & Activities'}
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 leading-relaxed">
+          <KhaleejiDivider className="my-3" />
+          <p className="text-sm sm:text-base text-stone-600 dark:text-slate-300 leading-relaxed">
             {language === 'ar'
               ? 'دليلك لأرقى الفنادق والمنتجعات، أشهى المطاعم البحرينية والعالمية، أعرق الأسواق الشعبية، وأمتع الأنشطة الترفيهية في المملكة.'
               : 'Your guide to premier luxury stays, authentic Khaleeji gastronomy, bustling bazaars, and scenic coastline tours.'}
@@ -98,7 +101,7 @@ export const HospitalitySection: React.FC<HospitalitySectionProps> = ({
             return (
               <article
                 key={item.id}
-                className="bg-white dark:bg-[#0B1D3A] rounded-3xl overflow-hidden border border-stone-200/90 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col group"
+                className="bg-white dark:bg-[#0B1C38] rounded-3xl overflow-hidden border border-[#E5DEC9] dark:border-[#C59B27]/25 shadow-xs khaleeji-card flex flex-col group"
               >
                 {/* Image */}
                 <div className="relative aspect-16/9 bg-stone-200 dark:bg-slate-900 overflow-hidden">

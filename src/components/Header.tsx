@@ -15,17 +15,21 @@ import {
   ShoppingBag,
   Briefcase,
   Building2,
-  Calendar
+  Calendar,
+  Bell
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { PWAInstallButton } from './PWAInstallButton';
 import { BahrainFlagAiIcon } from './BahrainFlagAiIcon';
+import { BahrainRoyalCrest } from './KhaleejiOrnament';
 
 interface HeaderProps {
   onOpenSearch: () => void;
   onOpenFavorites: () => void;
+  onOpenNotifications?: () => void;
+  unreadNotificationsCount?: number;
   onOpenAbout: () => void;
   onOpenAdmin: () => void;
   onOpenAssistant: () => void;
@@ -41,6 +45,8 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   onOpenSearch,
   onOpenFavorites,
+  onOpenNotifications,
+  unreadNotificationsCount = 0,
   onOpenAbout,
   onOpenAdmin,
   onOpenAssistant,
@@ -102,15 +108,17 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 dark:bg-[#0B1D3A]/95 backdrop-blur-md border-b border-stone-200/80 dark:border-slate-800 transition-colors duration-200">
+    <header className="sticky top-0 z-40 bg-[#FAF7F0]/95 dark:bg-[#061124]/95 backdrop-blur-md border-b border-[#E5DEC9]/90 dark:border-[#C59B27]/20 transition-colors duration-200 shadow-[0_1px_12px_rgba(11,29,58,0.04)]">
+      {/* Subtle Top Pearl-Gold Hairline */}
+      <div className="h-[2px] w-full bg-gradient-to-r from-[#C8102E] via-[#D4AF37] to-[#C8102E]" aria-hidden="true" />
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
-        {/* Zone 1: Brand Identity */}
-        <div className="flex items-center gap-2 min-w-0 shrink-0">
+        {/* Zone 1: Royal Brand Identity */}
+        <div className="flex items-center gap-2.5 min-w-0 shrink-0">
           <button
             onClick={() => handleNavClick('hero')}
-            className="flex items-center gap-2 text-start font-display text-base sm:text-lg font-extrabold tracking-tight text-[#0B1D3A] dark:text-white hover:text-[#C8102E] dark:hover:text-[#D4AF37] transition-colors min-h-[44px]"
+            className="group flex items-center gap-2.5 text-start font-display text-base sm:text-lg font-extrabold tracking-tight text-[#0B1D3A] dark:text-[#FAF7F0] hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors min-h-[44px]"
           >
-            <span className="text-xl shrink-0" aria-hidden="true">🇧🇭</span>
+            <BahrainRoyalCrest size="sm" className="group-hover:scale-105 transition-transform duration-300" />
             <span className="whitespace-nowrap">{t('appTitle')}</span>
           </button>
         </div>
@@ -126,15 +134,15 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 key={link.id}
                 onClick={() => handleNavClick(link.id)}
-                className={`relative py-1.5 transition-colors whitespace-nowrap shrink-0 ${
+                className={`relative py-2 transition-colors whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'text-[#C8102E] dark:text-[#D4AF37] font-bold'
-                    : 'hover:text-[#0B1D3A] dark:hover:text-white'
+                    ? 'text-[#C8102E] dark:text-[#E6C567] font-bold'
+                    : 'hover:text-[#0B1D3A] dark:hover:text-[#FAF7F0]'
                 }`}
               >
                 {link.label}
                 {isActive && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#C8102E] dark:bg-[#D4AF37] rounded-full" />
+                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[#C8102E] via-[#C59B27] to-[#C8102E] dark:from-[#E6C567] dark:to-[#C59B27]" />
                 )}
               </button>
             );
@@ -157,16 +165,16 @@ export const Header: React.FC<HeaderProps> = ({
                   onClick={() => setHubMenuOpen(false)}
                   aria-hidden="true"
                 />
-                <div className="absolute top-full mt-2 end-0 w-60 bg-white dark:bg-[#0E2448] rounded-2xl shadow-xl border border-stone-200 dark:border-slate-700 py-2 z-50">
+                <div className="absolute top-full mt-2 end-0 w-60 bg-[#FAF7F0] dark:bg-[#0B1C38] rounded-2xl shadow-2xl border border-[#E5DEC9] dark:border-[#C59B27]/30 py-2 z-50">
                   {ecosystemMoreLinks.map((item) => {
                     const Icon = item.icon;
                     return (
                       <button
                         key={item.id}
                         onClick={() => handleNavClick(item.id)}
-                        className="w-full px-4 py-2.5 text-start text-sm font-semibold text-stone-700 dark:text-slate-200 hover:bg-[#FAF8F5] dark:hover:bg-slate-800 hover:text-[#C8102E] dark:hover:text-[#D4AF37] flex items-center gap-2.5"
+                        className="w-full px-4 py-2.5 text-start text-sm font-semibold text-stone-700 dark:text-slate-200 hover:bg-white dark:hover:bg-[#10264C] hover:text-[#C8102E] dark:hover:text-[#E6C567] flex items-center gap-2.5 transition-colors"
                       >
-                        <Icon className="w-4 h-4 text-[#C8102E] dark:text-[#D4AF37] shrink-0" />
+                        <Icon className="w-4 h-4 text-[#C8102E] dark:text-[#E6C567] shrink-0" />
                         <span>{item.label}</span>
                       </button>
                     );
@@ -182,7 +190,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Discover Bahrain AI Assistant (Desktop & Tablet) */}
           <button
             onClick={onOpenAssistant}
-            className="hidden sm:inline-flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-bold text-white bg-[#C8102E] hover:bg-[#A50D25] rounded-xl shadow-xs border border-[#C8102E] transition-all whitespace-nowrap min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8102E]"
+            className="hidden sm:inline-flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#C8102E] to-[#A30D24] hover:brightness-110 rounded-xl shadow-xs border border-[#E6C567]/40 transition-all whitespace-nowrap min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8102E]"
             title={language === 'ar' ? 'مساعد اكتشف البحرين الذكي — Gemini AI' : 'Discover Bahrain AI — Gemini AI'}
           >
             <BahrainFlagAiIcon size="sm" animated={false} className="w-5 h-5" />
@@ -195,7 +203,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Theme Toggle (Light / Dark) */}
           <button
             onClick={toggleTheme}
-            className="min-w-[40px] min-h-[40px] sm:min-w-[42px] sm:min-h-[42px] inline-flex items-center justify-center text-stone-700 dark:text-amber-300 hover:text-[#0B1D3A] dark:hover:text-amber-200 hover:bg-stone-200/60 dark:hover:bg-slate-800 rounded-xl transition-colors"
+            className="min-w-[40px] min-h-[40px] sm:min-w-[42px] sm:min-h-[42px] inline-flex items-center justify-center text-stone-700 dark:text-[#E6C567] hover:text-[#0B1D3A] dark:hover:text-amber-200 hover:bg-[#F4EFE4] dark:hover:bg-[#10264C] rounded-xl transition-colors"
             title={theme === 'dark' ? (language === 'ar' ? 'الوضع النهاري' : 'Light Mode') : (language === 'ar' ? 'الوضع الليلي' : 'Dark Mode')}
             aria-label="Toggle Theme"
           >
@@ -205,23 +213,40 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Quick Search */}
           <button
             onClick={onOpenSearch}
-            className="min-w-[40px] min-h-[40px] sm:min-w-[42px] sm:min-h-[42px] inline-flex items-center justify-center text-stone-700 dark:text-slate-200 hover:text-[#0B1D3A] dark:hover:text-white hover:bg-stone-200/60 dark:hover:bg-slate-800 rounded-xl transition-colors"
+            className="min-w-[40px] min-h-[40px] sm:min-w-[42px] sm:min-h-[42px] inline-flex items-center justify-center text-stone-700 dark:text-slate-200 hover:text-[#0B1D3A] dark:hover:text-white hover:bg-[#F4EFE4] dark:hover:bg-[#10264C] rounded-xl transition-colors"
             title={t('searchPlaceholder')}
             aria-label="Search"
           >
             <Search className="w-4.5 h-4.5" />
           </button>
 
+          {/* Notifications Center Bell */}
+          {onOpenNotifications && (
+            <button
+              onClick={onOpenNotifications}
+              className="relative min-w-[40px] min-h-[40px] sm:min-w-[42px] sm:min-h-[42px] inline-flex items-center justify-center text-stone-700 dark:text-slate-200 hover:text-[#C8102E] dark:hover:text-[#E6C567] hover:bg-[#F4EFE4] dark:hover:bg-[#10264C] rounded-xl transition-colors"
+              title={language === 'ar' ? 'الإشعارات الفورية' : 'Notifications'}
+              aria-label={language === 'ar' ? 'مركز الإشعارات' : 'Notifications Center'}
+            >
+              <Bell className="w-4.5 h-4.5" />
+              {unreadNotificationsCount > 0 && (
+                <span className="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold text-white bg-[#C8102E] rounded-full ring-2 ring-[#FAF7F0] dark:ring-[#061124] tabular-nums">
+                  {unreadNotificationsCount}
+                </span>
+              )}
+            </button>
+          )}
+
           {/* Favorites (Tablet & Desktop; accessible in Mobile Drawer on < sm) */}
           <button
             onClick={onOpenFavorites}
-            className="hidden sm:inline-flex relative min-w-[42px] min-h-[42px] items-center justify-center text-stone-700 dark:text-slate-200 hover:text-[#C8102E] dark:hover:text-[#D4AF37] hover:bg-stone-200/60 dark:hover:bg-slate-800 rounded-xl transition-colors"
+            className="hidden sm:inline-flex relative min-w-[42px] min-h-[42px] items-center justify-center text-stone-700 dark:text-slate-200 hover:text-[#C8102E] dark:hover:text-[#E6C567] hover:bg-[#F4EFE4] dark:hover:bg-[#10264C] rounded-xl transition-colors"
             title={t('favorites')}
             aria-label="Favorites"
           >
             <Heart className="w-4.5 h-4.5" />
             {favoritesCount > 0 && (
-              <span className="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold text-white bg-[#C8102E] rounded-full ring-2 ring-white dark:ring-[#0B1D3A] tabular-nums">
+              <span className="absolute top-1 right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold text-white bg-[#C8102E] rounded-full ring-2 ring-[#FAF7F0] dark:ring-[#061124] tabular-nums">
                 {favoritesCount}
               </span>
             )}
@@ -230,28 +255,28 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Language Switch */}
           <button
             onClick={toggleLanguage}
-            className="inline-flex items-center justify-center gap-1 px-2.5 min-h-[40px] sm:min-h-[42px] text-xs sm:text-sm font-bold text-stone-800 dark:text-slate-100 hover:text-[#C8102E] dark:hover:text-[#D4AF37] hover:bg-stone-100 dark:hover:bg-slate-800 border border-stone-200 dark:border-slate-700 rounded-xl transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1 px-2.5 min-h-[40px] sm:min-h-[42px] text-xs sm:text-sm font-bold text-[#0B1D3A] dark:text-[#FAF7F0] hover:text-[#C8102E] dark:hover:text-[#E6C567] hover:bg-[#F4EFE4] dark:hover:bg-[#10264C] border border-[#E5DEC9] dark:border-[#C59B27]/25 rounded-xl transition-colors whitespace-nowrap"
             title={language === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
           >
-            <Globe className="w-4 h-4 text-stone-600 dark:text-slate-300 shrink-0" />
+            <Globe className="w-4 h-4 text-[#9E7B16] dark:text-[#E6C567] shrink-0" />
             <span>{language === 'ar' ? 'EN' : 'عربي'}</span>
           </button>
 
           {/* Auth / Profile (Tablet & Desktop; accessible in Mobile Drawer on < sm) */}
           <button
             onClick={onOpenAuth}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 min-h-[42px] text-xs sm:text-sm font-bold rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-[#122B54] hover:bg-stone-100 dark:hover:bg-slate-800 text-[#0B1D3A] dark:text-white transition-colors whitespace-nowrap"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 min-h-[42px] text-xs sm:text-sm font-bold rounded-xl border border-[#E5DEC9] dark:border-[#C59B27]/30 bg-white dark:bg-[#10264C] hover:bg-[#F4EFE4] dark:hover:bg-[#163160] text-[#0B1D3A] dark:text-[#FAF7F0] transition-colors whitespace-nowrap"
             title={user ? (profile?.displayName || user.email || '') : (language === 'ar' ? 'تسجيل الدخول' : 'Sign In')}
           >
             {profile?.photoURL ? (
               <img
                 src={profile.photoURL}
                 alt={profile.displayName}
-                className="w-5 h-5 rounded-full object-cover"
+                className="w-5 h-5 rounded-full object-cover ring-1 ring-[#C59B27]/50"
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <UserIcon className="w-4 h-4 text-[#C8102E] dark:text-[#D4AF37]" />
+              <UserIcon className="w-4 h-4 text-[#C8102E] dark:text-[#E6C567]" />
             )}
             <span className="max-w-[100px] truncate">
               {user
@@ -276,7 +301,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden min-w-[42px] min-h-[42px] inline-flex items-center justify-center text-stone-700 dark:text-slate-200 hover:text-stone-950 dark:hover:text-white hover:bg-stone-200/60 dark:hover:bg-slate-800 rounded-xl transition-colors"
+            className="lg:hidden min-w-[42px] min-h-[42px] inline-flex items-center justify-center text-[#0B1D3A] dark:text-[#FAF7F0] hover:bg-[#F4EFE4] dark:hover:bg-[#10264C] rounded-xl transition-colors"
             aria-label="Toggle Navigation Menu"
             aria-expanded={mobileMenuOpen}
           >
@@ -287,7 +312,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-stone-200 dark:border-slate-800 bg-white dark:bg-[#0B1D3A] px-4 pt-4 pb-6 space-y-4 shadow-xl max-h-[calc(100dvh-4rem)] overflow-y-auto animate-fade-in">
+        <div className="lg:hidden border-t border-[#E5DEC9] dark:border-[#C59B27]/25 bg-[#FAF7F0] dark:bg-[#061124] px-4 pt-4 pb-6 space-y-4 shadow-2xl max-h-[calc(100dvh-4.25rem)] overflow-y-auto animate-fade-in">
           {/* Quick Account & Favorites Bar for Phone */}
           <div className="grid grid-cols-2 gap-2.5 sm:hidden">
             <button

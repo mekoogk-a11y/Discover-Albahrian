@@ -125,7 +125,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
 
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 dark:bg-black/80 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto animate-fade-in">
-        <div className="w-full max-w-3xl bg-white dark:bg-[#0B1D3A] rounded-3xl shadow-2xl border border-stone-200 dark:border-slate-700 overflow-hidden my-auto flex flex-col max-h-[92dvh]">
+        <div className="w-full max-w-3xl bg-[#FAF7F0] dark:bg-[#0B1C38] rounded-3xl shadow-2xl border border-[#C59B27]/40 overflow-hidden my-auto flex flex-col max-h-[92dvh]">
           
           {/* Breadcrumb Trail Navigation */}
           <nav aria-label="مسار التصفح" className="px-4 sm:px-5 py-2.5 bg-stone-50 dark:bg-[#091730] border-b border-stone-200/80 dark:border-slate-800 shrink-0 text-xs">
@@ -392,7 +392,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
 
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 dark:bg-black/80 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto animate-fade-in">
-        <div className="w-full max-w-3xl bg-white dark:bg-[#0B1D3A] rounded-3xl shadow-2xl border border-stone-200 dark:border-slate-700 overflow-hidden my-auto flex flex-col max-h-[92dvh]">
+        <div className="w-full max-w-3xl bg-[#FAF7F0] dark:bg-[#0B1C38] rounded-3xl shadow-2xl border border-[#C59B27]/40 overflow-hidden my-auto flex flex-col max-h-[92dvh]">
           
           {/* Breadcrumb Trail Navigation */}
           <nav aria-label="مسار التصفح" className="px-4 sm:px-5 py-2.5 bg-stone-50 dark:bg-[#091730] border-b border-stone-200/80 dark:border-slate-800 shrink-0 text-xs">
@@ -555,7 +555,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
 
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto animate-fade-in">
-        <div className="w-full max-w-3xl bg-white dark:bg-[#0B1D3A] rounded-3xl shadow-2xl border border-stone-200 dark:border-slate-700 overflow-hidden my-3 sm:my-8 flex flex-col max-h-[92dvh]">
+        <div className="w-full max-w-3xl bg-[#FAF7F0] dark:bg-[#0B1C38] rounded-3xl shadow-2xl border border-[#C59B27]/40 overflow-hidden my-3 sm:my-8 flex flex-col max-h-[92dvh]">
           
           {/* Breadcrumb Trail Navigation */}
           <nav aria-label="مسار التصفح" className="px-4 sm:px-5 py-2.5 bg-stone-50 dark:bg-[#091730] border-b border-stone-200/80 dark:border-slate-800 shrink-0 text-xs">
@@ -684,7 +684,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
 
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto animate-fade-in">
-        <div className="w-full max-w-3xl bg-white dark:bg-[#0B1D3A] rounded-3xl shadow-2xl border border-stone-200 dark:border-slate-700 overflow-hidden my-3 sm:my-8 flex flex-col max-h-[92dvh]">
+        <div className="w-full max-w-3xl bg-[#FAF7F0] dark:bg-[#0B1C38] rounded-3xl shadow-2xl border border-[#C59B27]/40 overflow-hidden my-3 sm:my-8 flex flex-col max-h-[92dvh]">
           <div className="relative min-h-[220px] sm:min-h-0 sm:aspect-16/9 bg-stone-900 shrink-0">
             <img src={h.image} alt={name} className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/20 to-black/35" />
@@ -782,7 +782,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
 
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto animate-fade-in">
-        <div className="w-full max-w-3xl bg-white dark:bg-[#0B1D3A] rounded-3xl shadow-2xl border border-stone-200 dark:border-slate-700 overflow-hidden my-3 sm:my-8 flex flex-col max-h-[92dvh]">
+        <div className="w-full max-w-3xl bg-[#FAF7F0] dark:bg-[#0B1C38] rounded-3xl shadow-2xl border border-[#C59B27]/40 overflow-hidden my-3 sm:my-8 flex flex-col max-h-[92dvh]">
           <div className="relative min-h-[220px] sm:min-h-0 sm:aspect-16/9 bg-stone-900 shrink-0">
             <img src={r.image} alt={name} className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/20 to-black/35" />
@@ -880,7 +880,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto animate-fade-in">
-      <div className="w-full max-w-3xl bg-white dark:bg-[#0B1D3A] rounded-3xl shadow-2xl border border-stone-200 dark:border-slate-700 overflow-hidden my-3 sm:my-8 flex flex-col max-h-[92dvh]">
+      <div className="w-full max-w-3xl bg-[#FAF7F0] dark:bg-[#0B1C38] rounded-3xl shadow-2xl border border-[#C59B27]/40 overflow-hidden my-3 sm:my-8 flex flex-col max-h-[92dvh]">
         <div className="relative min-h-[220px] sm:min-h-0 sm:aspect-16/9 bg-stone-900 shrink-0">
           <img src={hosp.image} alt={hName} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/20 to-black/35" />

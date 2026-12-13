@@ -16,6 +16,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { firestoreService } from '../services/firestoreService';
 import { ListingInquiry, MarketplaceCategory, MarketplaceListing } from '../types';
+import { KhaleejiDivider, SectionKicker } from './KhaleejiOrnament';
 
 interface BahrainMarketplaceSectionProps {
   onOpenAuthModal: () => void;
@@ -179,21 +180,24 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
   return (
     <section
       id="marketplace"
-      className="py-16 bg-[#FAF8F5] dark:bg-[#071327] border-b border-stone-200/80 dark:border-slate-800 transition-colors"
+      className="py-16 sm:py-20 bg-[#FAF7F0] dark:bg-[#061124] border-b border-[#E5DEC9] dark:border-[#C59B27]/20 transition-colors"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#E6C567] mb-2">
-              <ShoppingBag className="w-4 h-4" />
-              <span>{language === 'ar' ? 'سوق البحرين المصنّف' : 'Bahrain Marketplace'}</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-bold font-display text-[#0B1D3A] dark:text-white tracking-tight">
+            <SectionKicker
+              label={language === 'ar' ? 'سوق البحرين المصنّف' : 'Bahrain Marketplace'}
+              icon={<ShoppingBag className="w-4 h-4 shrink-0" />}
+              align="start"
+              className="mb-2.5"
+            />
+            <h2 className="text-3xl sm:text-4xl font-bold font-display text-[#0B1D3A] dark:text-[#F5F1E8] tracking-tight">
               {language === 'ar'
                 ? 'بيع وشراء وتبادل الخدمات بأمان في البحرين'
                 : 'Classifieds, Local Products & Verified Services'}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 max-w-2xl">
+            <KhaleejiDivider align="start" className="my-3.5" />
+            <p className="text-sm sm:text-base text-[#3D4B63] dark:text-[#CBD5E1] max-w-2xl">
               {language === 'ar'
                 ? 'إعلانات حقيقية من الأعضاء مع نظام استفسارات محمي يحفظ خصوصية البائع والمشتري.'
                 : 'Real member listings protected by private buyer-to-seller inquiry routing without exposing public phone numbers.'}
@@ -204,21 +208,21 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
             {user && (
               <button
                 onClick={() => setInquiriesDrawerOpen((prev) => !prev)}
-                className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0D1E3A] border border-stone-200 dark:border-slate-700 text-xs font-bold text-[#0B1D3A] dark:text-white"
+                className="min-h-[42px] px-3.5 py-2 rounded-xl bg-[#F4EFE4] dark:bg-[#0B1C38] border border-[#E5DEC9] dark:border-[#C59B27]/25 text-xs font-bold text-[#0B1D3A] dark:text-[#F5F1E8]"
               >
                 {language === 'ar' ? 'استفساراتي' : 'My Inquiries'} ({inquiries.length})
               </button>
             )}
             <button
               onClick={() => (user ? setCreateOpen(true) : onOpenAuthModal())}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white text-xs sm:text-sm font-bold shadow-sm"
+              className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white text-xs sm:text-sm font-bold shadow-sm"
             >
               <Plus className="w-4 h-4" />
               <span>{language === 'ar' ? 'أضف إعلاناً في السوق' : 'Post Listing'}</span>
             </button>
             <button
               onClick={loadData}
-              className="p-2.5 rounded-xl bg-white dark:bg-[#0D1E3A] border border-stone-200 dark:border-slate-700 text-stone-600 dark:text-slate-200"
+              className="min-w-[42px] min-h-[42px] flex items-center justify-center p-2.5 rounded-xl bg-[#F4EFE4] dark:bg-[#0B1C38] border border-[#E5DEC9] dark:border-[#C59B27]/25 text-[#0B1D3A] dark:text-[#E6C567]"
               aria-label="Refresh Marketplace"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -228,13 +232,13 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
 
         {/* Private Inquiries Drawer */}
         {inquiriesDrawerOpen && user && (
-          <div className="bg-white dark:bg-[#0D1E3A] rounded-3xl p-5 border border-[#C9A227]/40 space-y-3">
-            <h3 className="font-bold text-sm text-[#0B1D3A] dark:text-white flex items-center gap-1.5">
+          <div className="bg-white dark:bg-[#0B1C38] rounded-3xl p-5 border border-[#C59B27]/45 space-y-3">
+            <h3 className="font-bold text-sm text-[#0B1D3A] dark:text-[#F5F1E8] flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
               <span>{language === 'ar' ? 'سجل الاستفسارات المحمية' : 'Protected Inquiries Inbox'}</span>
             </h3>
             {inquiries.length === 0 ? (
-              <p className="text-xs text-stone-500 dark:text-slate-400">
+              <p className="text-xs text-[#5A677D] dark:text-[#CBD5E1]">
                 {language === 'ar' ? 'لا توجد استفسارات مرسلة أو مستلمة بعد.' : 'No inquiries yet.'}
               </p>
             ) : (
@@ -242,11 +246,11 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                 {inquiries.map((inq) => (
                   <div
                     key={inq.id}
-                    className="p-3.5 rounded-2xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs sm:text-sm space-y-1"
+                    className="p-3.5 rounded-2xl bg-[#F4EFE4] dark:bg-[#061124] border border-[#E5DEC9] dark:border-[#C59B27]/25 text-xs sm:text-sm space-y-1"
                   >
-                    <div className="font-bold text-stone-900 dark:text-white">{inq.targetTitle}</div>
-                    <div className="text-stone-600 dark:text-slate-300">{inq.message}</div>
-                    <div className="text-xs text-stone-500 dark:text-slate-400">
+                    <div className="font-bold text-[#0B1D3A] dark:text-[#F5F1E8]">{inq.targetTitle}</div>
+                    <div className="text-[#3D4B63] dark:text-[#CBD5E1]">{inq.message}</div>
+                    <div className="text-xs text-[#5A677D] dark:text-slate-400">
                       {inq.senderName} · {inq.senderEmail} {inq.senderPhone ? `· ${inq.senderPhone}` : ''}
                     </div>
                   </div>
@@ -257,9 +261,9 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
         )}
 
         {/* Filters */}
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-white dark:bg-[#0D1E3A] p-3.5 rounded-2xl border border-stone-200/80 dark:border-slate-800">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-[#F4EFE4] dark:bg-[#0B1C38] p-3.5 rounded-2xl border border-[#E5DEC9] dark:border-[#C59B27]/25">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-stone-400 absolute top-1/2 -translate-y-1/2 start-3.5" />
+            <Search className="w-4 h-4 text-[#7C889C] absolute top-1/2 -translate-y-1/2 start-3.5" />
             <input
               type="text"
               value={searchQuery}
@@ -269,7 +273,7 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                   ? 'ابحث عن منتج، مدينة، أو بائع...'
                   : 'Search products, cities, or sellers...'
               }
-              className="w-full ps-10 pe-4 py-2 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-sm text-stone-900 dark:text-white"
+              className="w-full ps-10 pe-4 py-2 rounded-xl bg-white dark:bg-[#061124] border border-[#E5DEC9] dark:border-[#C59B27]/25 text-base sm:text-sm text-[#0B1D3A] dark:text-[#F5F1E8]"
             />
           </div>
 
@@ -277,7 +281,7 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value as typeof categoryFilter)}
-              className="px-3 py-2 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs font-bold text-stone-800 dark:text-white"
+              className="px-3 py-2 min-h-[40px] rounded-xl bg-white dark:bg-[#061124] border border-[#E5DEC9] dark:border-[#C59B27]/25 text-xs font-bold text-[#0B1D3A] dark:text-[#F5F1E8]"
             >
               <option value="all">{language === 'ar' ? 'كل الفئات' : 'All Categories'}</option>
               {categoryOptions.map((c) => (
@@ -290,7 +294,7 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
             <select
               value={conditionFilter}
               onChange={(e) => setConditionFilter(e.target.value as typeof conditionFilter)}
-              className="px-3 py-2 rounded-xl bg-stone-50 dark:bg-[#091730] border border-stone-200 dark:border-slate-700 text-xs font-bold text-stone-800 dark:text-white"
+              className="px-3 py-2 min-h-[40px] rounded-xl bg-white dark:bg-[#061124] border border-[#E5DEC9] dark:border-[#C59B27]/25 text-xs font-bold text-[#0B1D3A] dark:text-[#F5F1E8]"
             >
               <option value="all">{language === 'ar' ? 'كل الحالات' : 'All Conditions'}</option>
               <option value="new">{language === 'ar' ? 'جديد' : 'New'}</option>
@@ -302,8 +306,8 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
 
         {/* Listings Grid */}
         {filtered.length === 0 ? (
-          <div className="bg-white dark:bg-[#0D1E3A] rounded-3xl p-10 text-center border border-stone-200 dark:border-slate-800 space-y-3">
-            <p className="text-base font-bold text-stone-800 dark:text-white">
+          <div className="bg-[#F4EFE4] dark:bg-[#0B1C38] rounded-3xl p-10 text-center border border-[#E5DEC9] dark:border-[#C59B27]/25 space-y-3">
+            <p className="text-base font-bold text-[#0B1D3A] dark:text-[#F5F1E8]">
               {language === 'ar'
                 ? 'لا توجد إعلانات في السوق مطابقة حالياً.'
                 : 'No marketplace listings match right now.'}
@@ -324,11 +328,11 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
               return (
                 <article
                   key={item.id}
-                  className="bg-white dark:bg-[#0D1E3A] rounded-3xl overflow-hidden border border-stone-200 dark:border-slate-800 shadow-xs flex flex-col justify-between"
+                  className="khaleeji-card bg-white dark:bg-[#0B1C38] rounded-3xl overflow-hidden border border-[#E5DEC9] dark:border-[#C59B27]/25 flex flex-col justify-between"
                 >
                   <div>
                     {item.imageUrl && (
-                      <div className="aspect-16/10 bg-stone-100 dark:bg-slate-900 overflow-hidden">
+                      <div className="aspect-16/10 bg-[#F4EFE4] dark:bg-[#061124] overflow-hidden">
                         <img
                           src={item.imageUrl}
                           alt={title}
@@ -343,7 +347,7 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                     )}
                     <div className="p-5 space-y-2.5">
                       <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-200">
+                        <span className="text-[#9E7B16] dark:text-[#E6C567] uppercase tracking-wider">
                           {categoryOptions.find((c) => c.id === item.category)?.[language === 'ar' ? 'ar' : 'en']}
                         </span>
                         <span className="text-emerald-700 dark:text-emerald-400 font-black text-sm tabular-nums">
@@ -351,27 +355,27 @@ export const BahrainMarketplaceSection: React.FC<BahrainMarketplaceSectionProps>
                         </span>
                       </div>
 
-                      <h3 className="font-bold text-base sm:text-lg text-[#0B1D3A] dark:text-white line-clamp-1">
+                      <h3 className="font-bold text-base sm:text-lg text-[#0B1D3A] dark:text-[#F5F1E8] line-clamp-1">
                         {title}
                       </h3>
-                      <p className="text-sm text-stone-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                      <p className="text-sm text-[#3D4B63] dark:text-[#CBD5E1] line-clamp-2 leading-relaxed">
                         {desc}
                       </p>
 
-                      <div className="flex items-center justify-between text-xs text-stone-500 dark:text-slate-300 pt-1 gap-2">
+                      <div className="flex items-center justify-between text-xs text-[#5A677D] dark:text-[#CBD5E1] pt-1 gap-2">
                         <span className="flex items-center gap-1 truncate">
-                          <MapPin className="w-3.5 h-3.5 text-[#C8102E] shrink-0" />
+                          <MapPin className="w-3.5 h-3.5 text-[#C8102E] dark:text-[#E6C567] shrink-0" />
                           <span className="truncate">{language === 'ar' ? item.cityAr : item.cityEn}</span>
                         </span>
                         <span className="flex items-center gap-1 truncate">
-                          <Tag className="w-3.5 h-3.5 shrink-0" />
+                          <Tag className="w-3.5 h-3.5 text-[#C59B27] shrink-0" />
                           <span className="truncate">{item.sellerName}</span>
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="px-5 pb-5 pt-3 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                  <div className="px-5 pb-5 pt-3 border-t border-[#E5DEC9]/80 dark:border-[#C59B27]/20 flex items-center justify-between gap-2">
                     {isOwn ? (
                       <div className="flex items-center gap-2 w-full justify-between">
                         <button

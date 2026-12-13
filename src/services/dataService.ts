@@ -13,6 +13,8 @@ import {
   RESTAURANTS_DATA,
   EVENTS_DATA
 } from '../data/hotelsAndRestaurantsData';
+import bahrainLuxuryResortImg from '../assets/images/bahrain_luxury_resort_bay_1797073247431.jpg';
+import bahrainFineDiningImg from '../assets/images/bahrain_fine_dining_majlis_1797073248254.jpg';
 import {
   City,
   Landmark,
@@ -285,8 +287,8 @@ class DataService {
             descriptionEn: sub.description,
             featuresAr: sub.services ? sub.services.split('،').map((s) => s.trim()) : ['خدمة ضيافة راقية'],
             featuresEn: sub.services ? sub.services.split(',').map((s) => s.trim()) : ['High Quality Hospitality'],
-            image: sub.imageUrl || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80',
-            gallery: [sub.imageUrl || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80'],
+            image: sub.imageUrl || bahrainLuxuryResortImg,
+            gallery: [sub.imageUrl || bahrainLuxuryResortImg],
             phone: sub.phone,
             email: sub.email,
             websiteUrl: sub.websiteUrl || 'https://discover-albahrian.vercel.app',
@@ -318,8 +320,8 @@ class DataService {
             whatsapp: sub.whatsapp,
             websiteUrl: sub.websiteUrl,
             instagramUrl: sub.instagramUrl,
-            image: sub.imageUrl || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80',
-            gallery: [sub.imageUrl || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80'],
+            image: sub.imageUrl || bahrainFineDiningImg,
+            gallery: [sub.imageUrl || bahrainFineDiningImg],
             coordinates: [26.2335, 50.5758],
             locationAr: sub.address || sub.area,
             locationEn: sub.address || sub.area,

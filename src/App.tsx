@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Megaphone, ExternalLink } from 'lucide-react';
+import { Megaphone, ExternalLink, MessageSquare } from 'lucide-react';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AppErrorBoundary } from './firebase';
 import { dataService } from './services/dataService';
 import { firestoreService } from './services/firestoreService';
+import { realtimeClient } from './services/realtimeClient';
 import {
   Landmark,
   City,
@@ -19,7 +20,10 @@ import {
   ItemType,
   CommercialDirectoryCategory,
   AdCampaign,
-  PlatformSettings
+  PlatformSettings,
+  InboundMailChannel,
+  InboundMailCategory,
+  UserNotification
 } from './types';
 
 // Components
@@ -62,6 +66,10 @@ import { SmartTouristAssistantModal } from './components/SmartTouristAssistantMo
 import { BusinessSubmissionModal } from './components/BusinessSubmissionModal';
 import { AdvertisingModal } from './components/AdvertisingModal';
 import { AuthProfileModal } from './components/AuthProfileModal';
+import { ContactModal } from './components/ContactModal';
+import { NotificationsCenterModal } from './components/NotificationsCenterModal';
+import { LiveChatWidget } from './components/LiveChatWidget';
+import { TargetCommentsPanel } from './components/TargetCommentsPanel';
 
 function AppContent() {
   const { language } = useLanguage();
@@ -142,7 +150,26 @@ function AppContent() {
   useEffect(() => {
     if (authReady && user) {
       firestoreService.trackEvent('pageViews');
+      realtimeClient.sendAuthIfAvailable();
     }
+  }, [authReady, user]);
+
+  // Global real-time notifications subscription
+  const [notifications, setNotifications] = useState<UserNotification[]>([]);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [liveChatOpen, setLiveChatOpen] = useState(false);
+  const [openAdCommentsId, setOpenAdCommentsId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!authReady || !user || !user.emailVerified) {
+      setNotifications([]);
+      return;
+    }
+    const unsub = firestoreService.subscribeMyNotifications(
+      setNotifications,
+      () => setNotifications([])
+    );
+    return () => unsub();
   }, [authReady, user]);
 
   // Modals
@@ -154,6 +181,15 @@ function AppContent() {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [advertiseOpen, setAdvertiseOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  const [contactConfig, setContactConfig] = useState<{
+    isOpen: boolean;
+    channel: InboundMailChannel;
+    category: InboundMailCategory;
+  }>({
+    isOpen: false,
+    channel: 'social',
+    category: 'social_community'
+  });
   const [businessModalOpen, setBusinessModalOpen] = useState(false);
   const [businessInitialCat, setBusinessInitialCat] = useState<CommercialDirectoryCategory>('hotel');
 
@@ -408,10 +444,10 @@ function AppContent() {
     language === 'ar' ? platformSettings?.announcementAr : platformSettings?.announcementEn;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] dark:bg-[#071327] text-stone-900 dark:text-slate-100 selection:bg-[#C8102E] selection:text-white transition-colors">
+    <div className="min-h-screen flex flex-col bg-[#FAF7F0] dark:bg-[#061124] text-[#0B1D3A] dark:text-[#F5F1E8] selection:bg-[#C8102E] selection:text-white transition-colors">
       
       {announcementText && (
-        <div className="bg-[#D4AF37] text-[#0B1D3A] text-xs sm:text-sm font-bold py-2.5 px-4 text-center leading-snug">
+        <div className="bg-gradient-to-r from-[#D4AF37] via-[#E6C567] to-[#D4AF37] text-[#061124] text-xs sm:text-sm font-bold py-2.5 px-4 text-center leading-snug">
           {announcementText}
         </div>
       )}
@@ -420,6 +456,8 @@ function AppContent() {
       <Header
         onOpenSearch={() => setSearchOpen(true)}
         onOpenFavorites={() => setFavoritesOpen(true)}
+        onOpenNotifications={() => setNotificationsOpen(true)}
+        unreadNotificationsCount={notifications.filter((n) => !n.isRead).length}
         onOpenAbout={() => setAboutOpen(true)}
         onOpenAdmin={() => setAdminOpen(true)}
         onOpenAssistant={() => setAssistantOpen(true)}
@@ -465,46 +503,71 @@ function AppContent() {
 
           {/* Approved Homepage Banner Sponsored Placements (Only rendered when admin-approved banners exist) */}
           {homepageBannerAds.length > 0 && (
-            <section className="bg-amber-50/70 dark:bg-amber-950/25 border-b border-amber-200/80 dark:border-amber-800/50 py-4">
+            <section className="bg-[#F4EFE4] dark:bg-[#0B1C38] border-b border-[#C59B27]/30 py-4">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
-                {homepageBannerAds.map((ad) => (
-                  <div
-                    key={ad.id}
-                    className="bg-white dark:bg-[#0E2448] rounded-2xl border border-amber-300 dark:border-amber-700/60 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-xs"
-                  >
-                    <div className="space-y-1.5 min-w-0">
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 text-xs font-bold">
-                        <Megaphone className="w-3.5 h-3.5 shrink-0" />
-                        <span>{language === 'ar' ? 'إعلان مدفوع' : 'Sponsored'}</span>
-                        <span>· {ad.businessName}</span>
+                {homepageBannerAds.map((ad) => {
+                  const commentsOpen = openAdCommentsId === ad.id;
+                  return (
+                    <div
+                      key={ad.id}
+                      className="bg-[#FAF7F0] dark:bg-[#0E2448] rounded-2xl border border-[#C59B27]/40 p-4 sm:p-5 space-y-3.5 shadow-xs"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                        <div className="space-y-1.5 min-w-0">
+                          <div className="inline-flex items-center gap-2 text-[#9E7B16] dark:text-[#E6C567] text-xs font-bold tracking-wide">
+                            <Megaphone className="w-3.5 h-3.5 shrink-0" />
+                            <span>{language === 'ar' ? 'إعلان مدفوع' : 'Sponsored'}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{ad.businessName}</span>
+                          </div>
+                          <h3 className="font-bold text-[#0B1D3A] dark:text-white text-base sm:text-lg leading-snug">
+                            {language === 'ar' ? ad.titleAr : ad.titleEn}
+                          </h3>
+                          <p className="text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
+                            {language === 'ar' ? ad.summaryAr : ad.summaryEn}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setOpenAdCommentsId(commentsOpen ? null : ad.id)}
+                            className="px-3.5 py-2.5 min-h-[44px] rounded-xl bg-white dark:bg-[#0B1C38] border border-[#E5DEC9] dark:border-[#C59B27]/30 text-[#0B1D3A] dark:text-[#E6C567] text-xs font-bold inline-flex items-center gap-1.5"
+                          >
+                            <MessageSquare className="w-3.5 h-3.5" />
+                            <span>{language === 'ar' ? 'التعليقات' : 'Comments'}</span>
+                          </button>
+                          {ad.targetUrl ? (
+                            <a
+                              href={ad.targetUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-4 py-2.5 min-h-[44px] rounded-xl bg-stone-900 dark:bg-[#C8102E] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5"
+                            >
+                              <span>{language === 'ar' ? 'زيارة' : 'Visit'}</span>
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                          ) : ad.targetSection ? (
+                            <button
+                              onClick={() => handleNavigate(ad.targetSection!)}
+                              className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#C8102E] text-white text-xs sm:text-sm font-bold"
+                            >
+                              {language === 'ar' ? 'عرض' : 'Explore'}
+                            </button>
+                          ) : null}
+                        </div>
                       </div>
-                      <h3 className="font-bold text-stone-900 dark:text-white text-base sm:text-lg leading-snug">
-                        {language === 'ar' ? ad.titleAr : ad.titleEn}
-                      </h3>
-                      <p className="text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
-                        {language === 'ar' ? ad.summaryAr : ad.summaryEn}
-                      </p>
+                      {commentsOpen && (
+                        <TargetCommentsPanel
+                          targetType="ad"
+                          targetId={ad.id}
+                          targetOwnerUid={ad.advertiserUid}
+                          onOpenAuthModal={() => setAuthOpen(true)}
+                          compact
+                        />
+                      )}
                     </div>
-                    {ad.targetUrl ? (
-                      <a
-                        href={ad.targetUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-2.5 min-h-[44px] rounded-xl bg-stone-900 dark:bg-[#C8102E] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 shrink-0"
-                      >
-                        <span>{language === 'ar' ? 'زيارة' : 'Visit'}</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    ) : ad.targetSection ? (
-                      <button
-                        onClick={() => handleNavigate(ad.targetSection!)}
-                        className="px-4 py-2.5 min-h-[44px] rounded-xl bg-[#C8102E] text-white text-xs sm:text-sm font-bold shrink-0"
-                      >
-                        {language === 'ar' ? 'عرض' : 'Explore'}
-                      </button>
-                    ) : null}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </section>
           )}
@@ -618,6 +681,9 @@ function AppContent() {
             <BahrainCommunitySection
               onOpenAuthModal={() => setAuthOpen(true)}
               onShare={openShare}
+              onOpenOfficialMailbox={(channel = 'social', category = 'social_community') =>
+                setContactConfig({ isOpen: true, channel, category })
+              }
             />
           )}
 
@@ -675,6 +741,13 @@ function AppContent() {
         onOpenAdmin={() => setAdminOpen(true)}
         onOpenAdvertise={() => setAdvertiseOpen(true)}
         onOpenAssistant={() => setAssistantOpen(true)}
+        onOpenContact={() =>
+          setContactConfig({
+            isOpen: true,
+            channel: 'contact',
+            category: 'social_community'
+          })
+        }
         onNavigate={(sec) => {
           if (currentView === 'article') {
             handleBackToHome();
@@ -689,7 +762,7 @@ function AppContent() {
       {/* Floating Discover Bahrain AI Launcher — Kingdom of Bahrain Flag Identity */}
       <button
         onClick={() => setAssistantOpen(true)}
-        className="fixed bottom-4 left-4 sm:bottom-5 sm:left-5 z-30 inline-flex items-center gap-2.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-[#C8102E] hover:bg-[#A50D25] text-white shadow-xl shadow-[#C8102E]/30 border-2 border-white transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98] min-h-[46px] sm:min-h-[50px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8102E]"
+        className="fixed bottom-4 left-4 sm:bottom-5 sm:left-5 z-30 inline-flex items-center gap-2.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-gradient-to-r from-[#C8102E] to-[#9E0C23] hover:brightness-110 text-white shadow-xl shadow-[#C8102E]/30 border border-[#E6C567]/75 transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98] min-h-[46px] sm:min-h-[50px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8102E]"
         aria-label={language === 'ar' ? 'فتح مساعد اكتشف البحرين الذكي' : 'Open Discover Bahrain AI Assistant'}
       >
         <BahrainFlagAiIcon size="md" animated />
@@ -785,10 +858,45 @@ function AppContent() {
         onClose={() => setAuthOpen(false)}
       />
 
+      <ContactModal
+        isOpen={contactConfig.isOpen}
+        onClose={() => setContactConfig((prev) => ({ ...prev, isOpen: false }))}
+        initialChannel={contactConfig.channel}
+        initialCategory={contactConfig.category}
+      />
+
       <AdminModal
         isOpen={adminOpen}
         onClose={() => setAdminOpen(false)}
         onDataUpdated={handleDataRefresh}
+      />
+
+      <NotificationsCenterModal
+        isOpen={notificationsOpen}
+        onClose={() => setNotificationsOpen(false)}
+        notifications={notifications}
+        onOpenAuthModal={() => setAuthOpen(true)}
+        onNavigateTarget={(section) => {
+          if (section === 'livechat') {
+            setLiveChatOpen(true);
+          } else if (section === 'mailbox') {
+            setContactConfig({ isOpen: true, channel: 'contact', category: 'social_community' });
+          } else if (section) {
+            if (currentView === 'article') {
+              handleBackToHome();
+              setTimeout(() => handleNavigate(section), 120);
+            } else {
+              handleNavigate(section);
+            }
+          }
+        }}
+      />
+
+      <LiveChatWidget
+        enabled={platformSettings ? platformSettings.enableLiveChat !== false : true}
+        isOpenExternal={liveChatOpen}
+        onOpenChange={setLiveChatOpen}
+        onOpenAuthModal={() => setAuthOpen(true)}
       />
 
     </div>

@@ -14,6 +14,7 @@ import {
   X,
   CheckCircle2
 } from 'lucide-react';
+import { KhaleejiDivider, SectionKicker } from './KhaleejiOrnament';
 
 interface EventsSectionProps {
   events: BahrainEvent[];
@@ -115,22 +116,25 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
   return (
     <section
       id="events"
-      className="py-16 bg-[#FDFBF7] dark:bg-[#091730] border-b border-stone-200/80 dark:border-slate-800 transition-colors"
+      className="py-16 bg-[#F4EFE4]/55 dark:bg-[#08162E] border-b border-[#E5DEC9] dark:border-[#C59B27]/20 transition-colors"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#E6C567] mb-2">
-              <Calendar className="w-4 h-4" />
-              <span>{language === 'ar' ? 'أجندة فعاليات البحرين' : 'Bahrain Events & Seasons Calendar'}</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-bold font-display text-[#0B1D3A] dark:text-white tracking-tight">
+            <SectionKicker
+              label={language === 'ar' ? 'أجندة فعاليات البحرين' : 'Bahrain Events & Seasons Calendar'}
+              icon={<Calendar className="w-3.5 h-3.5" />}
+              align="start"
+              className="mb-2"
+            />
+            <h2 className="text-3xl sm:text-4xl font-bold font-display text-[#0B1D3A] dark:text-[#FAF7F0] tracking-tight">
               {language === 'ar'
                 ? 'فعاليات ثقافية، رياضية ومهرجانات ترفيهية'
                 : 'Cultural Festivals, Grand Prix & Highlights'}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 max-w-2xl">
+            <KhaleejiDivider align="start" className="my-2.5" />
+            <p className="text-sm sm:text-base text-stone-600 dark:text-slate-300 max-w-2xl">
               {language === 'ar'
                 ? 'تابع أحدث وأبرز الفعاليات الرسمية المعتمدة في مملكة البحرين أو اقترح إضافة فعالية لمراجعتها إدارياً.'
                 : 'Stay up to date with verified seasonal celebrations and cultural festivals, or propose a Bahrain event for editorial review.'}
@@ -179,7 +183,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
             return (
               <article
                 key={evt.id}
-                className="bg-white dark:bg-[#0D1E3A] rounded-3xl overflow-hidden border border-stone-200/90 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col group"
+                className="bg-white dark:bg-[#0B1C38] rounded-3xl overflow-hidden border border-[#E5DEC9] dark:border-[#C59B27]/25 shadow-xs khaleeji-card flex flex-col group"
               >
                 <div className="relative aspect-16/9 overflow-hidden bg-stone-100 dark:bg-slate-900">
                   <img
@@ -189,10 +193,10 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                     loading="lazy"
                     decoding="async"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#061124]/80 via-transparent to-transparent" />
 
-                  <div className="absolute top-3 start-3 bg-[#C8102E] text-white px-3.5 py-1.5 rounded-full text-xs font-bold shadow-md flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5" />
+                  <div className="absolute top-3 start-3 bg-[#061124]/85 backdrop-blur-md text-[#E6C567] border border-[#E6C567]/40 px-3.5 py-1.5 rounded-lg text-xs font-bold shadow-md flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#C8102E]" />
                     <span>{dateStr}</span>
                   </div>
 

@@ -2,6 +2,7 @@ import React from 'react';
 import { Museum } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { Building2, Clock, Ticket, MapPin, ExternalLink, Heart, Share2 } from 'lucide-react';
+import { KhaleejiDivider, SectionKicker } from './KhaleejiOrnament';
 
 interface MuseumsSectionProps {
   museums: Museum[];
@@ -21,19 +22,21 @@ export const MuseumsSection: React.FC<MuseumsSectionProps> = ({
   const { language, t } = useLanguage();
 
   return (
-    <section id="museums" className="py-14 sm:py-16 bg-white dark:bg-[#071327] border-b border-stone-200/80 dark:border-slate-800">
+    <section id="museums" className="py-14 sm:py-16 bg-[#F4EFE4]/55 dark:bg-[#08162E] border-b border-[#E5DEC9] dark:border-[#C59B27]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#FF8A9D] mb-2">
-            <Building2 className="w-4 h-4 shrink-0" />
-            <span>{t('museums')}</span>
-          </div>
-          <h2 className="text-2xl sm:text-4xl font-bold font-display text-stone-900 dark:text-white tracking-tight">
+          <SectionKicker
+            label={t('museums')}
+            icon={<Building2 className="w-3.5 h-3.5" />}
+            className="mb-2.5"
+          />
+          <h2 className="text-2xl sm:text-4xl font-bold font-display text-[#0B1D3A] dark:text-[#FAF7F0] tracking-tight">
             {language === 'ar' ? 'متاحف البحرين الوطنية والتخصصية' : 'Museums of Bahrain'}
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 leading-relaxed">
+          <KhaleejiDivider className="my-3" />
+          <p className="text-sm sm:text-base text-stone-600 dark:text-slate-300 leading-relaxed">
             {language === 'ar'
               ? 'صروح تحفظ مقتنيات دلمون النادرة، روائع المصاحف القرآنية، وتاريخ التجارة والبريد.'
               : 'Institutional repositories guarding Dilmun artifacts, Islamic codices, and postal milestones.'}
@@ -53,7 +56,7 @@ export const MuseumsSection: React.FC<MuseumsSectionProps> = ({
             return (
               <article
                 key={museum.id}
-                className="bg-stone-50 dark:bg-[#0B1D3A] rounded-3xl overflow-hidden border border-stone-200 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col group"
+                className="bg-white dark:bg-[#0B1C38] rounded-3xl overflow-hidden border border-[#E5DEC9] dark:border-[#C59B27]/25 shadow-xs khaleeji-card flex flex-col group"
               >
                 {/* Visual */}
                 <div className="relative aspect-16/9 bg-stone-200 dark:bg-slate-900 overflow-hidden">

@@ -1,4 +1,11 @@
 import { InvestmentOpportunity, InvestmentAdvantage } from '../types';
+import fintechBayNightImg from '../assets/images/bahrain_fintech_bay_night_1797073248864.jpg';
+import luxuryResortBayImg from '../assets/images/bahrain_luxury_resort_bay_1797073247431.jpg';
+import sakhirDesertImg from '../assets/images/bahrain_desert_circuit_sakhir_1797073249740.jpg';
+import heroSkylineImg from '../assets/images/hero_bahrain_skyline_1790335198535.jpg';
+import sitraCoastImg from '../assets/images/video_sitra_coast_1790348575436.jpg';
+import museumImg from '../assets/images/bahrain_national_museum_1790335231679.jpg';
+import zallaqBeachImg from '../assets/images/video_zallaq_beach_1790348598192.jpg';
 
 export const investmentAdvantages: InvestmentAdvantage[] = [
   {
@@ -106,7 +113,7 @@ export const investmentOpportunities: InvestmentOpportunity[] = [
     facilitatorAr: 'مجلس التنمية الاقتصادية ومصرف البحرين المركزي',
     facilitatorEn: 'Bahrain EDB & Central Bank of Bahrain',
     officialUrl: 'https://www.bahrainfintechbay.com',
-    image: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=1200&q=80',
+    image: fintechBayNightImg,
     isFeatured: true
   },
   {
@@ -145,7 +152,7 @@ export const investmentOpportunities: InvestmentOpportunity[] = [
     facilitatorAr: 'وزارة المواصلات والاتصالات وهيئة المعلومات والحكومة الإلكترونية',
     facilitatorEn: 'Ministry of Transportation & Telecommunications & iGA',
     officialUrl: 'https://www.bahrain.com/sectors/ict',
-    image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80',
+    image: heroSkylineImg,
     isFeatured: true
   },
   {
@@ -184,7 +191,7 @@ export const investmentOpportunities: InvestmentOpportunity[] = [
     facilitatorAr: 'شؤون الموانئ والملاحة البحرية ومجلس التنمية الاقتصادية',
     facilitatorEn: 'Ports & Maritime Affairs & Bahrain EDB',
     officialUrl: 'https://www.bahrain.com/sectors/logistics',
-    image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80',
+    image: sitraCoastImg,
     isFeatured: true
   },
   {
@@ -223,7 +230,7 @@ export const investmentOpportunities: InvestmentOpportunity[] = [
     facilitatorAr: 'هيئة البحرين للسياحة والمعارض (BTEA) وشركة إدامة',
     facilitatorEn: 'Bahrain Tourism & Exhibitions Authority & Edamah',
     officialUrl: 'https://btea.bh',
-    image: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1200&q=80',
+    image: luxuryResortBayImg,
     isFeatured: true
   },
   {
@@ -262,7 +269,7 @@ export const investmentOpportunities: InvestmentOpportunity[] = [
     facilitatorAr: 'وزارة الصناعة والتجارة ومجلس التنمية الاقتصادية',
     facilitatorEn: 'Ministry of Industry and Commerce & EDB',
     officialUrl: 'https://www.moic.gov.bh',
-    image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
+    image: sakhirDesertImg,
     isFeatured: false
   },
   {
@@ -301,7 +308,7 @@ export const investmentOpportunities: InvestmentOpportunity[] = [
     facilitatorAr: 'الهيئة الوطنية لتنظيم المهن والخدمات الصحية (NHRA) والمجلس الأعلى للصحة',
     facilitatorEn: 'National Health Regulatory Authority (NHRA) & Supreme Council of Health',
     officialUrl: 'https://www.nhra.bh',
-    image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=80',
+    image: museumImg,
     isFeatured: false
   },
   {
@@ -340,7 +347,7 @@ export const investmentOpportunities: InvestmentOpportunity[] = [
     facilitatorAr: 'مؤسسة التنظيم العقاري (RERA) وجهاز المساحة والتسجيل العقاري (SLRB)',
     facilitatorEn: 'Real Estate Regulatory Authority (RERA) & SLRB',
     officialUrl: 'https://www.rera.gov.bh',
-    image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
+    image: fintechBayNightImg,
     isFeatured: false
   },
   {
@@ -379,7 +386,7 @@ export const investmentOpportunities: InvestmentOpportunity[] = [
     facilitatorAr: 'هيئة الطاقة المستدامة (SEA) وهيئة الكهرباء والماء (EWA)',
     facilitatorEn: 'Sustainable Energy Authority (SEA) & EWA',
     officialUrl: 'https://www.ewa.bh',
-    image: 'https://images.unsplash.com/photo-1509391365360-2e959784a276?auto=format&fit=crop&w=1200&q=80',
+    image: zallaqBeachImg,
     isFeatured: false
   }
 ];

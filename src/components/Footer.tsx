@@ -1,6 +1,8 @@
 import React from 'react';
-import { Phone, Heart, ExternalLink, ShieldCheck, Info, Megaphone, Bot } from 'lucide-react';
+import { Phone, Heart, ExternalLink, ShieldCheck, Info, Megaphone, Bot, Mail } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { BahrainRoyalCrest, KhaleejiDivider } from './KhaleejiOrnament';
+import { OFFICIAL_INBOUND_EMAIL } from '../services/inboundMailCore';
 
 interface FooterProps {
   onOpenAbout: () => void;
@@ -9,6 +11,7 @@ interface FooterProps {
   onOpenArticle?: () => void;
   onOpenAdvertise?: () => void;
   onOpenAssistant?: () => void;
+  onOpenContact?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -17,7 +20,8 @@ export const Footer: React.FC<FooterProps> = ({
   onNavigate,
   onOpenArticle,
   onOpenAdvertise,
-  onOpenAssistant
+  onOpenAssistant,
+  onOpenContact
 }) => {
   const { language, t } = useLanguage();
 
@@ -25,68 +29,102 @@ export const Footer: React.FC<FooterProps> = ({
   const whatsappClean = '249919980435';
   const whatsappMessage = encodeURIComponent(
     language === 'ar'
-      ? 'السلام عليكم، تواصل بخصوص منصة اكتشف البحرين 🇧🇭'
-      : 'Hello, inquiring regarding Discover Bahrain platform 🇧🇭'
+      ? 'السلام عليكم، تواصل بخصوص منصة اكتشف البحرين'
+      : 'Hello, inquiring regarding Discover Bahrain platform'
   );
 
   return (
-    <footer className="bg-gradient-to-b from-[#F9F6F0] via-[#F4EFE6] to-[#ECE5D8] dark:from-[#0B1D3A] dark:via-[#08162E] dark:to-[#050E1E] text-stone-800 dark:text-slate-200 pt-14 pb-24 sm:pt-16 sm:pb-14 border-t border-stone-300/80 dark:border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer className="relative bg-gradient-to-b from-[#F4EFE4] via-[#EFE8DA] to-[#E7DEC9] dark:from-[#091834] dark:via-[#061124] dark:to-[#040B18] text-[#0B1D3A] dark:text-[#F5F1E8] pt-14 pb-24 sm:pt-16 sm:pb-14 border-t border-[#C59B27]/35 khaleeji-lattice-bg">
+      {/* Top Pearl-Gold Hairline */}
+      <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#C8102E] via-[#D4AF37] to-[#C8102E]" aria-hidden="true" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
-        {/* Top Tier: Brand & Royal Dedication */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-10 pb-12 border-b border-stone-300/80 dark:border-slate-800">
+        {/* Top Tier: Royal Brand & Calligraphic Dedication */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-10 pb-12 border-b border-[#C59B27]/25">
           
           {/* Brand Info */}
           <div className="md:col-span-5 space-y-4">
-            <div className="flex items-center gap-3">
-              <span className="text-3xl" aria-hidden="true">🇧🇭</span>
+            <div className="flex items-center gap-3.5">
+              <BahrainRoyalCrest size="lg" />
               <div>
-                <h2 className="text-2xl font-black font-display tracking-tight text-[#0B1D3A] dark:text-white">
+                <h2 className="text-2xl font-black font-display tracking-tight text-[#0B1D3A] dark:text-[#FAF7F0]">
                   {t('appTitle')}
                 </h2>
-                <p className="text-sm font-bold text-[#C8102E] dark:text-[#E6C567] mt-0.5">
+                <p className="text-base font-bold font-royal-serif text-[#C8102E] dark:text-[#E6C567] mt-0.5">
                   «{t('appSubtitle')}»
                 </p>
               </div>
             </div>
-            <p className="text-sm text-stone-600 dark:text-slate-300 leading-relaxed max-w-md font-medium">
+            <p className="text-sm text-stone-700 dark:text-slate-300 leading-relaxed max-w-md font-medium">
               {language === 'ar'
                 ? 'منصة رقمية شاملة لمملكة البحرين تجمع السياحة والتراث، التواصل الاجتماعي، الأخبار الموثوقة، الأعمال، السوق، الوظائف، العقارات، والذكاء الاصطناعي.'
                 : 'A global digital ecosystem for the Kingdom of Bahrain uniting tourism, heritage, social networking, verified news, business directory, marketplace, jobs, properties, and AI.'}
             </p>
+            <KhaleejiDivider align="start" className="pt-1 opacity-85" />
           </div>
 
-          {/* Elegant Dedication Card */}
-          <div className="md:col-span-7 bg-white dark:bg-[#0F2447] rounded-2xl p-6 sm:p-7 border border-stone-200/90 dark:border-slate-700 shadow-md">
-            <div className="flex items-center gap-2 text-[#C8102E] dark:text-[#E6C567] text-xs font-bold uppercase tracking-wider mb-2">
+          {/* Royal Dedication Pavilion */}
+          <div className="md:col-span-7 bg-[#FAF7F0]/95 dark:bg-[#0B1C38]/95 rounded-2xl p-6 sm:p-7 border border-[#C59B27]/35 shadow-sm relative overflow-hidden">
+            <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-[#C8102E] via-[#D4AF37] to-[#C8102E]" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-[#C8102E] dark:text-[#E6C567] text-xs font-bold uppercase tracking-[0.12em] mb-2.5">
               <Heart className="w-3.5 h-3.5 fill-current" />
               <span>{t('dedicationTitle')}</span>
             </div>
-            <blockquote className="text-base sm:text-lg font-serif italic text-stone-900 dark:text-stone-100 leading-relaxed font-semibold">
+            <blockquote className="text-lg sm:text-xl font-royal-serif italic text-[#0B1D3A] dark:text-[#FAF7F0] leading-relaxed font-bold">
               «{t('dedicationText')}»
             </blockquote>
             
-            <div className="mt-5 pt-4 border-t border-stone-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4">
+            <div className="mt-5 pt-4 border-t border-[#E5DEC9] dark:border-[#C59B27]/20 flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-0.5">
-                <p className="text-sm font-bold text-stone-900 dark:text-white">
+                <p className="text-sm font-bold text-[#0B1D3A] dark:text-white">
                   {t('designerCredit')}
                 </p>
-                <p className="text-xs text-stone-500 dark:text-slate-400 font-medium">
+                <p className="text-xs text-stone-600 dark:text-slate-400 font-medium">
                   Founder · Discover Bahrain Digital Ecosystem
                 </p>
               </div>
 
-              {/* Direct WhatsApp Contact */}
-              <a
-                href={`https://wa.me/${whatsappClean}?text=${whatsappMessage}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white transition-colors shadow-sm"
-                title="تواصل عبر واتساب"
-              >
-                <Phone className="w-3.5 h-3.5 text-white" />
-                <span dir="ltr">{whatsappNumber}</span>
-              </a>
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Official Receive-Only Social Email */}
+                {onOpenContact ? (
+                  <button
+                    type="button"
+                    onClick={onOpenContact}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0B1D3A] dark:bg-[#10264C] hover:bg-[#C8102E] text-xs font-bold text-white border border-[#C59B27]/40 transition-colors shadow-xs"
+                    title={
+                      language === 'ar'
+                        ? 'البريد الاجتماعي الرسمي (للاستقبال فقط)'
+                        : 'Official Social Email (Receive-Only)'
+                    }
+                  >
+                    <Mail className="w-3.5 h-3.5 text-[#E6C567]" />
+                    <span dir="ltr" className="font-mono">{OFFICIAL_INBOUND_EMAIL}</span>
+                    <span className="text-[11px] text-[#E6C567]">
+                      ({language === 'ar' ? 'استقبال فقط' : 'Receive-Only'})
+                    </span>
+                  </button>
+                ) : (
+                  <a
+                    href={`mailto:${OFFICIAL_INBOUND_EMAIL}`}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0B1D3A] dark:bg-[#10264C] hover:bg-[#C8102E] text-xs font-bold text-white border border-[#C59B27]/40 transition-colors shadow-xs"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-[#E6C567]" />
+                    <span dir="ltr" className="font-mono">{OFFICIAL_INBOUND_EMAIL}</span>
+                  </a>
+                )}
+
+                {/* Direct WhatsApp Contact */}
+                <a
+                  href={`https://wa.me/${whatsappClean}?text=${whatsappMessage}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-xs font-bold text-white transition-colors shadow-xs"
+                  title="تواصل عبر واتساب"
+                >
+                  <Phone className="w-3.5 h-3.5 text-white" />
+                  <span dir="ltr">{whatsappNumber}</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -200,6 +238,14 @@ export const Footer: React.FC<FooterProps> = ({
                   <span>{t('about')}</span>
                 </button>
               </li>
+              {onOpenContact && (
+                <li>
+                  <button onClick={onOpenContact} className="text-[#0B1D3A] dark:text-[#E6C567] hover:text-[#C8102E] transition-colors flex items-center gap-1.5 font-bold text-start">
+                    <Mail className="w-4 h-4 shrink-0 text-[#C8102E] dark:text-[#E6C567]" />
+                    <span dir="ltr" className="font-mono text-xs">{OFFICIAL_INBOUND_EMAIL}</span>
+                  </button>
+                </li>
+              )}
               <li>
                 <button onClick={onOpenAdmin} className="text-stone-700 dark:text-slate-300 hover:text-[#C8102E] dark:hover:text-[#E6C567] transition-colors flex items-center gap-1.5 font-medium text-start">
                   <ShieldCheck className="w-4 h-4 shrink-0" />

@@ -555,6 +555,22 @@ export interface PostComment {
   authorId: string;
   authorName: string;
   authorPhotoURL?: string;
+  parentId?: string;
+  replyToName?: string;
+  content: string;
+  status: 'published' | 'removed';
+  createdAt?: unknown;
+}
+
+export interface EngagementComment {
+  id: string;
+  targetType: 'news' | 'ad';
+  targetId: string;
+  authorId: string;
+  authorName: string;
+  authorPhotoURL?: string;
+  parentId?: string;
+  replyToName?: string;
   content: string;
   status: 'published' | 'removed';
   createdAt?: unknown;
@@ -569,8 +585,11 @@ export interface SavedPostRecord {
 export type NotificationType =
   | 'like'
   | 'comment'
+  | 'reply'
   | 'follow'
   | 'message'
+  | 'live_chat'
+  | 'admin_reply'
   | 'system'
   | 'application'
   | 'inquiry';
@@ -643,10 +662,22 @@ export interface SocialGroup {
   updatedAt?: unknown;
 }
 
+export type ModerationTargetType =
+  | 'post'
+  | 'comment'
+  | 'user'
+  | 'listing'
+  | 'story'
+  | 'group'
+  | 'news_comment'
+  | 'ad_comment'
+  | 'live_chat'
+  | 'inbound_mail';
+
 export interface ModerationReport {
   id: string;
   reporterId: string;
-  targetType: 'post' | 'comment' | 'user' | 'listing' | 'story' | 'group';
+  targetType: ModerationTargetType;
   targetId: string;
   targetAuthorId?: string;
   reason: 'spam' | 'privacy_doxxing' | 'harassment' | 'misinformation' | 'other';
@@ -832,6 +863,9 @@ export interface PlatformSettings {
   enableJobs: boolean;
   enableProperties: boolean;
   enableSocial: boolean;
+  enableLiveChat?: boolean;
+  enableAdminEmailAlerts?: boolean;
+  enableAdminWhatsappAlerts?: boolean;
   updatedBy: string;
   updatedAt?: unknown;
 }
@@ -844,6 +878,85 @@ export interface AnalyticsDailyRecord {
   communityActions: number;
   updatedAt?: unknown;
 }
+
+export type InboundMailChannel = 'social' | 'contact' | 'community_hub' | 'email_gateway';
+export type InboundMailCategory =
+  | 'social_community'
+  | 'tourism'
+  | 'business'
+  | 'media_press'
+  | 'support'
+  | 'general';
+export type InboundMailPriority = 'high' | 'normal' | 'low';
+export type InboundMailStatus = 'received' | 'triaged' | 'archived' | 'quarantined';
+export type InboundMailReadStatus = 'new' | 'read' | 'replied';
+export type DispatchDeliveryStatus = 'sent' | 'not_configured' | 'skipped' | 'failed';
+
+export interface InboundMailMessage {
+  id: string;
+  toAddress: 'info@discoverbahren.com';
+  direction: 'inbound_only';
+  ticketRef: string;
+  senderUid: string;
+  senderName: string;
+  senderEmail: string;
+  subject: string;
+  body: string;
+  channel: InboundMailChannel;
+  category: InboundMailCategory;
+  priority: InboundMailPriority;
+  priorityScore: number;
+  spamScore: number;
+  language: 'ar' | 'en';
+  dedupHash: string;
+  status: InboundMailStatus;
+  readStatus?: InboundMailReadStatus;
+  repliesCount?: number;
+  lastReplyPreview?: string;
+  lastRepliedAt?: unknown;
+  emailAlertStatus?: DispatchDeliveryStatus;
+  whatsappAlertStatus?: DispatchDeliveryStatus;
+  adminNotes?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface InboundMailReply {
+  id: string;
+  messageId: string;
+  senderUid: string;
+  senderName: string;
+  senderRole: 'admin' | 'visitor';
+  body: string;
+  createdAt?: unknown;
+}
+
+export interface LiveChatSession {
+  id: string;
+  visitorUid: string;
+  visitorName: string;
+  visitorEmail?: string;
+  topic: string;
+  status: 'open' | 'active' | 'closed';
+  unreadByAdmin: number;
+  unreadByUser: number;
+  lastMessage: string;
+  lastSenderRole: 'user' | 'admin';
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface LiveChatMessage {
+  id: string;
+  sessionId: string;
+  senderUid: string;
+  senderName: string;
+  senderRole: 'user' | 'admin';
+  text: string;
+  createdAt?: unknown;
+}
+
+
 
 
 

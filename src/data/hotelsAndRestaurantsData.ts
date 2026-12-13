@@ -9,6 +9,11 @@ import riffaSceneImg from '../assets/images/video_riffa_fort_1790348564897.jpg';
 import sitraSceneImg from '../assets/images/video_sitra_coast_1790348575436.jpg';
 import aaliSceneImg from '../assets/images/video_aali_mounds_1790348586307.jpg';
 import zallaqSceneImg from '../assets/images/video_zallaq_beach_1790348598192.jpg';
+import luxuryResortBayImg from '../assets/images/bahrain_luxury_resort_bay_1797073247431.jpg';
+import fineDiningMajlisImg from '../assets/images/bahrain_fine_dining_majlis_1797073248254.jpg';
+import naturalPearlImg from '../assets/images/bahrain_natural_pearl_heritage_1797073248572.jpg';
+import fintechBayNightImg from '../assets/images/bahrain_fintech_bay_night_1797073248864.jpg';
+import sakhirDesertImg from '../assets/images/bahrain_desert_circuit_sakhir_1797073249740.jpg';
 
 export const HOTELS_DATA: Hotel[] = [
   {
@@ -25,8 +30,8 @@ export const HOTELS_DATA: Hotel[] = [
     descriptionEn: 'A soaring architectural icon on its private island in Bahrain Bay, offering panoramic city views, private beach, and world-class culinary dining.',
     featuresAr: ['شاطئ رملي خاص', 'أحواض سباحة إنفينيتي', 'مطاعم الشيف وولفغانغ بوك', 'مركز سبا وعافية فاخر', 'نادي للأطفال'],
     featuresEn: ['Private White-Sand Beach', 'Infinity Pools', 'Wolfgang Puck Dining', 'Luxury Spa', 'Kids Club'],
-    image: heroSkyline,
-    gallery: [heroSkyline, sitraSceneImg, babImg],
+    image: fintechBayNightImg,
+    gallery: [fintechBayNightImg, luxuryResortBayImg, babImg],
     phone: '+973 1711 5000',
     email: 'reservations.bahrain@fourseasons.com',
     websiteUrl: 'https://www.fourseasons.com/bahrain/',
@@ -51,8 +56,8 @@ export const HOTELS_DATA: Hotel[] = [
     descriptionEn: 'An opulent coastal resort featuring a secluded private lagoon, private yacht marina, lavish villas, and tranquil lush gardens.',
     featuresAr: ['بحيرة شاطئية خاصة', 'مارينا لليخوت', '14 مطعماً وردهة عالمية', 'فيلات ملكية خاصة', 'ملاعب تنس'],
     featuresEn: ['Private Lagoon & Beach', 'Yacht Marina', '14 Dining Venues', 'Royal Villas', 'Tennis Courts'],
-    image: sitraSceneImg,
-    gallery: [sitraSceneImg, heroSkyline],
+    image: luxuryResortBayImg,
+    gallery: [luxuryResortBayImg, sitraSceneImg],
     phone: '+973 1758 0000',
     email: 'bahiarz.reservations@ritzcarlton.com',
     websiteUrl: 'https://www.ritzcarlton.com/en/hotels/middle-east/bahrain',
@@ -77,8 +82,8 @@ export const HOTELS_DATA: Hotel[] = [
     descriptionEn: 'A luxury desert sanctuary offering standalone private pool villas, adjacent to Al Areen Wildlife Park and Bahrain International Circuit.',
     featuresAr: ['فلل خاصة بأحواض سباحة مستقلة', 'أكبر مجمع سبا حراري في الشرق الأوسط', 'قريب من حلبة الفورمولا 1', 'خصوصية عائلية تامة'],
     featuresEn: ['Private Pool Villas', 'Largest Hydrothermal Spa', 'Near F1 Circuit', 'Complete Family Privacy'],
-    image: zallaqSceneImg,
-    gallery: [zallaqSceneImg, riffaSceneImg],
+    image: sakhirDesertImg,
+    gallery: [sakhirDesertImg, zallaqSceneImg],
     phone: '+973 1784 5000',
     email: 'reservations@alareenpalace.com',
     websiteUrl: 'https://www.alareenpalace.com',
@@ -129,8 +134,8 @@ export const HOTELS_DATA: Hotel[] = [
     descriptionEn: 'A legendary pioneer of authentic Bahraini hospitality in cultural Adliya, housing premier convention halls and over 16 award-winning specialty restaurants.',
     featuresAr: ['16 مطعماً تخصصياً عالمياً', 'مركز سبا ونادي لياقة متطور', 'موقع استراتيجي بالقرب من كتل 338', 'قاعات مؤتمرات كبرى'],
     featuresEn: ['16 Award-Winning Restaurants', 'Luxury Lagoon Pool & Spa', 'Near Block 338 Dining', 'Major Convention Facilities'],
-    image: museumImg,
-    gallery: [museumImg, heroSkyline],
+    image: fineDiningMajlisImg,
+    gallery: [fineDiningMajlisImg, heroSkyline],
     phone: '+973 1771 3000',
     email: 'info@gulfhotelbahrain.com',
     websiteUrl: 'https://www.gulfhotelbahrain.com',
@@ -260,8 +265,8 @@ export const RESTAURANTS_DATA: Restaurant[] = [
     workingHoursEn: 'Daily: 8:00 AM – 10:00 PM',
     phone: '+973 1362 3191',
     instagramUrl: 'https://instagram.com/saffronbyjena',
-    image: aaliSceneImg,
-    gallery: [aaliSceneImg, pearlingImg],
+    image: fineDiningMajlisImg,
+    gallery: [fineDiningMajlisImg, pearlingImg],
     coordinates: [26.2558, 50.6135],
     locationAr: 'سوق القيصرية، طريق اللؤلؤ، المحرق',
     locationEn: 'Souq Al Qaisariya, Pearling Path, Muharraq',
@@ -283,8 +288,8 @@ export const RESTAURANTS_DATA: Restaurant[] = [
     workingHoursEn: 'Sun – Fri: 12:30 PM – 11:30 PM',
     phone: '+973 1711 5044',
     websiteUrl: 'https://www.wolfgangpuck.com/dining/cut-bahrain/',
-    image: heroSkyline,
-    gallery: [heroSkyline, sitraSceneImg],
+    image: luxuryResortBayImg,
+    gallery: [luxuryResortBayImg, fintechBayNightImg],
     coordinates: [26.2443, 50.5815],
     locationAr: 'فندق فورسيزونز خليج البحرين، المنامة',
     locationEn: 'Four Seasons Hotel Bahrain Bay, Manama',
@@ -355,7 +360,7 @@ export const EVENTS_DATA: BahrainEvent[] = [
     category: 'upcoming',
     descriptionAr: 'الحدث الرياضي الأضخم في الشرق الأوسط، يجمع نخبة أبطال العالم للسرعة تحت الأضواء الكاشفة في الصخير، مصحوباً بمهرجان ترفيهي ضخم وحفلات غنائية عالمية لكبار النجوم.',
     descriptionEn: 'The Middle East’s crowning motorsport spectacular, featuring night racing under floodlights, exhilarating F1 battles, and world-class live concerts by global headliners.',
-    image: zallaqSceneImg,
+    image: sakhirDesertImg,
     officialUrl: 'https://www.bahraingp.com',
     coordinates: [26.0325, 50.5106],
     isFeatured: true,
@@ -415,7 +420,7 @@ export const EVENTS_DATA: BahrainEvent[] = [
     category: 'today',
     descriptionAr: 'احتفال وطني حي بالحرف اليدوية البحرينية الأصيلة: صناعة الفخار، النقدة، السفافة، فلق المحار، والأهازيج البحرية لفرق الفنون الشعبية مع سوق شعبي متكامل.',
     descriptionEn: 'A living celebration of ancestral crafts: pottery making, Naqda embroidery, palm weaving, pearl oyster opening, and sea music chanting in an authentic traditional village setting.',
-    image: pearlingImg,
+    image: naturalPearlImg,
     officialUrl: 'https://culture.gov.bh',
     coordinates: [26.2589, 50.6385],
     isFeatured: true,

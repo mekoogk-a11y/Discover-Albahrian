@@ -7,6 +7,7 @@
 4. **Directory Approval Gate**: New business applications go to `/directory_submissions` with `status == 'pending'`. Only `isAdmin()` can approve/publish into `/directory_listings`.
 5. **Community Ownership & Atomicity**: Community `posts` and `comments` require `authorId == request.auth.uid`, verified user email, and non-suspended account status. Likes and follow edges use atomic batched increments guarded by `existsAfter`/`getAfter` or strictly scoped keys.
 6. **Temporal & Immutable Field Integrity**: `createdAt` must equal `request.time` on creation and remain immutable on update; `updatedAt` must equal `request.time` on update.
+7. **Receive-Only Social Mailbox Gate (`info@discoverbahren.com`)**: Documents in `/inbound_mailbox/{messageId}` must enforce `toAddress == 'info@discoverbahren.com'` and `direction == 'inbound_only'`, restrict reads strictly to `senderUid == request.auth.uid || isAdmin()`, and restrict status updates/deletions to `isAdmin()`.
 
 ## 2. The "Dirty Dozen" Attack Payloads (All Must Yield PERMISSION_DENIED)
 1. **Privilege Escalation**: Unverified or standard user attempts `setDoc(/admins/{uid}, { uid, email, createdAt })`.

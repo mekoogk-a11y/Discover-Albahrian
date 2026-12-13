@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { Landmark, LandmarkCategory } from '../types';
 import { useLanguage } from '../context/LanguageContext';
-import { Heart, Share2, MapPin, ExternalLink, ArrowRight } from 'lucide-react';
+import { Heart, Share2, MapPin, ArrowRight, Landmark as LandmarkIcon } from 'lucide-react';
+import { KhaleejiDivider, SectionKicker } from './KhaleejiOrnament';
 
 interface LandmarksSectionProps {
   landmarks: Landmark[];
@@ -21,15 +22,15 @@ export const LandmarksSection: React.FC<LandmarksSectionProps> = ({
   const { language, t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
-  const categories: { id: string; label: string; icon: string }[] = [
-    { id: 'all', label: t('all'), icon: '🇧🇭' },
-    { id: 'history', label: t('historyCategory'), icon: '🏛️' },
-    { id: 'archaeological', label: t('archaeologicalCategory'), icon: '🏺' },
-    { id: 'culture', label: t('cultureCategory'), icon: '🎨' },
-    { id: 'religious', label: t('religiousCategory'), icon: '🕌' },
-    { id: 'nature', label: t('natureCategory'), icon: '🌳' },
-    { id: 'sea', label: t('seaCategory'), icon: '🌊' },
-    { id: 'modern', label: t('modernCategory'), icon: '🏙️' },
+  const categories: { id: string; label: string }[] = [
+    { id: 'all', label: t('all') },
+    { id: 'history', label: t('historyCategory') },
+    { id: 'archaeological', label: t('archaeologicalCategory') },
+    { id: 'culture', label: t('cultureCategory') },
+    { id: 'religious', label: t('religiousCategory') },
+    { id: 'nature', label: t('natureCategory') },
+    { id: 'sea', label: t('seaCategory') },
+    { id: 'modern', label: t('modernCategory') },
   ];
 
   const filteredLandmarks = useMemo(() => {
@@ -38,20 +39,23 @@ export const LandmarksSection: React.FC<LandmarksSectionProps> = ({
   }, [landmarks, selectedCategory]);
 
   return (
-    <section id="landmarks" className="py-14 sm:py-16 bg-[#FAF8F5] dark:bg-[#081730] border-b border-stone-200/80 dark:border-slate-800">
+    <section id="landmarks" className="py-14 sm:py-16 bg-[#F4EFE4]/55 dark:bg-[#08162E] border-b border-[#E5DEC9] dark:border-[#C59B27]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#FF8A9D] mb-2">
-              <span aria-hidden="true">🏛️</span>
-              <span>{t('landmarks')}</span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-bold font-display text-stone-900 dark:text-white tracking-tight">
+            <SectionKicker
+              label={t('landmarks')}
+              icon={<LandmarkIcon className="w-3.5 h-3.5" />}
+              align="start"
+              className="mb-2"
+            />
+            <h2 className="text-2xl sm:text-4xl font-bold font-display text-[#0B1D3A] dark:text-[#FAF7F0] tracking-tight">
               {t('featuredLandmarks')}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+            <KhaleejiDivider align="start" className="my-2.5" />
+            <p className="text-sm sm:text-base text-stone-600 dark:text-slate-300 max-w-2xl leading-relaxed">
               {language === 'ar'
                 ? 'استكشف أهم مواقع التراث الإنساني العالمي لليونسكو والقلاع والمتاحف والصروح المعمارية الخالدة.'
                 : 'Explore prestigious UNESCO World Heritage sites, fortified citadels, and timeless cultural landmarks.'}
@@ -70,10 +74,9 @@ export const LandmarksSection: React.FC<LandmarksSectionProps> = ({
                 className={`flex items-center gap-1.5 px-4 py-2 min-h-[40px] text-xs sm:text-sm font-semibold rounded-xl transition-all whitespace-nowrap shrink-0 ${
                   isActive
                     ? 'bg-[#C8102E] text-white shadow-sm'
-                    : 'bg-white dark:bg-[#0E2448] text-stone-700 dark:text-slate-200 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-slate-800 border border-stone-200/80 dark:border-slate-700'
+                    : 'bg-white dark:bg-[#0B1C38] text-[#0B1D3A] dark:text-slate-200 hover:bg-[#FAF7F0] dark:hover:bg-[#10264C] border border-[#E5DEC9] dark:border-[#C59B27]/25'
                 }`}
               >
-                <span>{cat.icon}</span>
                 <span>{cat.label}</span>
               </button>
             );
@@ -91,7 +94,7 @@ export const LandmarksSection: React.FC<LandmarksSectionProps> = ({
             return (
               <article
                 key={landmark.id}
-                className="bg-white dark:bg-[#0B1D3A] rounded-3xl overflow-hidden border border-stone-200/80 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col group"
+                className="bg-white dark:bg-[#0B1C38] rounded-3xl overflow-hidden border border-[#E5DEC9] dark:border-[#C59B27]/25 shadow-xs khaleeji-card flex flex-col group"
               >
                 {/* Image Box */}
                 <div className="relative aspect-16/10 overflow-hidden bg-stone-100 dark:bg-slate-900">

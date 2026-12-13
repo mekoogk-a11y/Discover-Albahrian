@@ -2,6 +2,7 @@ import React from 'react';
 import { City } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { MapPin, Landmark as LandmarkIcon, Building2, Heart, ArrowRight } from 'lucide-react';
+import { KhaleejiDivider, SectionKicker } from './KhaleejiOrnament';
 
 interface CitiesSectionProps {
   cities: City[];
@@ -19,19 +20,21 @@ export const CitiesSection: React.FC<CitiesSectionProps> = ({
   const { language, t } = useLanguage();
 
   return (
-    <section id="cities" className="py-14 sm:py-16 bg-white dark:bg-[#071327] border-b border-stone-200/80 dark:border-slate-800">
+    <section id="cities" className="py-14 sm:py-16 bg-[#FAF7F0] dark:bg-[#061124] border-b border-[#E5DEC9] dark:border-[#C59B27]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="mb-10 text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#FF8A9D] mb-2">
-            <span aria-hidden="true">🏘️</span>
-            <span>{t('cities')}</span>
-          </div>
-          <h2 className="text-2xl sm:text-4xl font-bold font-display text-stone-900 dark:text-white tracking-tight">
+          <SectionKicker
+            label={t('cities')}
+            icon={<MapPin className="w-3.5 h-3.5" />}
+            className="mb-2.5"
+          />
+          <h2 className="text-2xl sm:text-4xl font-bold font-display text-[#0B1D3A] dark:text-[#FAF7F0] tracking-tight">
             {t('citiesAndAreas')}
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 leading-relaxed">
+          <KhaleejiDivider className="my-3" />
+          <p className="text-sm sm:text-base text-stone-600 dark:text-slate-300 leading-relaxed">
             {language === 'ar'
               ? 'رحلة عبر المحافظات والمدن العريقة، من أصالة المحرق وحداثة المنامة إلى قلاع الرفاع وأفران فخار عالي.'
               : 'A curated journey across historical governorates and enclaves, from timeless Muharraq to bustling Manama.'}
@@ -51,7 +54,7 @@ export const CitiesSection: React.FC<CitiesSectionProps> = ({
               <article
                 key={city.id}
                 onClick={() => onSelectCity(city)}
-                className="group cursor-pointer bg-stone-50 dark:bg-[#0B1D3A] hover:bg-white dark:hover:bg-[#0E2448] rounded-3xl overflow-hidden border border-stone-200/90 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col"
+                className="group cursor-pointer bg-white dark:bg-[#0B1C38] rounded-3xl overflow-hidden border border-[#E5DEC9] dark:border-[#C59B27]/25 shadow-xs khaleeji-card flex flex-col"
               >
                 {/* Image */}
                 <div className="relative aspect-16/10 overflow-hidden bg-stone-200 dark:bg-slate-900">

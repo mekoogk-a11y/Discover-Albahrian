@@ -31,10 +31,19 @@ import {
   Activity,
   Sliders,
   UserPlus,
-  Crown
+  Crown,
+  Inbox,
+  Mail,
+  Archive,
+  ShieldAlert,
+  MessageSquareText,
+  Send,
+  BellRing
 } from 'lucide-react';
 import { dataService } from '../services/dataService';
-import { firestoreService } from '../services/firestoreService';
+import { firestoreService, extractTimestampMs } from '../services/firestoreService';
+import { realtimeClient } from '../services/realtimeClient';
+import { OFFICIAL_INBOUND_EMAIL, type InboundTriageResult } from '../services/inboundMailCore';
 import { DEFAULT_VERIFIED_RSS_SOURCES } from '../data/verifiedKnowledgeSummary';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -47,6 +56,12 @@ import {
   ContentStatus,
   DirectorySubmissionRecord,
   EventSubmission,
+  InboundMailMessage,
+  InboundMailReadStatus,
+  InboundMailReply,
+  InboundMailStatus,
+  LiveChatMessage,
+  LiveChatSession,
   LiveNewsCategory,
   ModerationReport,
   NewsItem,
@@ -65,6 +80,8 @@ interface AdminModalProps {
 
 type AdminTab =
   | 'news'
+  | 'mailbox'
+  | 'livechat'
   | 'sources'
   | 'ads'
   | 'directory'
@@ -93,8 +110,49 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
   const [socialGroups, setSocialGroups] = useState<SocialGroup[]>([]);
   const [admins, setAdmins] = useState<AdminUserRecord[]>([]);
   const [analytics, setAnalytics] = useState<AnalyticsDailyRecord[]>([]);
+  const [inboundMail, setInboundMail] = useState<
+    Array<InboundMailMessage & { source?: 'firestore' | 'gateway' }>
+  >([]);
+  const [mailboxFilter, setMailboxFilter] = useState<'all' | InboundMailStatus>('all');
+  const [mailboxReadFilter, setMailboxReadFilter] = useState<'all' | InboundMailReadStatus | 'quarantined'>('all');
+  const [selectedMailKey, setSelectedMailKey] = useState<string | null>(null);
+  const [selectedMailReplies, setSelectedMailReplies] = useState<InboundMailReply[]>([]);
+  const [adminMailReplyText, setAdminMailReplyText] = useState('');
+  const [sendingMailReply, setSendingMailReply] = useState(false);
 
-  // Live API Health & Global Platform Settings
+  // Live Chat Console State (Firestore Member Chats + WebSocket Guest Chats)
+  const [memberLiveChats, setMemberLiveChats] = useState<LiveChatSession[]>([]);
+  const [guestLiveChats, setGuestLiveChats] = useState<
+    Array<{
+      id: string;
+      visitorName: string;
+      visitorEmail?: string;
+      topic: string;
+      status: 'open' | 'active' | 'closed';
+      unreadByAdmin: number;
+      unreadByUser: number;
+      lastMessage: string;
+      lastSenderRole: 'user' | 'admin';
+      createdAtISO: string;
+      updatedAtISO: string;
+    }>
+  >([]);
+  const [selectedChat, setSelectedChat] = useState<{ kind: 'member' | 'guest'; id: string } | null>(null);
+  const [memberChatMsgs, setMemberChatMsgs] = useState<LiveChatMessage[]>([]);
+  const [guestChatMsgs, setGuestChatMsgs] = useState<
+    Array<{
+      id: string;
+      sessionId: string;
+      senderName: string;
+      senderRole: 'user' | 'admin';
+      text: string;
+      createdAtISO: string;
+    }>
+  >([]);
+  const [adminChatReplyText, setAdminChatReplyText] = useState('');
+  const [sendingChatReply, setSendingChatReply] = useState(false);
+
+  // Live API Health, Alert Integrations & Global Platform Settings
   const [healthStatus, setHealthStatus] = useState<{
     ok: boolean;
     geminiConfigured: boolean;
@@ -102,6 +160,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
     checkedAt: string;
   } | null>(null);
   const [checkingHealth, setCheckingHealth] = useState(false);
+  const [integrationsStatus, setIntegrationsStatus] = useState<{
+    adminEmailConfigured: boolean;
+    adminEmailTarget: string | null;
+    emailProvider: string;
+    whatsappConfigured: boolean;
+  } | null>(null);
+  const [testingIntegrations, setTestingIntegrations] = useState(false);
 
   const [settingsForm, setSettingsForm] = useState<Omit<PlatformSettings, 'updatedBy' | 'updatedAt'>>({
     defaultLanguage: 'ar',
@@ -110,7 +175,10 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
     enableMarketplace: true,
     enableJobs: true,
     enableProperties: true,
-    enableSocial: true
+    enableSocial: true,
+    enableLiveChat: true,
+    enableAdminEmailAlerts: true,
+    enableAdminWhatsappAlerts: true
   });
   const [savingSettings, setSavingSettings] = useState(false);
 
@@ -182,7 +250,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
     if (!isAdmin) return;
     setLoadingData(true);
     try {
-      const [n, s, a, sub, rev, d, ev, r, u, grp, adm, an, cfg] = await Promise.all([
+      const [n, s, a, sub, rev, d, ev, r, u, grp, adm, an, cfg, mailDocs] = await Promise.all([
         firestoreService.listAllNewsAdmin(),
         firestoreService.listNewsSourcesAdmin(),
         firestoreService.listAllAdsAdmin(),
@@ -195,7 +263,8 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
         firestoreService.listSocialGroups(),
         firestoreService.listAdminsAdmin(),
         firestoreService.listAnalyticsDaily(),
-        firestoreService.getGlobalPlatformSettings()
+        firestoreService.getGlobalPlatformSettings(),
+        firestoreService.listAllInboundMailboxAdmin()
       ]);
       setNewsItems(n);
       setNewsSources(s);
@@ -209,6 +278,52 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
       setSocialGroups(grp);
       setAdmins(adm);
       setAnalytics(an);
+
+      // Merge Firestore persisted inbound mailbox with live Express intake buffer (dedup by ticketRef)
+      const mergedMail = new Map<string, InboundMailMessage & { source?: 'firestore' | 'gateway' }>();
+      for (const m of mailDocs) {
+        mergedMail.set(m.ticketRef, { ...m, source: 'firestore' });
+      }
+      try {
+        const token = await getIdToken();
+        if (token) {
+          const logRes = await fetch('/api/mailbox/intake-log', {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (logRes.ok) {
+            const logData = await logRes.json();
+            const items = (logData?.items || []) as InboundTriageResult[];
+            for (const g of items) {
+              if (!mergedMail.has(g.ticketRef)) {
+                mergedMail.set(g.ticketRef, {
+                  id: g.ticketRef,
+                  toAddress: g.toAddress,
+                  direction: g.direction,
+                  ticketRef: g.ticketRef,
+                  senderUid: 'gateway_guest',
+                  senderName: g.senderName,
+                  senderEmail: g.senderEmail,
+                  subject: g.subject,
+                  body: g.body,
+                  channel: g.channel,
+                  category: g.category,
+                  priority: g.priority,
+                  priorityScore: g.priorityScore,
+                  spamScore: g.spamScore,
+                  language: g.language,
+                  dedupHash: g.dedupHash,
+                  status: g.status,
+                  source: 'gateway'
+                });
+              }
+            }
+          }
+        }
+      } catch {
+        // Non-blocking fallback when serverless gateway has no session ring buffer
+      }
+      setInboundMail(Array.from(mergedMail.values()));
+
       if (cfg) {
         setSettingsForm({
           defaultLanguage: cfg.defaultLanguage || 'ar',
@@ -217,8 +332,31 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
           enableMarketplace: cfg.enableMarketplace !== false,
           enableJobs: cfg.enableJobs !== false,
           enableProperties: cfg.enableProperties !== false,
-          enableSocial: cfg.enableSocial !== false
+          enableSocial: cfg.enableSocial !== false,
+          enableLiveChat: cfg.enableLiveChat !== false,
+          enableAdminEmailAlerts: cfg.enableAdminEmailAlerts !== false,
+          enableAdminWhatsappAlerts: cfg.enableAdminWhatsappAlerts !== false
         });
+      }
+
+      // Load guest live chats & notification channel status from server
+      try {
+        const token = await getIdToken();
+        if (token) {
+          const [chatsRes, intRes] = await Promise.all([
+            fetch('/api/admin/live-chats', { headers: { Authorization: `Bearer ${token}` } }),
+            fetch('/api/integrations/status', { headers: { Authorization: `Bearer ${token}` } })
+          ]);
+          if (chatsRes.ok) {
+            const cData = await chatsRes.json();
+            if (Array.isArray(cData?.sessions)) setGuestLiveChats(cData.sessions);
+          }
+          if (intRes.ok) {
+            setIntegrationsStatus(await intRes.json());
+          }
+        }
+      } catch {
+        // Non-blocking fallback
       }
     } catch (err) {
       notify(
@@ -228,7 +366,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
     } finally {
       setLoadingData(false);
     }
-  }, [isAdmin]);
+  }, [isAdmin, getIdToken]);
 
   useEffect(() => {
     if (isOpen && isAdmin) {
@@ -236,6 +374,113 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
       checkApiHealth();
     }
   }, [isOpen, isAdmin, loadAdminData, checkApiHealth]);
+
+  // Real-time Firestore & WebSocket subscriptions while Admin Console is open
+  useEffect(() => {
+    if (!isOpen || !isAdmin) return;
+
+    const unsubMail = firestoreService.subscribeAllInboundMailboxAdmin((mailDocs) => {
+      setInboundMail((prev) => {
+        const merged = new Map<string, InboundMailMessage & { source?: 'firestore' | 'gateway' }>();
+        for (const m of prev) {
+          if (m.source === 'gateway') merged.set(m.ticketRef, m);
+        }
+        for (const m of mailDocs) {
+          merged.set(m.ticketRef, { ...m, source: 'firestore' });
+        }
+        return Array.from(merged.values());
+      });
+    });
+
+    const unsubMemberChats = firestoreService.subscribeAllLiveChatSessionsAdmin(setMemberLiveChats);
+
+    realtimeClient.sendAuthIfAvailable().then(() => {
+      realtimeClient.subscribeRoom('admin_inbox');
+    });
+
+    const unsubWs = realtimeClient.addListener((evt) => {
+      if (evt.event === 'mailbox:new' || evt.event === 'mailbox:refresh') {
+        loadAdminData();
+      } else if (evt.event === 'live_chat:new' && evt.session) {
+        const s = evt.session as (typeof guestLiveChats)[number];
+        setGuestLiveChats((prev) => [s, ...prev.filter((x) => x.id !== s.id)]);
+      } else if (evt.event === 'live_chat:status' && evt.session) {
+        const s = evt.session as (typeof guestLiveChats)[number];
+        setGuestLiveChats((prev) => prev.map((x) => (x.id === s.id ? s : x)));
+      } else if (evt.event === 'live_chat:message' && evt.session) {
+        const s = evt.session as (typeof guestLiveChats)[number];
+        setGuestLiveChats((prev) => [s, ...prev.filter((x) => x.id !== s.id)]);
+        const m = evt.message as (typeof guestChatMsgs)[number] | undefined;
+        if (m) {
+          setGuestChatMsgs((prev) => {
+            if (prev.some((x) => x.id === m.id)) return prev;
+            if (selectedChat?.kind === 'guest' && selectedChat.id === s.id) {
+              return [...prev, m];
+            }
+            return prev;
+          });
+        }
+      } else if (evt.event === 'live_chat:refresh') {
+        // Member Firestore live_chats onSnapshot already updates automatically
+      }
+    });
+
+    return () => {
+      unsubMail();
+      unsubMemberChats();
+      unsubWs();
+    };
+  }, [isOpen, isAdmin, loadAdminData, selectedChat]);
+
+  // Subscribe to replies when an inbound Firestore ticket is expanded
+  const selectedMail = inboundMail.find((m) => m.ticketRef === selectedMailKey) || null;
+  useEffect(() => {
+    if (!isOpen || !isAdmin || !selectedMail || selectedMail.source !== 'firestore') {
+      setSelectedMailReplies([]);
+      return;
+    }
+    if (!selectedMail.readStatus || selectedMail.readStatus === 'new') {
+      firestoreService.markInboundMailReadAdmin(selectedMail.id).catch(() => {});
+    }
+    const unsub = firestoreService.subscribeInboundMailReplies(
+      selectedMail.id,
+      setSelectedMailReplies,
+      () => setSelectedMailReplies([])
+    );
+    return () => unsub();
+  }, [isOpen, isAdmin, selectedMail]);
+
+  // Load messages for selected Live Chat session
+  useEffect(() => {
+    if (!isOpen || !isAdmin || !selectedChat) {
+      setMemberChatMsgs([]);
+      setGuestChatMsgs([]);
+      return;
+    }
+    if (selectedChat.kind === 'member') {
+      firestoreService.markLiveChatSessionRead(selectedChat.id, 'admin');
+      const unsub = firestoreService.subscribeLiveChatMessages(selectedChat.id, setMemberChatMsgs);
+      return () => unsub();
+    } else {
+      let active = true;
+      getIdToken().then((token) => {
+        if (!token || !active) return;
+        fetch(`/api/live-chat/session/${encodeURIComponent(selectedChat.id)}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (active && Array.isArray(data?.messages)) {
+              setGuestChatMsgs(data.messages);
+            }
+          })
+          .catch(() => {});
+      });
+      return () => {
+        active = false;
+      };
+    }
+  }, [isOpen, isAdmin, selectedChat, getIdToken]);
 
   if (!isOpen) return null;
 
@@ -614,6 +859,18 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                   labelAr: `الأخبار (${newsItems.length})`,
                   labelEn: `News (${newsItems.length})`,
                   icon: <Newspaper className="w-3.5 h-3.5" />
+                },
+                {
+                  id: 'mailbox',
+                  labelAr: `البريد الوارد (${inboundMail.filter((m) => (m.readStatus || 'new') === 'new').length}/${inboundMail.length})`,
+                  labelEn: `Inbox (${inboundMail.filter((m) => (m.readStatus || 'new') === 'new').length}/${inboundMail.length})`,
+                  icon: <Inbox className="w-3.5 h-3.5" />
+                },
+                {
+                  id: 'livechat',
+                  labelAr: `المحادثة المباشرة (${memberLiveChats.length + guestLiveChats.length})`,
+                  labelEn: `Live Chat (${memberLiveChats.length + guestLiveChats.length})`,
+                  icon: <MessageSquareText className="w-3.5 h-3.5" />
                 },
                 {
                   id: 'sources',
@@ -1377,42 +1634,80 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                     {reports.length === 0 ? (
                       <p className="text-xs text-stone-500">{language === 'ar' ? 'لا توجد بلاغات مفتوحة.' : 'No reports submitted.'}</p>
                     ) : (
-                      reports.map((rep) => (
-                        <div key={rep.id} className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] space-y-2">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-rose-600">
-                              {rep.targetType.toUpperCase()} · {rep.reason}
-                            </span>
-                            <span className="px-2 py-0.5 rounded-full bg-stone-100 dark:bg-white/10 font-bold">
-                              {rep.status}
-                            </span>
-                          </div>
-                          {rep.details && <p className="text-xs text-stone-600 dark:text-slate-300">{rep.details}</p>}
-                          <div className="flex flex-wrap gap-2 pt-1">
-                            {rep.targetType === 'post' && (
+                      reports.map((rep) => {
+                        const refMatch = rep.details?.match(/^\[ref:(post|news|ad):([^\]]+)\]/);
+                        const refScope = refMatch?.[1] as 'post' | 'news' | 'ad' | undefined;
+                        const refParentId = refMatch?.[2];
+                        const isCommentRep =
+                          rep.targetType === 'comment' ||
+                          rep.targetType === 'news_comment' ||
+                          rep.targetType === 'ad_comment';
+
+                        return (
+                          <div key={rep.id} className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] space-y-2">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-bold text-rose-600">
+                                {rep.targetType.toUpperCase()} · {rep.reason}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full bg-stone-100 dark:bg-white/10 font-bold">
+                                {rep.status}
+                              </span>
+                            </div>
+                            {rep.details && <p className="text-xs text-stone-600 dark:text-slate-300">{rep.details}</p>}
+                            <div className="flex flex-wrap gap-2 pt-1">
+                              {rep.targetType === 'post' && (
+                                <button
+                                  onClick={async () => {
+                                    await firestoreService.setPostStatusAdmin(rep.targetId, 'removed');
+                                    await firestoreService.updateReportStatusAdmin(rep.id, 'action_taken');
+                                    await loadAdminData();
+                                  }}
+                                  className="px-3 py-1.5 min-h-[36px] rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors"
+                                >
+                                  {language === 'ar' ? 'إزالة المنشور المخالف' : 'Remove Reported Post'}
+                                </button>
+                              )}
+                              {isCommentRep && refScope && refParentId && (
+                                <button
+                                  onClick={async () => {
+                                    if (refScope === 'post') {
+                                      await firestoreService.moderatePostCommentAdmin(refParentId, rep.targetId, 'removed');
+                                    } else {
+                                      await firestoreService.moderateTargetCommentAdmin(refScope, refParentId, rep.targetId, 'removed');
+                                    }
+                                    await firestoreService.updateReportStatusAdmin(rep.id, 'action_taken');
+                                    await loadAdminData();
+                                  }}
+                                  className="px-3 py-1.5 min-h-[36px] rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors"
+                                >
+                                  {language === 'ar' ? 'إزالة التعليق المخالف' : 'Remove Comment'}
+                                </button>
+                              )}
+                              {rep.targetType === 'live_chat' && (
+                                <button
+                                  onClick={async () => {
+                                    await firestoreService.setLiveChatSessionStatusAdmin(rep.targetId, 'closed');
+                                    await firestoreService.updateReportStatusAdmin(rep.id, 'action_taken');
+                                    await loadAdminData();
+                                  }}
+                                  className="px-3 py-1.5 min-h-[36px] rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors"
+                                >
+                                  {language === 'ar' ? 'إغلاق المحادثة المباشرة' : 'Close Chat Session'}
+                                </button>
+                              )}
                               <button
                                 onClick={async () => {
-                                  await firestoreService.setPostStatusAdmin(rep.targetId, 'removed');
-                                  await firestoreService.updateReportStatusAdmin(rep.id, 'action_taken');
+                                  await firestoreService.updateReportStatusAdmin(rep.id, 'dismissed');
                                   await loadAdminData();
                                 }}
-                                className="px-3 py-1.5 min-h-[36px] rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors"
+                                className="px-3 py-1.5 min-h-[36px] rounded-lg bg-stone-100 dark:bg-white/10 text-xs font-bold"
                               >
-                                {language === 'ar' ? 'إزالة المنشور المخالف' : 'Remove Reported Post'}
+                                {language === 'ar' ? 'تجاهل البلاغ' : 'Dismiss'}
                               </button>
-                            )}
-                            <button
-                              onClick={async () => {
-                                await firestoreService.updateReportStatusAdmin(rep.id, 'dismissed');
-                                await loadAdminData();
-                              }}
-                              className="px-3 py-1.5 min-h-[36px] rounded-lg bg-stone-100 dark:bg-white/10 text-xs font-bold"
-                            >
-                              {language === 'ar' ? 'تجاهل البلاغ' : 'Dismiss'}
-                            </button>
+                            </div>
                           </div>
-                        </div>
-                      ))
+                        );
+                      })
                     )}
                   </div>
 
@@ -1701,7 +1996,10 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                         { key: 'enableSocial', labelAr: 'تفعيل الشبكة الاجتماعية', labelEn: 'Enable Social' },
                         { key: 'enableMarketplace', labelAr: 'تفعيل سوق البحرين', labelEn: 'Enable Marketplace' },
                         { key: 'enableJobs', labelAr: 'تفعيل بوابة الوظائف', labelEn: 'Enable Jobs' },
-                        { key: 'enableProperties', labelAr: 'تفعيل بوابة العقارات', labelEn: 'Enable Properties' }
+                        { key: 'enableProperties', labelAr: 'تفعيل بوابة العقارات', labelEn: 'Enable Properties' },
+                        { key: 'enableLiveChat', labelAr: 'تفعيل المحادثة المباشرة', labelEn: 'Enable Live Chat' },
+                        { key: 'enableAdminEmailAlerts', labelAr: 'إشعار بريد الإدارة', labelEn: 'Admin Email Alerts' },
+                        { key: 'enableAdminWhatsappAlerts', labelAr: 'إشعار واتساب الرسمي', labelEn: 'WhatsApp Cloud Alerts' }
                       ].map((item) => (
                         <label
                           key={item.key}
@@ -1732,6 +2030,66 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                     </div>
                   </form>
 
+                  {/* Official Email & WhatsApp Cloud Notification Channels */}
+                  <div className="p-4 sm:p-5 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 font-bold text-sm">
+                        <BellRing className="w-4 h-4 text-[#C8102E] dark:text-[#E6C567]" />
+                        <span>
+                          {language === 'ar'
+                            ? 'قنوات تنبيه الإدارة الفورية (البريد + واتساب كلاود الرسمي)'
+                            : 'Live Admin Alert Integrations (Email & WhatsApp Cloud API)'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-stone-600 dark:text-slate-300" dir="ltr">
+                        {integrationsStatus
+                          ? `Admin Email: ${
+                              integrationsStatus.adminEmailConfigured
+                                ? `${integrationsStatus.adminEmailTarget} (${integrationsStatus.emailProvider})`
+                                : 'NOT CONFIGURED (.env)'
+                            } · WhatsApp Cloud API: ${
+                              integrationsStatus.whatsappConfigured ? 'CONFIGURED' : 'NOT CONFIGURED (.env)'
+                            }`
+                          : 'Loading integrations status...'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={testingIntegrations}
+                      onClick={async () => {
+                        setTestingIntegrations(true);
+                        try {
+                          const token = await getIdToken();
+                          if (!token) throw new Error('Auth required');
+                          const res = await fetch('/api/integrations/test', {
+                            method: 'POST',
+                            headers: {
+                              'Content-Type': 'application/json',
+                              Authorization: `Bearer ${token}`
+                            },
+                            body: JSON.stringify({ channel: 'both' })
+                          });
+                          const data = await res.json();
+                          if (data?.integrations) setIntegrationsStatus(data.integrations);
+                          notify(
+                            'ok',
+                            language === 'ar'
+                              ? `نتيجة الاختبار — البريد: ${data?.result?.emailStatus} · واتساب: ${data?.result?.whatsappStatus}`
+                              : `Test Result — Email: ${data?.result?.emailStatus} · WhatsApp: ${data?.result?.whatsappStatus}`
+                          );
+                        } catch (err) {
+                          notify('err', err instanceof Error ? err.message : 'Test failed');
+                        } finally {
+                          setTestingIntegrations(false);
+                        }
+                      }}
+                      className="px-4 py-2 min-h-[40px] rounded-xl bg-[#0B1D3A] dark:bg-[#C8102E] text-white text-xs font-bold inline-flex items-center gap-1.5"
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      <span>{language === 'ar' ? 'إرسال تنبيه تجريبي' : 'Send Test Alert'}</span>
+                    </button>
+                  </div>
+
                   {/* Full JSON Backup */}
                   <div className="p-5 rounded-2xl bg-[#0B1D3A] text-white flex flex-wrap items-center justify-between gap-4">
                     <div>
@@ -1751,6 +2109,529 @@ export const AdminModal: React.FC<AdminModalProps> = ({ isOpen, onClose, onDataU
                       <Download className="w-4 h-4" />
                       <span>{language === 'ar' ? 'تنزيل نسخة JSON' : 'Export JSON Backup'}</span>
                     </button>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 1B: RECEIVE-ONLY INBOUND MAILBOX WITH READ/REPLIED TRACKING & ADMIN REPLIES */}
+              {activeTab === 'mailbox' && (() => {
+                const countByRead = {
+                  all: inboundMail.length,
+                  new: inboundMail.filter(
+                    (m) => m.status !== 'quarantined' && (m.readStatus || 'new') === 'new'
+                  ).length,
+                  read: inboundMail.filter((m) => m.status !== 'quarantined' && m.readStatus === 'read').length,
+                  replied: inboundMail.filter((m) => m.status !== 'quarantined' && m.readStatus === 'replied').length,
+                  quarantined: inboundMail.filter((m) => m.status === 'quarantined').length
+                };
+                const filteredMail = inboundMail.filter((m) => {
+                  const statusOk = mailboxFilter === 'all' || m.status === mailboxFilter;
+                  const effRead: InboundMailReadStatus | 'quarantined' =
+                    m.status === 'quarantined' ? 'quarantined' : m.readStatus || 'new';
+                  const readOk = mailboxReadFilter === 'all' || effRead === mailboxReadFilter;
+                  return statusOk && readOk;
+                });
+
+                return (
+                  <div className="space-y-5">
+                    <div className="p-4 sm:p-5 rounded-2xl bg-[#0B1D3A] text-white border border-[#C59B27]/40 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 text-[#E6C567] text-xs font-bold uppercase tracking-wider">
+                            <Mail className="w-4 h-4 shrink-0" />
+                            <span dir="ltr" className="font-mono">{OFFICIAL_INBOUND_EMAIL}</span>
+                            <span className="px-2 py-0.5 rounded bg-[#C8102E] text-white text-[11px]">
+                              {language === 'ar' ? 'استقبال فقط · رد إداري فوري' : 'Receive-Only · Admin Reply Thread'}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-300">
+                            {language === 'ar'
+                              ? 'متابعة الرسائل الجديدة والمقروءة والتي تم الرد عليها، مع إرسال الردود مباشرة للمستخدمين.'
+                              : 'Track New, Read, Replied, and Quarantined visitor messages with real-time reply threads.'}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5 text-xs">
+                          {(['all', 'received', 'triaged', 'quarantined', 'archived'] as const).map((st) => (
+                            <button
+                              key={st}
+                              type="button"
+                              onClick={() => setMailboxFilter(st)}
+                              className={`px-2.5 py-1 rounded-lg font-bold capitalize transition-colors ${
+                                mailboxFilter === st
+                                  ? 'bg-[#C8102E] text-white'
+                                  : 'bg-white/10 text-slate-200 hover:bg-white/20'
+                              }`}
+                            >
+                              {st}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Read / Replied State Summary Chips */}
+                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-white/10 text-xs">
+                        {([
+                          { id: 'all', ar: 'الكل', en: 'All', count: countByRead.all },
+                          { id: 'new', ar: 'جديد', en: 'New', count: countByRead.new },
+                          { id: 'read', ar: 'مقروء', en: 'Read', count: countByRead.read },
+                          { id: 'replied', ar: 'تم الرد', en: 'Replied', count: countByRead.replied },
+                          { id: 'quarantined', ar: 'محجور', en: 'Quarantined', count: countByRead.quarantined }
+                        ] as const).map((pill) => (
+                          <button
+                            key={pill.id}
+                            type="button"
+                            onClick={() => setMailboxReadFilter(pill.id)}
+                            className={`px-3 py-2 rounded-xl border text-start flex items-center justify-between transition-colors ${
+                              mailboxReadFilter === pill.id
+                                ? 'bg-[#E6C567] text-[#0B1D3A] border-[#E6C567] font-extrabold'
+                                : 'bg-white/5 border-white/15 text-white hover:bg-white/10 font-bold'
+                            }`}
+                          >
+                            <span>{language === 'ar' ? pill.ar : pill.en}</span>
+                            <span className="tabular-nums">{pill.count}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {filteredMail.length === 0 ? (
+                      <div className="p-8 rounded-2xl bg-stone-50 dark:bg-[#13294B] border border-stone-200 dark:border-white/10 text-center text-xs sm:text-sm text-stone-500 dark:text-slate-300">
+                        {language === 'ar'
+                          ? 'لا توجد رسائل واردة في هذا التصنيف حالياً.'
+                          : 'No inbound messages in this filter.'}
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {filteredMail.map((msg) => {
+                          const effRead: InboundMailReadStatus | 'quarantined' =
+                            msg.status === 'quarantined' ? 'quarantined' : msg.readStatus || 'new';
+                          const isOpenTicket = selectedMailKey === msg.ticketRef;
+
+                          return (
+                            <div
+                              key={msg.ticketRef}
+                              className="p-4 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] space-y-2.5"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-2 text-xs">
+                                  <span dir="ltr" className="font-mono font-bold px-2 py-0.5 rounded bg-[#0B1D3A] text-[#E6C567]">
+                                    {msg.ticketRef}
+                                  </span>
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full font-bold uppercase ${
+                                      effRead === 'replied'
+                                        ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200'
+                                        : effRead === 'read'
+                                          ? 'bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-sky-200'
+                                          : effRead === 'quarantined'
+                                            ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200'
+                                            : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200'
+                                    }`}
+                                  >
+                                    {effRead}
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded-full bg-stone-100 dark:bg-white/10 font-bold">
+                                    {msg.category}
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded-full bg-stone-100 dark:bg-white/10 font-mono">
+                                    Spam: {msg.spamScore}/100
+                                  </span>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedMailKey(isOpenTicket ? null : msg.ticketRef)}
+                                  className="px-3 py-1 rounded-lg bg-[#0B1D3A] dark:bg-[#C8102E] text-white text-xs font-bold"
+                                >
+                                  {isOpenTicket
+                                    ? language === 'ar'
+                                      ? 'إغلاق الرد'
+                                      : 'Close Thread'
+                                    : language === 'ar'
+                                      ? `عرض والرد (${msg.repliesCount || 0})`
+                                      : `Open & Reply (${msg.repliesCount || 0})`}
+                                </button>
+                              </div>
+
+                              <div>
+                                <h5 className="font-bold text-sm sm:text-base">{msg.subject}</h5>
+                                <div className="text-xs text-stone-500 dark:text-slate-300 flex flex-wrap gap-2 mt-0.5">
+                                  <span>{msg.senderName}</span>
+                                  <span dir="ltr" className="font-mono">({msg.senderEmail})</span>
+                                  <span>· {msg.channel}</span>
+                                </div>
+                              </div>
+
+                              <p className="text-xs sm:text-sm text-stone-700 dark:text-slate-200 whitespace-pre-line bg-stone-50 dark:bg-[#0B1D3A] p-3 rounded-xl border border-stone-100 dark:border-white/5">
+                                {msg.body}
+                              </p>
+
+                              {/* Inline Admin Reply Thread */}
+                              {isOpenTicket && (
+                                <div className="p-3.5 rounded-xl bg-stone-50 dark:bg-[#0B1D3A] border border-[#C59B27]/35 space-y-3">
+                                  {msg.source === 'firestore' && selectedMailReplies.length > 0 && (
+                                    <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                                      {selectedMailReplies.map((rep) => (
+                                        <div
+                                          key={rep.id}
+                                          className={`p-2.5 rounded-xl text-xs ${
+                                            rep.senderRole === 'admin'
+                                              ? 'bg-white dark:bg-[#13294B] border border-[#C59B27]/40'
+                                              : 'bg-rose-50 dark:bg-[#1A3561] border border-[#C8102E]/30'
+                                          }`}
+                                        >
+                                          <div className="font-bold text-[#0B1D3A] dark:text-[#E6C567] mb-0.5">
+                                            {rep.senderName} ({rep.senderRole})
+                                          </div>
+                                          <p className="whitespace-pre-line">{rep.body}</p>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+
+                                  <div className="flex gap-2">
+                                    <input
+                                      type="text"
+                                      maxLength={2000}
+                                      value={adminMailReplyText}
+                                      onChange={(e) => setAdminMailReplyText(e.target.value)}
+                                      placeholder={
+                                        language === 'ar'
+                                          ? 'اكتب رد الإدارة الفوري على هذه الرسالة...'
+                                          : 'Write an instant admin reply...'
+                                      }
+                                      className="flex-1 px-3 py-2 min-h-[40px] rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] text-xs sm:text-sm"
+                                    />
+                                    <button
+                                      type="button"
+                                      disabled={sendingMailReply || !adminMailReplyText.trim()}
+                                      onClick={async () => {
+                                        setSendingMailReply(true);
+                                        try {
+                                          const replyBody = adminMailReplyText.trim();
+                                          if (msg.source === 'firestore') {
+                                            await firestoreService.replyToInboundMail({
+                                              messageId: msg.id,
+                                              body: replyBody,
+                                              senderName: user?.displayName || 'Discover Bahrain Admin',
+                                              senderRole: 'admin',
+                                              recipientUid: msg.senderUid,
+                                              ticketRef: msg.ticketRef
+                                            });
+                                          } else {
+                                            const token = await getIdToken();
+                                            const res = await fetch('/api/admin/mailbox/reply', {
+                                              method: 'POST',
+                                              headers: {
+                                                'Content-Type': 'application/json',
+                                                Authorization: `Bearer ${token}`
+                                              },
+                                              body: JSON.stringify({
+                                                ticketRef: msg.ticketRef,
+                                                body: replyBody,
+                                                senderName: user?.displayName || 'Discover Bahrain Admin'
+                                              })
+                                            });
+                                            if (!res.ok) throw new Error('Failed to send reply');
+                                          }
+                                          setAdminMailReplyText('');
+                                          notify('ok', language === 'ar' ? 'تم إرسال رد الإدارة بنجاح.' : 'Admin reply sent.');
+                                        } catch (err) {
+                                          notify('err', err instanceof Error ? err.message : 'Reply error');
+                                        } finally {
+                                          setSendingMailReply(false);
+                                        }
+                                      }}
+                                      className="px-4 py-2 min-h-[40px] rounded-xl bg-[#C8102E] hover:bg-[#A50D25] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                                    >
+                                      <Send className="w-3.5 h-3.5" />
+                                      <span>{language === 'ar' ? 'رد الآن' : 'Send Reply'}</span>
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+
+                              {msg.source === 'firestore' ? (
+                                <div className="pt-1 flex flex-wrap items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={async () => {
+                                      await firestoreService.updateInboundMailStatusAdmin(msg.id, 'triaged');
+                                      notify('ok', language === 'ar' ? 'تم تصنيف الرسالة كمفرزة.' : 'Marked as triaged.');
+                                    }}
+                                    className="px-3 py-1.5 min-h-[34px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1"
+                                  >
+                                    <CheckCircle2 className="w-3.5 h-3.5" />
+                                    <span>{language === 'ar' ? 'تم الفرز' : 'Mark Triaged'}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => firestoreService.updateInboundMailStatusAdmin(msg.id, 'archived')}
+                                    className="px-3 py-1.5 min-h-[34px] rounded-lg bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-slate-200 text-xs font-bold inline-flex items-center gap-1"
+                                  >
+                                    <Archive className="w-3.5 h-3.5" />
+                                    <span>{language === 'ar' ? 'أرشفة' : 'Archive'}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => firestoreService.updateInboundMailStatusAdmin(msg.id, 'quarantined')}
+                                    className="px-3 py-1.5 min-h-[34px] rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-200 text-xs font-bold inline-flex items-center gap-1"
+                                  >
+                                    <ShieldAlert className="w-3.5 h-3.5" />
+                                    <span>{language === 'ar' ? 'حجر أمني' : 'Quarantine'}</span>
+                                  </button>
+                                </div>
+                              ) : (
+                                <div className="text-[11px] text-stone-500 dark:text-slate-400">
+                                  {language === 'ar'
+                                    ? 'محادثة بريد واردة من زائر (بث WebSocket مباشر).'
+                                    : 'Guest visitor inbound ticket (live WebSocket gateway).'}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              {/* TAB 1C: REAL-TIME LIVE CHAT CONSOLE */}
+              {activeTab === 'livechat' && (
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 min-h-[420px]">
+                  {/* Session List */}
+                  <div className="md:col-span-5 rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#0B1D3A] p-3 space-y-2.5 max-h-[520px] overflow-y-auto">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-[#E6C567] px-1">
+                      {language === 'ar' ? 'جلسات المحادثة المباشرة' : 'Active Live Chat Sessions'}
+                    </h4>
+
+                    {memberLiveChats.length === 0 && guestLiveChats.length === 0 ? (
+                      <p className="text-xs text-stone-500 dark:text-slate-400 text-center py-10">
+                        {language === 'ar' ? 'لا توجد محادثات مباشرة حالياً.' : 'No live chat sessions yet.'}
+                      </p>
+                    ) : (
+                      <>
+                        {memberLiveChats.map((s) => (
+                          <button
+                            key={s.id}
+                            type="button"
+                            onClick={() => setSelectedChat({ kind: 'member', id: s.id })}
+                            className={`w-full p-3 rounded-xl text-start border transition-colors text-xs space-y-1 ${
+                              selectedChat?.kind === 'member' && selectedChat.id === s.id
+                                ? 'bg-[#0B1D3A] text-white border-[#E6C567]'
+                                : 'bg-white dark:bg-[#13294B] border-stone-200 dark:border-white/10 hover:border-[#C59B27]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-bold truncate">{s.visitorName} (Member)</span>
+                              {s.unreadByAdmin > 0 && (
+                                <span className="px-1.5 py-0.5 rounded-full bg-[#C8102E] text-white text-[10px] font-bold">
+                                  {s.unreadByAdmin}
+                                </span>
+                              )}
+                            </div>
+                            <div className="font-semibold text-[11px] opacity-85 truncate">{s.topic}</div>
+                            <div className="text-[11px] opacity-70 truncate">{s.lastMessage}</div>
+                          </button>
+                        ))}
+
+                        {guestLiveChats.map((s) => (
+                          <button
+                            key={s.id}
+                            type="button"
+                            onClick={() => setSelectedChat({ kind: 'guest', id: s.id })}
+                            className={`w-full p-3 rounded-xl text-start border transition-colors text-xs space-y-1 ${
+                              selectedChat?.kind === 'guest' && selectedChat.id === s.id
+                                ? 'bg-[#0B1D3A] text-white border-[#E6C567]'
+                                : 'bg-white dark:bg-[#13294B] border-stone-200 dark:border-white/10 hover:border-[#C59B27]'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-bold truncate">{s.visitorName} (Guest)</span>
+                              {s.unreadByAdmin > 0 && (
+                                <span className="px-1.5 py-0.5 rounded-full bg-[#C8102E] text-white text-[10px] font-bold">
+                                  {s.unreadByAdmin}
+                                </span>
+                              )}
+                            </div>
+                            <div className="font-semibold text-[11px] opacity-85 truncate">{s.topic}</div>
+                            <div className="text-[11px] opacity-70 truncate">{s.lastMessage}</div>
+                          </button>
+                        ))}
+                      </>
+                    )}
+                  </div>
+
+                  {/* Conversation Stream */}
+                  <div className="md:col-span-7 rounded-2xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#13294B] p-4 flex flex-col justify-between min-h-[420px]">
+                    {selectedChat ? (() => {
+                      const activeMemberSess =
+                        selectedChat.kind === 'member'
+                          ? memberLiveChats.find((s) => s.id === selectedChat.id)
+                          : null;
+                      const activeGuestSess =
+                        selectedChat.kind === 'guest'
+                          ? guestLiveChats.find((s) => s.id === selectedChat.id)
+                          : null;
+                      const sessStatus = activeMemberSess?.status || activeGuestSess?.status || 'open';
+                      const msgs = selectedChat.kind === 'member' ? memberChatMsgs : guestChatMsgs;
+
+                      return (
+                        <>
+                          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100 dark:border-white/10">
+                            <div>
+                              <h5 className="font-bold text-sm">
+                                {activeMemberSess?.visitorName || activeGuestSess?.visitorName}
+                              </h5>
+                              <p className="text-xs text-stone-500 dark:text-slate-300">
+                                {activeMemberSess?.topic || activeGuestSess?.topic} · {sessStatus.toUpperCase()}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const nextStatus = sessStatus === 'closed' ? 'active' : 'closed';
+                                if (selectedChat.kind === 'member') {
+                                  await firestoreService.setLiveChatSessionStatusAdmin(selectedChat.id, nextStatus);
+                                } else {
+                                  const token = await getIdToken();
+                                  await fetch(`/api/admin/live-chats/${encodeURIComponent(selectedChat.id)}/status`, {
+                                    method: 'POST',
+                                    headers: {
+                                      'Content-Type': 'application/json',
+                                      Authorization: `Bearer ${token}`
+                                    },
+                                    body: JSON.stringify({ status: nextStatus })
+                                  });
+                                }
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-stone-100 dark:bg-white/10 text-xs font-bold"
+                            >
+                              {sessStatus === 'closed'
+                                ? language === 'ar'
+                                  ? 'إعادة فتح'
+                                  : 'Reopen'
+                                : language === 'ar'
+                                  ? 'إغلاق الجلسة'
+                                  : 'Close Chat'}
+                            </button>
+                          </div>
+
+                          <div className="flex-1 overflow-y-auto py-3 space-y-2 max-h-72">
+                            {msgs.map((m) => {
+                              const isAdminSender = m.senderRole === 'admin';
+                              const timeLabel =
+                                'createdAtISO' in m
+                                  ? m.createdAtISO
+                                    ? new Date(m.createdAtISO).toLocaleTimeString([], {
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                      })
+                                    : ''
+                                  : extractTimestampMs(m.createdAt)
+                                    ? new Date(extractTimestampMs(m.createdAt)).toLocaleTimeString([], {
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                      })
+                                    : '';
+
+                              return (
+                                <div
+                                  key={m.id}
+                                  className={`flex ${isAdminSender ? 'justify-end' : 'justify-start'}`}
+                                >
+                                  <div
+                                    className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm ${
+                                      isAdminSender
+                                        ? 'bg-[#C8102E] text-white'
+                                        : 'bg-stone-100 dark:bg-[#0B1D3A] text-stone-900 dark:text-slate-100'
+                                    }`}
+                                  >
+                                    <div className="text-[11px] font-bold opacity-80 mb-0.5">
+                                      {m.senderName} {timeLabel ? `· ${timeLabel}` : ''}
+                                    </div>
+                                    <p className="whitespace-pre-line">{m.text}</p>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          <form
+                            onSubmit={async (e) => {
+                              e.preventDefault();
+                              if (!adminChatReplyText.trim()) return;
+                              setSendingChatReply(true);
+                              try {
+                                const text = adminChatReplyText.trim();
+                                if (selectedChat.kind === 'member' && activeMemberSess) {
+                                  await firestoreService.sendLiveChatMessage({
+                                    sessionId: activeMemberSess.id,
+                                    text,
+                                    senderRole: 'admin',
+                                    senderName: user?.displayName || 'Discover Bahrain Support',
+                                    notifyVisitorUid: activeMemberSess.visitorUid
+                                  });
+                                } else {
+                                  const token = await getIdToken();
+                                  const res = await fetch('/api/live-chat/message', {
+                                    method: 'POST',
+                                    headers: {
+                                      'Content-Type': 'application/json',
+                                      Authorization: `Bearer ${token}`
+                                    },
+                                    body: JSON.stringify({
+                                      sessionId: selectedChat.id,
+                                      text,
+                                      senderName: user?.displayName || 'Discover Bahrain Support'
+                                    })
+                                  });
+                                  const data = await res.json();
+                                  if (data?.message) {
+                                    setGuestChatMsgs((prev) =>
+                                      prev.some((x) => x.id === data.message.id)
+                                        ? prev
+                                        : [...prev, data.message]
+                                    );
+                                  }
+                                }
+                                setAdminChatReplyText('');
+                              } catch (err) {
+                                notify('err', err instanceof Error ? err.message : 'Chat reply error');
+                              } finally {
+                                setSendingChatReply(false);
+                              }
+                            }}
+                            className="flex gap-2 pt-3 border-t border-stone-100 dark:border-white/10"
+                          >
+                            <input
+                              type="text"
+                              maxLength={1200}
+                              value={adminChatReplyText}
+                              onChange={(e) => setAdminChatReplyText(e.target.value)}
+                              placeholder={language === 'ar' ? 'اكتب ردك المباشر...' : 'Write live chat reply...'}
+                              className="flex-1 px-3 py-2 min-h-[40px] rounded-xl border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#0B1D3A] text-xs sm:text-sm"
+                            />
+                            <button
+                              type="submit"
+                              disabled={sendingChatReply || !adminChatReplyText.trim()}
+                              className="px-4 py-2 min-h-[40px] rounded-xl bg-[#0B1D3A] dark:bg-[#C8102E] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                            >
+                              <Send className="w-3.5 h-3.5" />
+                              <span>{language === 'ar' ? 'إرسال' : 'Send'}</span>
+                            </button>
+                          </form>
+                        </>
+                      );
+                    })() : (
+                      <div className="flex-1 flex items-center justify-center text-xs text-stone-400">
+                        {language === 'ar'
+                          ? 'اختر جلسة محادثة مباشرة من القائمة للرد عليها فوراً.'
+                          : 'Select a live chat session from the left to respond in real time.'}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

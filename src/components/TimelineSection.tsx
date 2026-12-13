@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { TimelineEvent } from '../types';
 import { useLanguage } from '../context/LanguageContext';
-import { Clock, ExternalLink, Calendar, ChevronRight, ChevronLeft } from 'lucide-react';
+import { Clock, ExternalLink } from 'lucide-react';
+import { KhaleejiDivider, SectionKicker } from './KhaleejiOrnament';
 
 interface TimelineSectionProps {
   events: TimelineEvent[];
@@ -14,19 +15,21 @@ export const TimelineSection: React.FC<TimelineSectionProps> = ({ events }) => {
   const activeEvent = events.find((e) => e.id === selectedEventId) || events[0];
 
   return (
-    <section id="history" className="py-14 sm:py-16 bg-gradient-to-b from-[#FFFDF9] via-[#FAF5EE] to-[#FAF8F5] dark:from-[#071327] dark:via-[#081730] dark:to-[#071327] text-stone-900 dark:text-white border-b border-stone-200/80 dark:border-slate-800">
+    <section id="history" className="py-14 sm:py-16 bg-gradient-to-b from-[#F4EFE4] via-[#FAF7F0] to-[#F4EFE4]/60 dark:from-[#061124] dark:via-[#0B1C38] dark:to-[#061124] text-[#0B1D3A] dark:text-[#FAF7F0] border-b border-[#E5DEC9] dark:border-[#C59B27]/20 khaleeji-lattice-bg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#FF8A9D] mb-2 px-3 py-1 rounded-full bg-red-100/80 dark:bg-rose-950/60 border border-red-200 dark:border-rose-900 shadow-xs">
-            <Clock className="w-4 h-4 shrink-0" />
-            <span>{t('history')}</span>
-          </div>
-          <h2 className="text-2xl sm:text-4xl font-black font-display tracking-tight text-stone-950 dark:text-white">
+          <SectionKicker
+            label={t('history')}
+            icon={<Clock className="w-3.5 h-3.5" />}
+            className="mb-2.5"
+          />
+          <h2 className="text-2xl sm:text-4xl font-black font-display tracking-tight text-[#0B1D3A] dark:text-[#FAF7F0]">
             {t('historyAcrossTime')}
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 leading-relaxed">
+          <KhaleejiDivider className="my-3" />
+          <p className="text-sm sm:text-base text-stone-600 dark:text-slate-300 leading-relaxed">
             {language === 'ar'
               ? 'تسلسل زمني يوثق المحطات الكبرى والموثقة في تاريخ البحرين الممتد لأكثر من 5,000 عام.'
               : 'A chronological journey across definitive milestones defining Bahrain’s 5,000-year civilizational legacy.'}
@@ -68,7 +71,8 @@ export const TimelineSection: React.FC<TimelineSectionProps> = ({ events }) => {
 
         {/* Featured Milestone Card */}
         {activeEvent && (
-          <div className="bg-white dark:bg-[#0B1D3A] rounded-3xl overflow-hidden border border-stone-200 dark:border-slate-800 shadow-xl shadow-stone-200/50 dark:shadow-none grid grid-cols-1 lg:grid-cols-12">
+          <div className="bg-white dark:bg-[#0B1C38] rounded-3xl overflow-hidden border border-[#C59B27]/35 shadow-xl shadow-[#0B1D3A]/8 dark:shadow-none grid grid-cols-1 lg:grid-cols-12 relative">
+            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#C8102E] via-[#D4AF37] to-[#C8102E] z-10" aria-hidden="true" />
             
             {/* Visual Column */}
             <div className="lg:col-span-5 relative aspect-16/10 lg:aspect-auto min-h-[240px]">
@@ -80,8 +84,8 @@ export const TimelineSection: React.FC<TimelineSectionProps> = ({ events }) => {
                 decoding="async"
                 referrerPolicy="no-referrer"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-              <div className="absolute bottom-4 start-4 bg-white/95 dark:bg-slate-950/90 backdrop-blur-md px-3.5 py-1 rounded-full text-xs font-mono text-[#C8102E] dark:text-[#FF8A9D] font-bold shadow-md">
+              <div className="absolute inset-0 bg-gradient-to-t from-[#061124]/60 via-transparent to-transparent" />
+              <div className="absolute bottom-4 start-4 bg-[#061124]/90 backdrop-blur-md px-3.5 py-1 rounded-lg border border-[#E6C567]/40 text-xs font-mono text-[#E6C567] font-bold shadow-md">
                 {language === 'ar' ? activeEvent.dateLabelAr : activeEvent.dateLabelEn}
               </div>
             </div>

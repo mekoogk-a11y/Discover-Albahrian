@@ -13,6 +13,7 @@ import {
   Sparkles,
   ArrowRight
 } from 'lucide-react';
+import { KhaleejiDivider, SectionKicker } from './KhaleejiOrnament';
 
 interface HotelsSectionProps {
   hotels: Hotel[];
@@ -49,20 +50,23 @@ export const HotelsSection: React.FC<HotelsSectionProps> = ({
   }, [hotels, selectedArea, selectedType, language]);
 
   return (
-    <section id="hotels" className="py-14 sm:py-16 bg-[#FDFBF7] dark:bg-[#071327] border-b border-stone-200/80 dark:border-slate-800">
+    <section id="hotels" className="py-14 sm:py-16 bg-[#FAF7F0] dark:bg-[#061124] border-b border-[#E5DEC9] dark:border-[#C59B27]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#FF8A9D] mb-2">
-              <HotelIcon className="w-4 h-4 shrink-0" />
-              <span>{language === 'ar' ? 'فنادق ومنتجعات البحرين' : 'Bahrain Luxury Hotels & Resorts'}</span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-bold font-display text-stone-900 dark:text-white tracking-tight">
+            <SectionKicker
+              label={language === 'ar' ? 'فنادق ومنتجعات البحرين' : 'Bahrain Luxury Hotels & Resorts'}
+              icon={<HotelIcon className="w-3.5 h-3.5" />}
+              align="start"
+              className="mb-2"
+            />
+            <h2 className="text-2xl sm:text-4xl font-bold font-display text-[#0B1D3A] dark:text-[#FAF7F0] tracking-tight">
               {language === 'ar' ? 'إقامة استثنائية وضيافة بحرينية أصيلة' : 'Exceptional Stays & Authentic Hospitality'}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-stone-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+            <KhaleejiDivider align="start" className="my-2.5" />
+            <p className="text-sm sm:text-base text-stone-600 dark:text-slate-300 max-w-2xl leading-relaxed">
               {language === 'ar'
                 ? 'استكشف أفخم الفنادق والمنتجعات الشاطئية الفاخرة والفنادق العائلية ذات التصنيف العالمي في أرقى مناطق المملكة.'
                 : 'Discover premier 5-star beachfront resorts, heritage boutique stays, and premier family hotels across the kingdom.'}
@@ -147,7 +151,7 @@ export const HotelsSection: React.FC<HotelsSectionProps> = ({
             return (
               <article
                 key={hotel.id}
-                className="bg-white dark:bg-[#0B1D3A] rounded-3xl overflow-hidden border border-stone-200/90 dark:border-slate-800 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col group"
+                className="bg-white dark:bg-[#0B1C38] rounded-3xl overflow-hidden border border-[#E5DEC9] dark:border-[#C59B27]/25 shadow-xs khaleeji-card flex flex-col group"
               >
                 {/* Visual Image with Stars and Heart */}
                 <div className="relative aspect-16/10 overflow-hidden bg-stone-100 dark:bg-slate-900">
@@ -158,13 +162,13 @@ export const HotelsSection: React.FC<HotelsSectionProps> = ({
                     loading="lazy"
                     decoding="async"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#061124]/80 via-transparent to-transparent" />
 
-                  {/* Rating / Stars badge */}
-                  <div className="absolute top-3 end-3 flex items-center gap-1.5 bg-black/65 backdrop-blur-md px-3 py-1 rounded-full text-white text-xs font-bold">
-                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  {/* Rating / Stars tag */}
+                  <div className="absolute top-3 end-3 flex items-center gap-1.5 bg-[#061124]/85 backdrop-blur-md px-3 py-1 rounded-lg border border-[#E6C567]/40 text-white text-xs font-bold">
+                    <Star className="w-3.5 h-3.5 fill-[#E6C567] text-[#E6C567]" />
                     <span>{hotel.rating}</span>
-                    <span className="text-stone-300">({hotel.stars}★)</span>
+                    <span className="text-[#E6C567]">({hotel.stars}★)</span>
                   </div>
 
                   {/* Favorite & Share */}
